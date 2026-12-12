@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { summary } from "@/lib/data";
+import { useStatView } from "@/components/StatView";
+import { viewStats } from "@/lib/data";
+import { rateLabel } from "@/lib/stats";
 
 type Mode = "goals" | "assists";
 type Shape = "cumulative" | "year";
@@ -11,23 +13,36 @@ type Point = { age: number; messi_goals: number; ronaldo_goals: number; messi_as
 export function AgeChart() {
   const [mode, setMode] = useState<Mode>("goals");
   const [shape, setShape] = useState<Shape>("cumulative");
-  const curve = summary.age_curve as Point[];
+  const { basis, rate } = useStatView();
+  const curve = viewStats.age;
   const series = useMemo(() => {
+    const read = (point: (typeof curve)[number], previous: (typeof curve)[number], player: "ronaldo" | "messi", index: number) => {
+      const goalsKey = basis === "np" ? `${player}_non_penalty` as const : `${player}_goals` as const;
+      const stockKey = mode === "goals" ? goalsKey : `${player}_assists` as const;
+      const total = shape === "cumulative" ? point[stockKey] : point[stockKey] - (index ? previous[stockKey] : 0);
+      if (rate === "total") return total;
+      if (rate === "per-match") {
+        const matches = shape === "cumulative" ? point[`${player}_matches`] : point[`${player}_matches`] - (index ? previous[`${player}_matches`] : 0);
+        return matches ? total / matches : 0;
+      }
+      const minutes = shape === "cumulative" ? point[`${player}_minutes`] : point[`${player}_minutes`] - (index ? previous[`${player}_minutes`] : 0);
+      return minutes ? (total * 90) / minutes : 0;
+    };
     return curve.map((point, index) => {
       const previous = curve[Math.max(0, index - 1)];
-      const keyR = mode === "goals" ? "ronaldo_goals" : "ronaldo_assists";
-      const keyM = mode === "goals" ? "messi_goals" : "messi_assists";
-      const ronaldo = shape === "cumulative" ? point[keyR] : point[keyR] - (index ? previous[keyR] : 0);
-      const messi = shape === "cumulative" ? point[keyM] : point[keyM] - (index ? previous[keyM] : 0);
-      return { age: point.age, ronaldo, messi };
+      return {
+        age: point.age,
+        ronaldo: read(point, previous, "ronaldo", index),
+        messi: read(point, previous, "messi", index),
+      };
     }).filter((point) => point.age >= 17 && point.age <= 41);
-  }, [curve, mode, shape]);
+  }, [curve, mode, shape, basis, rate]);
 
   const width = 1100;
   const height = 280;
   const pad = { l: 36, r: 12, t: 16, b: 28 };
   const rawMax = Math.max(1, ...series.flatMap((point) => [point.ronaldo, point.messi]));
-  const max = rawMax > 100 ? Math.ceil(rawMax / 100) * 100 : Math.ceil(rawMax / 10) * 10;
+  const max = rawMax > 100 ? Math.ceil(rawMax / 100) * 100 : rawMax > 10 ? Math.ceil(rawMax / 10) * 10 : Math.max(1, Math.ceil(rawMax * 2) / 2);
   const x = (index: number) => pad.l + (index * (width - pad.l - pad.r)) / Math.max(1, series.length - 1);
   const y = (value: number) => pad.t + (1 - value / max) * (height - pad.t - pad.b);
   const pathFor = (key: "ronaldo" | "messi") => series.map((point, index) => `${index ? "L" : "M"}${x(index).toFixed(1)},${y(point[key]).toFixed(1)}`).join(" ");
@@ -72,7 +87,8 @@ export function AgeChart() {
         {shape === "cumulative"
           ? "Cumulative top-level figures before each birthday. Youth and reserve matches are excluded."
           : "Top-level goals or assists scored from one birthday to the next. The line can fall. A cumulative total cannot."}
-        {" "}Assist points use Transfermarkt’s match-feed count. The scorer, when the match report names one, is on the assist log.
+        {" "}Showing {basis === "np" && mode === "goals" ? "non-penalty goals" : mode}, {rateLabel(rate)}.
+        {" "}Assist points use Transfermarkt’s match-feed count and are not split by penalty. Per 90 uses minutes known up to that birthday.
       </p>
     </section>
   );

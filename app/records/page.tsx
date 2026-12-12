@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { records, PLAYER_META, PLAYER_ORDER, type PlayerId } from "@/lib/data";
+import { RecordStrip } from "@/components/ChartFigures";
+import { records, viewStats, PLAYER_META, PLAYER_ORDER, type PlayerId } from "@/lib/data";
+import { coverageLine } from "@/lib/stats";
 
 export default function Page() {
   const [player, setPlayer] = useState<PlayerId>("ronaldo");
@@ -25,6 +27,10 @@ export default function Page() {
         </div>
       </div>
       <p className="lede">{records.note}</p>
+      <RecordStrip />
+      <p className="stat-note">
+        The figures above follow the goal switch. {coverageLine("ronaldo")} {coverageLine("messi")} Non-penalty goals: Ronaldo {viewStats.players.ronaldo.non_penalty}, Messi {viewStats.players.messi.non_penalty}. The sentences below are quoted from Wikipedia and do not change with the switch.
+      </p>
       <p className="stat-note">
         {pack.updated ? `Wikipedia marks this section updated ${pack.updated}. Figures inside it can lag the 12 December 2026 goal log. ` : "This section had no Updated template on the copy retrieved 12 December 2026. "}
         <a className="watch" href={pack.source_url}>Source ▸</a>

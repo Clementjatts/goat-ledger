@@ -51,7 +51,7 @@ function Preview({ card }: { card: CardSpec }) {
   return (
     <div className="share-preview" aria-label="Card preview">
       <div>
-        <img className="share-mark" src="/brand/mark.svg" alt="" width={56} height={56} />
+        <img className="share-mark" src="/brand/mark.svg?v=4" alt="" width={56} height={56} />
         <div className="wordmark">The GOAT Ledger</div>
         <div className="display" style={{ fontSize: "1.8rem", textAlign: "center", marginTop: 16 }}>{card.title}</div>
       </div>
@@ -112,7 +112,7 @@ async function download(card: CardSpec) {
   const ctx = canvas.getContext("2d");
   if (!ctx) return;
   const [mark, ronaldo, messi] = await Promise.all([
-    loadImage("/brand/mark-256.png"),
+    loadImage("/brand/mark-256.png?v=4"),
     loadImage("/photos/ronaldo-medal-320.webp"),
     loadImage("/photos/messi-medal-320.webp"),
   ]);

@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PLAYER_META, type PlayerId } from "@/lib/data";
-import { prettyDate, score, teamShort } from "@/lib/format";
+import { int, num, prettyDate, score, teamShort } from "@/lib/format";
 import { path, RETRIEVED_ON } from "@/lib/site";
 import { CountUp } from "@/components/CountUp";
 import { Portrait } from "@/components/Portrait";
+import { useStatView } from "@/components/StatView";
+import { careerNumber, coverageLine, rateLabel } from "@/lib/stats";
 
 type Goal = {
   number: number;
@@ -54,6 +56,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
   const [provider, setProvider] = useState(params.get("assistedBy") || "all");
   const [scope, setScope] = useState(params.get("scope") || "top_level");
   const [query, setQuery] = useState("");
+  const { basis, rate } = useStatView();
 
   useEffect(() => {
     let cancel = false;
@@ -84,12 +87,13 @@ export function GoalLedger({ player }: { player: PlayerId }) {
       if (side === "club" && row.team === country) return false;
       if (competition !== "all" && row.competition !== competition) return false;
       if (season !== "all" && row.season !== season) return false;
+      if (basis === "np" && row.type_simple === "penalty") return false;
       if (type !== "all" && row.type_simple !== type) return false;
       if (provider !== "all" && fold(row.assisted_by) !== fold(provider)) return false;
       if (!needle) return true;
       return fold(`${row.opponent} ${row.competition} ${row.team} ${row.date} ${row.assisted_by || ""}`).includes(fold(needle));
     });
-  }, [rows, club, side, competition, season, type, provider, scope, query, country]);
+  }, [rows, club, side, competition, season, type, provider, scope, query, country, basis]);
 
   const scopeNo = useMemo(() => {
     const map = new Map<number, number>();
@@ -174,6 +178,10 @@ export function GoalLedger({ player }: { player: PlayerId }) {
         {scope === "top_level"
           ? "No. counts top-level goals in order, 1 through the full top-level total. Filters keep that number."
           : "No. is the place in the full Transfermarkt log, including youth and reserve goals."}
+        {basis === "np" ? " Non-penalty is on, so penalty rows are hidden." : ""}
+        {scope === "top_level"
+          ? ` Career ${basis === "np" ? "non-penalty " : ""}${rateLabel(rate)}: ${rate === "total" ? int(careerNumber(player, basis, rate) ?? 0) : num(careerNumber(player, basis, rate))}. ${coverageLine(player)} The rate is the whole top-level career, not the rows left after the filters.`
+          : " Per 90 and per match on the switch are the top-level career, not this wider list."}
       </p>
       <div className="ledger-layout">
         <div className="table-wrap has-stack">

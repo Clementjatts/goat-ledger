@@ -2,11 +2,17 @@ import summaryJson from "@/data/generated/summary.json";
 import claimsJson from "@/data/generated/claims.json";
 import honoursJson from "@/data/generated/honours.json";
 import recordsJson from "@/data/generated/records.json";
+import roadJson from "@/data/generated/road-to-1000.json";
+import headToHeadJson from "@/data/generated/head-to-head.json";
+import viewStatsJson from "@/data/generated/view-stats.json";
 
 export const summary = summaryJson;
 export const claims = claimsJson;
 export const honours = honoursJson;
 export const records = recordsJson;
+export const road = roadJson;
+export const headToHead = headToHeadJson;
+export const viewStats = viewStatsJson;
 
 export type PlayerId = "ronaldo" | "messi";
 

@@ -4,8 +4,11 @@ import { useMemo, useState } from "react";
 import { AgeChart } from "@/components/AgeChart";
 import { CountUp } from "@/components/CountUp";
 import { Engraving } from "@/components/Engraving";
-import { summary, PLAYER_META, type PlayerId } from "@/lib/data";
-import { int } from "@/lib/format";
+import { RoadModule } from "@/components/RoadModule";
+import { useStatView } from "@/components/StatView";
+import { summary, viewStats, PLAYER_META, type PlayerId } from "@/lib/data";
+import { int, num } from "@/lib/format";
+import { careerNumber, coverageLine, rateLabel } from "@/lib/stats";
 
 type GoalOption = {
   id: string;
@@ -42,6 +45,8 @@ export function HomeView() {
   }, []);
   const [sourceId, setSourceId] = useState(options[0].id);
   const source = options.find((option) => option.id === sourceId) ?? options[0];
+  const { basis, rate } = useStatView();
+  const ledgerSource = source.id === "ledger";
 
   return (
     <div className="page-home">
@@ -81,6 +86,12 @@ export function HomeView() {
                   <span>Top-level career goals</span>
                   <span className="caption-rule" aria-hidden="true" />
                 </div>
+                {ledgerSource && basis === "np" ? (
+                  <div className="goal-sub">{int(viewStats.players[player].non_penalty)} non-penalty</div>
+                ) : null}
+                {ledgerSource && rate !== "total" ? (
+                  <div className="goal-sub">{num(careerNumber(player, basis, rate))} {rateLabel(rate)}</div>
+                ) : null}
               </div>
             </article>
           ))}
@@ -116,6 +127,12 @@ export function HomeView() {
       </section>
       <div className="frame page">
         <AgeChart />
+        <RoadModule compact />
+        <p className="stat-note">
+          {ledgerSource
+            ? `${basis === "np" ? "Non-penalty is the secondary line. " : ""}${rate !== "total" ? `The rate is ${rateLabel(rate)} over the top-level career. ` : ""}${coverageLine("ronaldo")} ${coverageLine("messi")} Assists are not split by penalty.`
+            : "The goal switch follows this ledger. The large figures are the published source selected below."}
+        </p>
         <p className="stat-note">
           {source.note} As of {source.as_of}. Assists in the row above are Transfermarkt’s top-level match feed ({int(players.ronaldo.assists_top_level)} and {int(players.messi.assists_top_level)}). Wikipedia’s compiled assists, via goatnumbers on 10 December 2026, are 261 and 428. Trophies are senior winning seasons on the Wikipedia honours lists. Messi’s two youth golds are counted on the trophies page.
         </p>
@@ -126,14 +143,20 @@ export function HomeView() {
 
 function StatRow({ player }: { player: PlayerId }) {
   const row = players[player];
+  const { rate } = useStatView();
+  const assists = careerNumber(player, "all", rate, "assists");
+  const assistLabel = rate === "per90" ? "Assists / 90" : rate === "per-match" ? "Assists / match" : "Assists";
   const stats = [
-    ["Assists", row.assists_top_level],
     ["Appearances", row.appearances_top_level],
     ["Trophies", player === "ronaldo" ? 35 : 45],
     ["Ballon d’Or", player === "ronaldo" ? 5 : 8],
   ] as const;
   return (
     <div className={`stat-row stat-row-${player}`}>
+      <div className="stat">
+        <div className="label">{assistLabel}</div>
+        <b>{rate === "total" ? <CountUp value={row.assists_top_level} /> : num(assists)}</b>
+      </div>
       {stats.map(([label, value]) => (
         <div className="stat" key={label}>
           <div className="label">{label}</div>

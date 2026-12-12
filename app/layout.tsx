@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { Bodoni_Moda, IBM_Plex_Mono, Inter_Tight } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
+import { StatViewProvider } from "@/components/StatView";
 import { SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -59,11 +60,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${ui.variable} ${mono.variable}`}>
       <body>
-        <div className="pitch-wash" aria-hidden="true" />
-        <div className="pitch-bloom" aria-hidden="true" />
-        <Header />
-        <main>{children}</main>
-        <Footer />
+        <StatViewProvider>
+          <div className="pitch-wash" aria-hidden="true" />
+          <div className="pitch-bloom" aria-hidden="true" />
+          <Header />
+          <main>{children}</main>
+          <Footer />
+        </StatViewProvider>
       </body>
     </html>
   );

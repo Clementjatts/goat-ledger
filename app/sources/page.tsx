@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { PHOTO_CREDITS } from "@/lib/credits";
-import { summary } from "@/lib/data";
+import { headToHead, road, summary, viewStats } from "@/lib/data";
 import { prettyDate } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
 
@@ -102,6 +102,22 @@ export default function Page() {
           That combined figure is the earlier hat-trick count, 67 and 62. The difference from the hat-trick tab is only the matches with four or more goals, which used to be folded in. A brace has no separate published total here. All-recorded counts on the same page add the youth and reserve matches, under the same two-or-more rule.
         </p>
         <p>{summary.definition.watch}</p>
+        <h2 className="ledger-title" style={{ fontSize: "2rem" }}>Road to 1,000</h2>
+        <p>{road.definition} Ronaldo is on {road.players.ronaldo.goals}, so {road.players.ronaldo.remaining} remain. Messi is on {road.players.messi.goals}, so {road.players.messi.remaining} remain. {road.players.ronaldo.fixtures.note} {road.players.messi.fixtures.note}</p>
+        <h2 className="ledger-title" style={{ fontSize: "2rem" }}>Head to head</h2>
+        <p>{headToHead.definition} The feeds produce {headToHead.summary.matches} meetings. Ronaldo’s record in them is {headToHead.summary.ronaldo.wins} wins, {headToHead.summary.ronaldo.draws} draws, {headToHead.summary.ronaldo.losses} losses, {headToHead.summary.ronaldo.goals} goals and {headToHead.summary.ronaldo.assists} assists. Messi’s is {headToHead.summary.messi.wins}, {headToHead.summary.messi.draws}, {headToHead.summary.messi.losses}, {headToHead.summary.messi.goals} goals and {headToHead.summary.messi.assists} assists.</p>
+        {headToHead.wikipedia.available ? (
+          <p>
+            Wikipedia’s rivalry summary{headToHead.wikipedia.updated ? `, last updated ${headToHead.wikipedia.updated}` : ""}, counts {headToHead.wikipedia.summary_matches} matches, with Messi {headToHead.wikipedia.summary_messi_wins} wins, {headToHead.wikipedia.summary_draws} draws and Ronaldo {headToHead.wikipedia.summary_ronaldo_wins} wins, and {headToHead.wikipedia.summary_messi_goals} and {headToHead.wikipedia.summary_ronaldo_goals} goals.
+            {" "}The difference from this ledger is {headToHead.wikipedia.summary_matches == null ? "not stated, because the summary total could not be read" : `${headToHead.wikipedia.summary_matches - headToHead.summary.matches} match${headToHead.wikipedia.summary_matches - headToHead.summary.matches === 1 ? "" : "es"}`}.
+            {" "}Wikipedia’s rows include one club friendly. That friendly is not in either performance feed, so it is not given a row or a goal here. {headToHead.wikipedia.note}
+            {headToHead.wikipedia.table_dates_one_day_off.length ? ` The row table also lists ${headToHead.wikipedia.table_dates_one_day_off.join(", ")}, one day off a ledger date.` : ""}
+          </p>
+        ) : (
+          <p>The Wikipedia rivalry article could not be read for this build. The meeting count above is only the two feeds.</p>
+        )}
+        <h2 className="ledger-title" style={{ fontSize: "2rem" }}>Non-penalty and per 90</h2>
+        <p>{viewStats.definition} Ronaldo: {viewStats.players.ronaldo.non_penalty} non-penalty goals, {viewStats.players.ronaldo.penalties} penalties, minutes known for {viewStats.players.ronaldo.minutes_known} of {viewStats.players.ronaldo.matches} top-level matches ({viewStats.players.ronaldo.minutes.toLocaleString("en-GB")} minutes). Messi: {viewStats.players.messi.non_penalty} non-penalty goals, {viewStats.players.messi.penalties} penalties, minutes known for {viewStats.players.messi.minutes_known} of {viewStats.players.messi.matches} ({viewStats.players.messi.minutes.toLocaleString("en-GB")} minutes).</p>
       </div>
       <h2 className="ledger-title" style={{ fontSize: "2rem", marginTop: 28 }}>Published goal totals</h2>
       <div className="table-wrap">

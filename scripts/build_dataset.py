@@ -1615,6 +1615,9 @@ def main() -> None:
             ["id", "number", "player", "date", "season", "team", "opponent", "venue", "competition", "competition_id", "category", "scope", "round", "assist_index", "assists_in_match", "scorer", "scorer_status", "scorer_source", "match_id", "final_match", "ucl_knockout", "tournament_knockout", "top_opposition", "watch_url", "watch_label", "watch_kind"],
         )
 
+    from features import write as write_features
+    write_features(built, feeds, clubs, competitions)
+
     print(json.dumps({
         key: {
             "goals": summaries[key]["goals_all"],

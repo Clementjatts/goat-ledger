@@ -16,6 +16,8 @@ const PATHS = [
   "/big-games/",
   "/charts/",
   "/multi-goal-games/",
+  "/road-to-1000/",
+  "/head-to-head/",
   "/hat-tricks/",
   "/cards/",
 ];

@@ -8,6 +8,10 @@ export function Footer() {
       <span>The GOAT Ledger</span>
       <span>Retrieved {RETRIEVED_ON}</span>
       <nav aria-label="More">
+        <Link className="text-link" href={path("/road-to-1000")}>Road to 1,000</Link>
+        {" · "}
+        <Link className="text-link" href={path("/head-to-head")}>Head to head</Link>
+        {" · "}
         <Link className="text-link" href={path("/trophies")}>Trophies</Link>
         {" · "}
         <Link className="text-link" href={path("/big-games")}>Big games</Link>
