@@ -759,8 +759,78 @@ body:has(.hero-stage) .pitch-bloom { display: none; }
   color: var(--ivory-dim);
   font-size: 13px;
 }
+.compare-filters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px 16px;
+  margin: 22px 0;
+}
+.compare-filters label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ivory-dim);
+}
+.compare-filters select, .compare-filters input {
+  background: transparent;
+  color: var(--ivory);
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  font: inherit;
+  font-size: 15px;
+  letter-spacing: 0;
+  text-transform: none;
+  padding: 6px 0;
+}
+.compare-result { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 8px; }
+.compare-card .bar-row { grid-template-columns: 148px 1fr 42px; }
+.compare-card h3 {
+  font-family: var(--font-display), Didot, serif;
+  font-weight: 500;
+  font-size: 1.6rem;
+  margin: 22px 0 8px;
+}
+.compare-figures { display: flex; gap: 28px; flex-wrap: wrap; }
+.compare-figures b {
+  display: block;
+  font-family: var(--font-display), Didot, serif;
+  font-size: clamp(3rem, 6vw, 5.4rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.9;
+}
+.compare-ronaldo .compare-figures b { color: #f2e2d8; }
+.compare-messi .compare-figures b { color: #e4eaf0; }
+.compare-figures span { color: var(--ivory-dim); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; }
+.coverage-note {
+  border-left: 1px solid var(--champagne);
+  padding: 8px 0 8px 16px;
+  color: var(--ivory);
+  max-width: 70ch;
+}
+.race-scrub { display: grid; gap: 8px; margin-top: 8px; }
+.race-scrub input { width: 100%; accent-color: var(--champagne); }
+.race-readout { display: flex; flex-wrap: wrap; gap: 8px 22px; font-size: 15px; }
+.honour-timeline { list-style: none; margin: 28px 0 0; padding: 0; }
+.honour-timeline > li { display: grid; grid-template-columns: 72px 1fr; gap: 18px; padding: 14px 0; border-top: 1px solid var(--line-soft); }
+.honour-year {
+  font-family: var(--font-display), Didot, serif;
+  font-size: 1.4rem;
+  color: var(--champagne);
+}
+.honour-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.honour-pair article { margin: 0 0 12px; }
+.honour-pair h3 { font-family: var(--font-display), Didot, serif; font-weight: 500; font-size: 1.25rem; margin: 4px 0; }
+.honour-pair a { color: var(--champagne); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.honour-ronaldo h3 { color: #f2e2d8; }
+.honour-messi h3 { color: #e4eaf0; }
 @media (max-width: 800px) {
-  .road-module, .road-board, .h2h-summary { grid-template-columns: 1fr; }
+  .road-module, .road-board, .h2h-summary, .compare-result, .compare-filters, .honour-pair { grid-template-columns: 1fr; }
   .road-card { grid-template-columns: 88px 1fr; }
   .gauge { width: 88px; height: 88px; }
+  .honour-timeline > li { grid-template-columns: 1fr; gap: 6px; }
 }

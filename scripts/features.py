@@ -631,13 +631,195 @@ def build(built: dict, feeds: dict, clubs: dict, competitions: dict) -> dict:
     return {"road": road, "head_to_head": h2h, "view": view}
 
 
+def minute_band(text: str | None, base: int | None) -> str:
+    raw = text or ""
+    if re.search(r"45'\s*\+", raw):
+        return "45+ stoppage"
+    if re.search(r"90'\s*\+", raw):
+        return "90+ stoppage"
+    if base is None:
+        return "not recorded"
+    if base <= 15:
+        return "1–15"
+    if base <= 30:
+        return "16–30"
+    if base <= 45:
+        return "31–45"
+    if base <= 60:
+        return "46–60"
+    if base <= 75:
+        return "61–75"
+    if base <= 90:
+        return "76–90"
+    return "Extra time"
+
+
+BANDS = ["1–15", "16–30", "31–45", "45+ stoppage", "46–60", "61–75", "76–90", "90+ stoppage", "Extra time", "not recorded"]
+
+
+def anatomy_player(goals: list[dict]) -> dict:
+    top = [row for row in goals if row.get("scope") == "top_level"]
+    finish = {"open_play": 0, "penalty": 0, "free_kick": 0, "not_reported": 0}
+    body = {"left": 0, "right": 0, "header": 0, "other": 0, "not_named": 0}
+    bands = {name: 0 for name in BANDS}
+    for row in top:
+        kind = row.get("type_simple") or "not_reported"
+        if kind == "penalty":
+            finish["penalty"] += 1
+            body["not_named"] += 1
+        elif kind == "free_kick":
+            finish["free_kick"] += 1
+            body["not_named"] += 1
+        elif kind == "not_reported":
+            finish["not_reported"] += 1
+            body["not_named"] += 1
+        else:
+            finish["open_play"] += 1
+            if kind in {"left", "right", "header"}:
+                body[kind] += 1
+            else:
+                body["other"] += 1
+        band = minute_band(row.get("minute"), row.get("minute_base"))
+        bands[band] = bands.get(band, 0) + 1
+    named = body["left"] + body["right"] + body["header"] + body["other"]
+    minute_known = sum(count for name, count in bands.items() if name != "not recorded")
+    return {
+        "goals": len(top),
+        "finish": finish,
+        "body": body,
+        "body_named": named,
+        "body_not_named": body["not_named"],
+        "minute_bands": [{"band": name, "goals": bands[name]} for name in BANDS if bands[name]],
+        "minutes_known": minute_known,
+        "minutes_missing": bands.get("not recorded", 0),
+    }
+
+
+def anatomy(built: dict) -> dict:
+    return {
+        "retrieved_on": RETRIEVED_ON,
+        "definition": (
+            "Finish and body part come from Transfermarkt’s all-goals type cell, top-level goals only. "
+            "Left foot, right foot, header and other named finishes are open play. "
+            "A penalty or a direct free kick is the whole type: the cell does not also name a foot, so those goals are counted in the finish and as body part not named. "
+            "Other is a named finish that is not a foot or a header, such as a tap-in, a chest, a solo run or a penalty rebound. "
+            "Inside or outside the box is not a column on that table. It is not estimated from the finish name. "
+            "Minute bands use the minute text. 45'+ and 90'+ stay in stoppage. A minute above 90 that is not written as 90'+ is extra time. "
+            "The same bands are used for both players."
+        ),
+        "box": {
+            "recorded": False,
+            "ronaldo": 0,
+            "messi": 0,
+            "note": "Transfermarkt’s all-goals table does not say whether the shot was inside the penalty area. No box count is published here.",
+        },
+        "players": {key: anatomy_player(built[key]["goals"]) for key in PLAYERS},
+    }
+
+
+def compare_index(matches: dict) -> dict:
+    packed = {}
+    seasons = {}
+    for key, rows in matches.items():
+        dob = PLAYERS[key]["dob"]
+        packed[key] = []
+        seen = []
+        for row in rows:
+            season = row.get("season")
+            if season and season not in seen:
+                seen.append(season)
+            packed[key].append({
+                "date": row["date"],
+                "season": season,
+                "age": int(age_years(dob, row["date"])),
+                "category": row["category"],
+                "country": bool(row["national"]),
+                "venue": row["venue"] if row["venue"] in {"home", "away"} else None,
+                "competition": row["competition"],
+                "goals": row["goals"],
+                "non_penalty": row["non_penalty"],
+                "assists": row["feed_assists"],
+                "minutes": row["minutes"] if isinstance(row["minutes"], int) else None,
+            })
+        seasons[key] = seen
+    # top_matches stores venue as home/away from the feed. Goal log uses H/A.
+    # Normalise to H/A so the page can say home or away.
+    for key in packed:
+        for row in packed[key]:
+            if row["venue"] == "home":
+                row["venue"] = "H"
+            elif row["venue"] == "away":
+                row["venue"] = "A"
+    return {
+        "retrieved_on": RETRIEVED_ON,
+        "definition": (
+            "Each row is a top-level match the player played. Goals are the goal-log rows for that match. "
+            "Assists and minutes are the match feed. Home and away are the feed’s venue. "
+            "Age is completed years on the day of the match. "
+            "A per-90 figure uses only rows whose minutes are a number. Goals in a row with no minutes stay out of that rate."
+        ),
+        "categories": [
+            "domestic_league",
+            "domestic_cup",
+            "continental",
+            "international_tournament",
+            "international_friendly",
+        ],
+        "seasons": seasons,
+        "players": packed,
+    }
+
+
+def race_series(matches: dict) -> dict:
+    by_match = {}
+    for key, rows in matches.items():
+        goals = []
+        non_penalty = []
+        assists = []
+        dates = []
+        g = np = a = 0
+        for row in rows:
+            g += row["goals"]
+            np += row["non_penalty"]
+            a += row["feed_assists"]
+            goals.append(g)
+            non_penalty.append(np)
+            assists.append(a)
+            dates.append(row["date"])
+        by_match[key] = {"dates": dates, "goals": goals, "non_penalty": non_penalty, "assists": assists}
+    return {
+        "retrieved_on": RETRIEVED_ON,
+        "definition": (
+            "By age, the total is every top-level goal or assist before that birthday. "
+            "By match, the matches are top-level appearances in date order, and the line is the cumulative total after each of them. "
+            "The two careers are not the same length. The shorter line stops. "
+            "Assists are the match feed and are not split into penalties."
+        ),
+        "age": age_series(matches, {key: PLAYERS[key]["dob"] for key in PLAYERS}),
+        "by_match": by_match,
+    }
+
+
 def write(built: dict, feeds: dict, clubs: dict, competitions: dict) -> None:
     import json
     payload = build(built, feeds, clubs, competitions)
+    # Rebuild the match lists once more for the comparison index and the race.
+    # build() does not return them.
+    matches = {}
+    for key in PLAYERS:
+        rows = top_matches(feeds[key], clubs, competitions)
+        attach_ledger_goals(rows, built[key]["goals"])
+        matches[key] = rows
+    extra = {
+        "anatomy.json": anatomy(built),
+        "compare-index.json": compare_index(matches),
+        "race.json": race_series(matches),
+    }
     for name, body in (
         ("road-to-1000.json", payload["road"]),
         ("head-to-head.json", payload["head_to_head"]),
         ("view-stats.json", payload["view"]),
+        *extra.items(),
     ):
         (OUT / name).write_text(json.dumps(body, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     road = payload["road"]["players"]
@@ -646,3 +828,5 @@ def write(built: dict, feeds: dict, clubs: dict, competitions: dict) -> None:
     print("road", {key: {"goals": road[key]["goals"], "remaining": road[key]["remaining"], "fixtures": road[key]["fixtures"]["upcoming_count"]} for key in road})
     print("h2h", h2h["matches"], "R", h2h["ronaldo"], "M", h2h["messi"])
     print("minutes", {key: {"known": view[key]["minutes_known"], "of": view[key]["matches"], "np": view[key]["non_penalty"]} for key in view})
+    body = extra["anatomy.json"]["players"]
+    print("anatomy", {key: {"named": body[key]["body_named"], "not_named": body[key]["body_not_named"], "minutes_missing": body[key]["minutes_missing"]} for key in body})

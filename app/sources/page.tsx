@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { PHOTO_CREDITS } from "@/lib/credits";
+import anatomy from "@/data/generated/anatomy.json";
+import honoursTimeline from "@/data/generated/individual-honours.json";
 import { headToHead, road, summary, viewStats } from "@/lib/data";
 import { prettyDate } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
@@ -118,6 +120,10 @@ export default function Page() {
         )}
         <h2 className="ledger-title" style={{ fontSize: "2rem" }}>Non-penalty and per 90</h2>
         <p>{viewStats.definition} Ronaldo: {viewStats.players.ronaldo.non_penalty} non-penalty goals, {viewStats.players.ronaldo.penalties} penalties, minutes known for {viewStats.players.ronaldo.minutes_known} of {viewStats.players.ronaldo.matches} top-level matches ({viewStats.players.ronaldo.minutes.toLocaleString("en-GB")} minutes). Messi: {viewStats.players.messi.non_penalty} non-penalty goals, {viewStats.players.messi.penalties} penalties, minutes known for {viewStats.players.messi.minutes_known} of {viewStats.players.messi.matches} ({viewStats.players.messi.minutes.toLocaleString("en-GB")} minutes).</p>
+        <h2 className="ledger-title" style={{ fontSize: "2rem" }}>Comparison, race and anatomy</h2>
+        <p>{anatomy.definition} Body part named: Ronaldo {anatomy.players.ronaldo.body_named} of {anatomy.players.ronaldo.goals}, Messi {anatomy.players.messi.body_named} of {anatomy.players.messi.goals}. Minute missing: {anatomy.players.ronaldo.minutes_missing} and {anatomy.players.messi.minutes_missing}. {anatomy.box.note}</p>
+        <p>The comparison page filters the same top-level matches for both players. The race is the cumulative total by birthday and by match number. Neither page adds a goal that is not in the log.</p>
+        <p>{honoursTimeline.note} {honoursTimeline.events.length} award marks are on the timeline. {honoursTimeline.unparsed.length} individual lines had no year the parser could read.</p>
       </div>
       <h2 className="ledger-title" style={{ fontSize: "2rem", marginTop: 28 }}>Published goal totals</h2>
       <div className="table-wrap">

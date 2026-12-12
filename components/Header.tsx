@@ -14,11 +14,15 @@ const PRIMARY = [
 ];
 
 const COMPARE = [
+  ["/compare", "Comparison"],
+  ["/race", "Race"],
   ["/road-to-1000", "Road to 1,000"],
   ["/head-to-head", "Head to head"],
 ];
 
 const MORE = [
+  ["/anatomy", "Anatomy"],
+  ["/honours", "Honours"],
   ["/multi-goal-games", "Multi-goal"],
   ["/records", "Records"],
   ["/claims", "Claims vs facts"],

@@ -231,6 +231,79 @@ def parse_records(wikitext: str) -> tuple[list[dict], str | None]:
     return records, updated
 
 
+def award_family(name: str) -> str:
+    lowered = name.lower()
+    if "dream team" in lowered or "fifpro" in lowered or "world 11" in lowered:
+        return "selection"
+    if "world player of the year" in lowered or "the best fifa men's player" in lowered:
+        return "fifa_best"
+    if "ballon" in lowered:
+        return "ballon"
+    if any(token in lowered for token in ("golden boot", "golden shoe", "pichichi", "top scorer", "top goalscorer")):
+        return "boot"
+    return "other"
+
+
+def award_seasons(detail: str | None) -> list[dict]:
+    if not detail:
+        return []
+    seasons = []
+    for part in re.split(r",\s*", detail.strip().rstrip(",")):
+        part = part.strip()
+        span = re.match(r"^(\d{4})\s*[–−-]\s*(\d{2,4})$", part)
+        if span:
+            start = int(span.group(1))
+            end_raw = span.group(2)
+            end = int(end_raw) if len(end_raw) == 4 else (start // 100) * 100 + int(end_raw)
+            if end < start:
+                end += 100
+            label = part.replace("−", "–").replace("-", "–")
+            seasons.append({"label": label, "sort": end})
+            continue
+        year = re.match(r"^(\d{4})$", part)
+        if year:
+            value = int(year.group(1))
+            seasons.append({"label": str(value), "sort": value})
+    return seasons
+
+
+def individual_timeline(honours: dict) -> dict:
+    events = []
+    unparsed = []
+    for key, parsed in honours["players"].items():
+        source = parsed.get("source_url")
+        for group in parsed["groups"]:
+            if group.get("kind") != "individual":
+                continue
+            for item in group["items"]:
+                seasons = award_seasons(item.get("detail"))
+                if not seasons:
+                    unparsed.append({"player": key, "award": item["competition"], "detail": item.get("detail")})
+                    continue
+                family = award_family(item["competition"])
+                for season in seasons:
+                    events.append({
+                        "player": key,
+                        "award": item["competition"],
+                        "family": family,
+                        "season": season["label"],
+                        "sort": season["sort"],
+                        "source": source,
+                    })
+    events.sort(key=lambda row: (row["sort"], row["player"], row["award"]))
+    return {
+        "retrieved_on": honours["retrieved_on"],
+        "note": (
+            "Individual awards are the Individual lines in the Honours sections of the English Wikipedia player articles. "
+            "A year or a season span in the detail becomes one mark. "
+            "Where Wikipedia keeps a renamed award as one heading, the years stay on that heading and are not split. "
+            "Runner-up finishes are not added. The same parse is used for both players."
+        ),
+        "events": events,
+        "unparsed": unparsed,
+    }
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     honours = {
@@ -258,6 +331,9 @@ def main() -> None:
         print(key, "honour groups", len(parsed["groups"]), "items", sum(len(g["items"]) for g in parsed["groups"]), "records", len(record_rows))
     (OUT / "honours.json").write_text(json.dumps(honours, ensure_ascii=False, indent=2), encoding="utf-8")
     (OUT / "records.json").write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
+    timeline = individual_timeline(honours)
+    (OUT / "individual-honours.json").write_text(json.dumps(timeline, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print("individual awards", len(timeline["events"]), "unparsed", len(timeline["unparsed"]))
 
 
 if __name__ == "__main__":
