@@ -808,21 +808,37 @@ def group_counts(rows, key_fn, predicate=None):
     return counts
 
 
-def hat_tricks(goals: list[dict]) -> list[dict]:
-    grouped = defaultdict(list)
+def multi_goal_games(goals: list[dict]) -> list[dict]:
+    """Every match with two or more goals, for both scopes.
+
+    A brace is exactly two. A hat-trick is exactly three. Four or more is its
+    own band. The earlier hat-trick figure was the sum of the last two bands
+    among top-level matches.
+    """
+    grouped: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for goal in goals:
-        if goal["scope"] != "top_level" or not goal["match_id"]:
+        if not goal.get("match_id"):
             continue
-        grouped[goal["match_id"]].append(goal)
-    tricks = []
-    for match_id, items in grouped.items():
-        if len(items) < 3:
+        grouped[(goal["player"], goal["match_id"])].append(goal)
+    games = []
+    for (player, match_id), items in grouped.items():
+        if len(items) < 2:
             continue
-        items = sorted(items, key=lambda row: row["minute_base"] if row["minute_base"] is not None else 999)
+        items = sorted(items, key=lambda row: (row["minute_base"] if row["minute_base"] is not None else 999, row.get("source_order") or 0))
+        count = len(items)
+        if count == 2:
+            kind = "brace"
+        elif count == 3:
+            kind = "hat_trick"
+        else:
+            kind = "four_plus"
         first = items[0]
-        tricks.append({
+        scope = "top_level" if all(item["scope"] == "top_level" for item in items) else "other"
+        games.append({
             "player": first["player"],
             "date": first["date"],
+            "season": first.get("season"),
+            "age_years": first.get("age_years"),
             "team": first["team"],
             "opponent": first["opponent"],
             "competition": first["competition"],
@@ -830,14 +846,49 @@ def hat_tricks(goals: list[dict]) -> list[dict]:
             "category": first["category"],
             "venue": first["venue"],
             "final_score": first["final_score"],
-            "goals": len(items),
-            "minutes": [item["minute"] for item in items],
-            "types": [item["type"] for item in items],
+            "scope": scope,
+            "kind": kind,
+            "goals": count,
+            "strikes": [
+                {
+                    "minute": item["minute"],
+                    "type": item.get("type"),
+                    "type_simple": item.get("type_simple"),
+                    "assisted_by": item.get("assisted_by"),
+                    "assist_status": item.get("assist_status"),
+                    "assist_note": item.get("assist_note"),
+                    "assist_disagreement": bool(item.get("assist_disagreement")),
+                }
+                for item in items
+            ],
             "match_id": match_id,
             "watch": first["watch"],
         })
-    tricks.sort(key=lambda row: row["date"] or "")
-    return tricks
+    games.sort(key=lambda row: (row["date"] or "", row["match_id"]))
+    return games
+
+
+def multi_goal_summary(games: list[dict]) -> dict:
+    def counts(rows: list[dict]) -> dict:
+        brace = sum(1 for row in rows if row["kind"] == "brace")
+        hat = sum(1 for row in rows if row["kind"] == "hat_trick")
+        four = sum(1 for row in rows if row["kind"] == "four_plus")
+        return {
+            "brace": brace,
+            "hat_trick": hat,
+            "four_plus": four,
+            "all": brace + hat + four,
+            "three_or_more": hat + four,
+        }
+
+    report = {}
+    for player in ("ronaldo", "messi"):
+        own = [row for row in games if row["player"] == player]
+        report[player] = {
+            "top_level": counts([row for row in own if row["scope"] == "top_level"]),
+            "all_recorded": counts(own),
+        }
+    return report
 
 
 def rate(goals: int, apps: int):
@@ -1446,7 +1497,9 @@ def main() -> None:
         "ronaldo": [league_block(built["ronaldo"], cid) for cid in ("GB1", "ES1", "IT1", "SA1", "PO1")],
         "messi": [league_block(built["messi"], cid) for cid in ("ES1", "FR1", "MLS1", "POUS")],
     }
-    tricks = hat_tricks(built["messi"]["goals"]) + hat_tricks(built["ronaldo"]["goals"])
+    games = multi_goal_games(built["messi"]["goals"] + built["ronaldo"]["goals"])
+    multi = multi_goal_summary(games)
+    tricks = [row for row in games if row["scope"] == "top_level" and row["goals"] >= 3]
     international = {key: international_table(built[key]) for key in PLAYERS}
     big = {key: big_game_block(built[key]) for key in PLAYERS}
     wiki = {
@@ -1482,7 +1535,7 @@ def main() -> None:
             "top_opposition": "A domestic-league opponent in positions 1–4 of that league on Transfermarkt's match record, or a Champions League knockout match, or a World Cup, European Championship or Copa América knockout match (round of 32, round of 16, quarter-final, semi-final, third-place match, final). The league position is the standing at the time of the match, which moves during a season. It is not the final table, and it is not a list of famous clubs.",
             "winning_goal": "A goal that moved the score from level to a lead, after which the opponent's final goal tally is no higher than it was at that moment, and his team won. Matches decided on penalties are not given a winning goal. Consolation goals by the opponent can hide a true winner; those are not counted.",
             "late_goal": "Minute 80 or later, including second-half stoppage time and extra time. First-half stoppage time is not included.",
-            "hat_trick": "Three or more top-level goals in the same match in this goal log.",
+            "hat_trick": "A hat-trick on the multi-goal page is exactly three goals in one match. Four or more is separate. The earlier ledger count of 67 for Ronaldo and 62 for Messi was every top-level match with three or more, which is the hat-trick tab plus the four-or-more tab. A brace is exactly two goals in one match, from the same log and the same top-level rule.",
             "assists": "One row per assist credited in Transfermarkt's match feed. The scorer is taken from that match's Transfermarkt report when the report names him. An em dash means the report did not name a scorer. It is not a guess.",
             "assisted_by": "Who set up a goal comes first from Transfermarkt's all-goals page. If that cell is empty and the match report names an assister, the report's name is used. Penalties and direct free kicks are marked as such, because no assist is awarded. A solo run with no name is marked Solo. A blank that is none of those is 'not recorded'. If the goal page and the match report name different players, the goal page is shown and the report is noted.",
             "watch": "Every row links to a YouTube search for the player, opponent, competition and date. None of the links is a specific video.",
@@ -1534,6 +1587,7 @@ def main() -> None:
             for key in PLAYERS
         },
         "partners": partners,
+        "multi_goal": multi,
         "goal_files": {"messi": "/data/goals-messi.json", "ronaldo": "/data/goals-ronaldo.json"},
         "assist_files": {"messi": "/data/assists-messi.json", "ronaldo": "/data/assists-ronaldo.json"},
     }
@@ -1545,6 +1599,7 @@ def main() -> None:
     dump("summary.json", summary)
     dump("claims.json", claims)
     dump("hat-tricks.json", tricks)
+    dump("multi-goal-games.json", games)
     dump("national-gap.json", gaps)
     for key in PLAYERS:
         dump(f"goals-{key}.json", built[key]["goals"])
@@ -1575,7 +1630,8 @@ def main() -> None:
         }
         for key in PLAYERS
     }, indent=2))
-    print("hat-tricks", len(tricks))
+    print("hat-tricks 3+", len(tricks))
+    print(json.dumps(multi, indent=2))
 
 
 if __name__ == "__main__":

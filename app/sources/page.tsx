@@ -93,6 +93,13 @@ export default function Page() {
         <p>Appearances are matches in which the feed says he played. Top-level appearances: Ronaldo {summary.players.ronaldo.appearances_top_level.toLocaleString("en-GB")}, Messi {summary.players.messi.appearances_top_level.toLocaleString("en-GB")}. The Messi figure matches the 1,187 cited by goatnumbers and MessiStat. The Ronaldo figure is one above the 1,347 cited by ESPN on 4 December and Sporting News on 8 December. Minutes in the same top-level set: {summary.players.ronaldo.minutes_top_level.toLocaleString("en-GB")} and {summary.players.messi.minutes_top_level.toLocaleString("en-GB")}. Goals per game: {summary.players.ronaldo.goals_per_game_top_level} and {summary.players.messi.goals_per_game_top_level}. Goals plus assists per 90, using the feed for all three parts: {summary.players.ronaldo.involvements_per_90_top_level} and {summary.players.messi.involvements_per_90_top_level}.</p>
         <p>{summary.definition.top_opposition}</p>
         <p>{summary.definition.winning_goal} {summary.definition.late_goal} {summary.definition.hat_trick}</p>
+        <p>
+          Top-level braces, exactly two goals in a match: Ronaldo {summary.multi_goal.ronaldo.top_level.brace}, Messi {summary.multi_goal.messi.top_level.brace}.
+          Exactly three: Ronaldo {summary.multi_goal.ronaldo.top_level.hat_trick}, Messi {summary.multi_goal.messi.top_level.hat_trick}.
+          Four or more: Ronaldo {summary.multi_goal.ronaldo.top_level.four_plus}, Messi {summary.multi_goal.messi.top_level.four_plus}.
+          Three or more together: Ronaldo {summary.multi_goal.ronaldo.top_level.three_or_more}, Messi {summary.multi_goal.messi.top_level.three_or_more}.
+          That combined figure is the earlier hat-trick count, 67 and 62. The difference from the hat-trick tab is only the matches with four or more goals, which used to be folded in. A brace has no separate published total here. All-recorded counts on the same page add the youth and reserve matches, under the same two-or-more rule.
+        </p>
         <p>{summary.definition.watch}</p>
       </div>
       <h2 className="ledger-title" style={{ fontSize: "2rem", marginTop: 28 }}>Published goal totals</h2>
