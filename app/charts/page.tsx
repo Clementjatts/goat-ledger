@@ -66,6 +66,37 @@ export default function Page() {
           ))}
         </ol>
       </div>
+      <h2 className="ledger-title" style={{ fontSize: "2rem", marginTop: 40 }} id="partners">Partners</h2>
+      <p className="lede">Top-level only. Providers are the teammates named on the goal. Scorers are the teammates named in the match report for an assist.</p>
+      <div className="columns">
+        {PLAYER_ORDER.map((player) => {
+          const tone = player === "ronaldo" ? "name-ronaldo" : "name-messi";
+          const pack = summary.partners[player];
+          return (
+            <section key={player}>
+              <h3 className={tone}>{PLAYER_META[player].name}</h3>
+              <h4 className="label">Set up his goals</h4>
+              <table className="ledger-table loose">
+                <thead><tr><th>Player</th><th>Goals</th></tr></thead>
+                <tbody>
+                  {pack.top_providers.slice(0, 5).map((row) => (
+                    <tr key={row.name}><td>{row.name}</td><td>{row.count}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+              <h4 className="label" style={{ marginTop: 18 }}>Scored his assists</h4>
+              <table className="ledger-table loose">
+                <thead><tr><th>Player</th><th>Goals</th></tr></thead>
+                <tbody>
+                  {pack.top_scorers.slice(0, 5).map((row) => (
+                    <tr key={row.name}><td>{row.name}</td><td>{row.count}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          );
+        })}
+      </div>
       <p className="stat-note">Goals per game, top-level: Ronaldo {num(summary.players.ronaldo.goals_per_game_top_level)} · Messi {num(summary.players.messi.goals_per_game_top_level)}. Goals and assists per 90: {num(summary.players.ronaldo.involvements_per_90_top_level)} and {num(summary.players.messi.involvements_per_90_top_level)}.</p>
     </div>
   );

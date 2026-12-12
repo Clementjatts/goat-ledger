@@ -60,6 +60,10 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
+from match_events import attach as attach_match_events
+from match_events import coverage as match_coverage
+from match_events import fetch_events
+
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "data" / "cache"
 OUT = ROOT / "data" / "generated"
@@ -1174,7 +1178,7 @@ def build_claims(summaries, leagues, big, international) -> list[dict]:
         "There is no single official assist definition. Opta, as quoted by messivsronaldo.app, counts the last touch that leads to a teammate's goal and does not count a penalty won, an own goal, a direct free kick or a direct corner. Transfermarkt's public reputation is a looser count, and their match feed used here is a third number. "
         f"This ledger's top-level assist rows, from Transfermarkt's match feed on {RETRIEVED_ON}: Messi {summaries['messi']['assists_top_level']}, Ronaldo {summaries['ronaldo']['assists_top_level']}. "
         f"All matches in that feed, including youth and reserve games: Messi {summaries['messi']['assists_all']}, Ronaldo {summaries['ronaldo']['assists_all']}. "
-        "Wikipedia via goatnumbers on 10 December 2026: 428 and 261. messivsronaldo.app all assist types, retrieved the same day as this dataset: 534 and 354. Sporting News on 8 December 2026 lists 293 for Ronaldo and does not give Messi. MessiStat's own page lists both 409 and 407 for Messi. The scorer of each assist is not in the Transfermarkt feed, so this site does not name one.",
+        "Wikipedia via goatnumbers on 10 December 2026: 428 and 261. messivsronaldo.app all assist types, retrieved the same day as this dataset: 534 and 354. Sporting News on 8 December 2026 lists 293 for Ronaldo and does not give Messi. MessiStat's own page lists both 409 and 407 for Messi. Where a Transfermarkt match report names the teammate who scored from an assist, that name is on the assist log. Where the report does not, the cell is an em dash.",
         [],
         [{"label": "Assist logs", "href": "/assists/messi"}, {"label": "Sources", "href": "/sources"}],
     ))
@@ -1402,6 +1406,15 @@ def main() -> None:
         print("missing club names", len(missing_clubs))
 
     built = {key: build_player(key, competitions, clubs) for key in PLAYERS}
+    match_ids = sorted({
+        row["match_id"]
+        for pack in built.values()
+        for row in pack["goals"] + pack["assists"]
+        if row.get("match_id")
+    })
+    events = fetch_events(match_ids, fetch)
+    attach_match_events(built, {key: PLAYERS[key]["id"] for key in PLAYERS}, events)
+    partners = match_coverage(built)
     unclassified = [
         (key, row["competition_id"], row["competition"])
         for key, player_built in built.items()
@@ -1470,7 +1483,8 @@ def main() -> None:
             "winning_goal": "A goal that moved the score from level to a lead, after which the opponent's final goal tally is no higher than it was at that moment, and his team won. Matches decided on penalties are not given a winning goal. Consolation goals by the opponent can hide a true winner; those are not counted.",
             "late_goal": "Minute 80 or later, including second-half stoppage time and extra time. First-half stoppage time is not included.",
             "hat_trick": "Three or more top-level goals in the same match in this goal log.",
-            "assists": "One row per assist credited in Transfermarkt's match feed. The feed does not name the scorer.",
+            "assists": "One row per assist credited in Transfermarkt's match feed. The scorer is taken from that match's Transfermarkt report when the report names him. An em dash means the report did not name a scorer. It is not a guess.",
+            "assisted_by": "Who set up a goal comes first from Transfermarkt's all-goals page. If that cell is empty and the match report names an assister, the report's name is used. Penalties and direct free kicks are marked as such, because no assist is awarded. A solo run with no name is marked Solo. A blank that is none of those is 'not recorded'. If the goal page and the match report name different players, the goal page is shown and the report is noted.",
             "watch": "Every row links to a YouTube search for the player, opponent, competition and date. None of the links is a specific video.",
         },
         "players": {
@@ -1519,6 +1533,7 @@ def main() -> None:
             }
             for key in PLAYERS
         },
+        "partners": partners,
         "goal_files": {"messi": "/data/goals-messi.json", "ronaldo": "/data/goals-ronaldo.json"},
         "assist_files": {"messi": "/data/assists-messi.json", "ronaldo": "/data/assists-ronaldo.json"},
     }
@@ -1537,12 +1552,12 @@ def main() -> None:
         write_csv(
             OUT / f"goals-{key}.csv",
             built[key]["goals"],
-            ["id", "number", "player", "date", "season", "calendar_year", "team", "opponent", "venue", "competition", "competition_id", "category", "scope", "disputed", "round", "minute", "type", "type_simple", "at_score", "final_score", "assisted_by", "match_id", "late", "equaliser", "winning_goal", "ucl_knockout", "ucl_final", "final_match", "tournament_knockout", "top_opposition", "opponent_rank", "watch_url", "watch_label", "watch_kind"],
+            ["id", "number", "player", "date", "season", "calendar_year", "team", "opponent", "venue", "competition", "competition_id", "category", "scope", "disputed", "round", "minute", "type", "type_simple", "at_score", "final_score", "assisted_by", "assist_status", "assist_source", "assisted_by_alt", "assist_disagreement", "match_id", "late", "equaliser", "winning_goal", "ucl_knockout", "ucl_final", "final_match", "tournament_knockout", "top_opposition", "opponent_rank", "watch_url", "watch_label", "watch_kind"],
         )
         write_csv(
             OUT / f"assists-{key}.csv",
             built[key]["assists"],
-            ["id", "number", "player", "date", "season", "team", "opponent", "venue", "competition", "competition_id", "category", "scope", "round", "assist_index", "assists_in_match", "scorer", "scorer_status", "match_id", "final_match", "ucl_knockout", "tournament_knockout", "top_opposition", "watch_url", "watch_label", "watch_kind"],
+            ["id", "number", "player", "date", "season", "team", "opponent", "venue", "competition", "competition_id", "category", "scope", "round", "assist_index", "assists_in_match", "scorer", "scorer_status", "scorer_source", "match_id", "final_match", "ucl_knockout", "tournament_knockout", "top_opposition", "watch_url", "watch_label", "watch_kind"],
         )
 
     print(json.dumps({

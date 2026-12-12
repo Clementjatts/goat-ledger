@@ -12,7 +12,7 @@ export default function Page() {
     const m = summary.players.messi;
     return [
       { id: "goals", title: "Top-level career goals", ronaldo: String(r.goals_top_level), messi: String(m.goals_top_level), source: "This ledger · same cut as Wikipedia, 4 Dec 2026" },
-      { id: "assists", title: "Top-level assists", ronaldo: String(r.assists_top_level), messi: String(m.assists_top_level), source: "Transfermarkt match feed · scorers not named" },
+      { id: "assists", title: "Top-level assists", ronaldo: String(r.assists_top_level), messi: String(m.assists_top_level), source: "Transfermarkt match feed" },
       { id: "apps", title: "Top-level appearances", ronaldo: r.appearances_top_level.toLocaleString("en-GB"), messi: m.appearances_top_level.toLocaleString("en-GB"), source: "Transfermarkt · matches played" },
       { id: "ucl", title: "Champions League goals", ronaldo: String(summary.big_games.ronaldo.ucl.goals), messi: String(summary.big_games.messi.ucl.goals), source: "Transfermarkt goal log" },
       { id: "wc", title: "World Cup goals", ronaldo: String(summary.big_games.ronaldo.world_cup.goals), messi: String(summary.big_games.messi.world_cup.goals), source: "Transfermarkt · FIFA World Cup finals" },

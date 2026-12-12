@@ -18,7 +18,9 @@ type Assist = {
   scope: string;
   assists_in_match: number;
   assist_index: number;
+  scorer: string | null;
   scorer_status: string;
+  scorer_note?: string;
   watch: { url: string };
 };
 
@@ -28,6 +30,7 @@ export function AssistLedger({ player }: { player: PlayerId }) {
   const [scope, setScope] = useState("top_level");
   const [competition, setCompetition] = useState("all");
   const [query, setQuery] = useState("");
+  const [scorer, setScorer] = useState("all");
 
   useEffect(() => {
     let cancel = false;
@@ -53,10 +56,11 @@ export function AssistLedger({ player }: { player: PlayerId }) {
     return rows.filter((row) => {
       if (scope === "top_level" && row.scope !== "top_level") return false;
       if (competition !== "all" && row.competition !== competition) return false;
+      if (scorer !== "all" && fold(row.scorer) !== fold(scorer)) return false;
       if (!needle) return true;
-      return `${row.opponent} ${row.competition} ${row.team}`.toLowerCase().includes(needle);
+      return fold(`${row.opponent} ${row.competition} ${row.team} ${row.scorer || ""}`).includes(fold(needle));
     });
-  }, [rows, scope, competition, query]);
+  }, [rows, scope, competition, scorer, query]);
 
   const scopeNo = useMemo(() => {
     const map = new Map<string, number>();
@@ -67,6 +71,13 @@ export function AssistLedger({ player }: { player: PlayerId }) {
     return map;
   }, [rows]);
   const competitions = useMemo(() => [...new Set(rows?.map((row) => row.competition) ?? [])].sort(), [rows]);
+  const scorers = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const row of rows ?? []) {
+      if (row.scope === "top_level" && row.scorer) counts.set(row.scorer, (counts.get(row.scorer) ?? 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [rows]);
   if (error) return <p className="loading">{error}</p>;
   if (!rows) return <p className="loading">Opening the ledger…</p>;
 
@@ -76,7 +87,7 @@ export function AssistLedger({ player }: { player: PlayerId }) {
       <div className="ledger-top">
         <div>
           <h1 className="ledger-title">Every assist, counted.</h1>
-          <p className="lede">Transfermarkt’s match feed records the count. It does not name the scorer. Data accurate to {RETRIEVED_ON}.</p>
+          <p className="lede">The scorer is named when the Transfermarkt match report records it. Data accurate to {RETRIEVED_ON}.</p>
           <p className="toggles" style={{ marginTop: 14 }}>
             <Link href={path("/assists/ronaldo")} aria-current={player === "ronaldo" ? "page" : undefined}>Ronaldo</Link>
             <Link href={path("/assists/messi")} aria-current={player === "messi" ? "page" : undefined}>Messi</Link>
@@ -94,7 +105,11 @@ export function AssistLedger({ player }: { player: PlayerId }) {
           <option value="all">Competition</option>
           {competitions.map((name) => <option key={name} value={name}>{name}</option>)}
         </select>
-        <input className="search" placeholder="Search opponent" aria-label="Search opponent" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <select className="chip" aria-label="Scorer" value={scorer} onChange={(event) => setScorer(event.target.value)}>
+          <option value="all">Scorer</option>
+          {scorers.map(([name, count]) => <option key={name} value={name}>{name} ({count})</option>)}
+        </select>
+        <input className="search" placeholder="Search opponent or scorer" aria-label="Search opponent or scorer" value={query} onChange={(event) => setQuery(event.target.value)} />
       </div>
       <p className="stat-note">
         {scope === "top_level"
@@ -121,7 +136,7 @@ export function AssistLedger({ player }: { player: PlayerId }) {
                 <td title={row.opponent}>{teamShort(row.opponent)}</td>
                 <td>{row.round || "—"}</td>
                 <td>{row.assist_index}/{row.assists_in_match}</td>
-                <td>Not named</td>
+                <td>{row.scorer ? row.scorer : <span title="not recorded by source" aria-label="not recorded by source">—</span>}</td>
                 <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a></td>
               </tr>
             ))}
@@ -135,11 +150,15 @@ export function AssistLedger({ player }: { player: PlayerId }) {
                 <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a>
               </div>
               <div className="stack-mid"><span>{teamShort(row.team)}</span><span>{row.competition}</span></div>
-              <div className="stack-bot"><span>{teamShort(row.opponent)} · {row.round || "—"} · {row.assist_index}/{row.assists_in_match}</span><span>Scorer not named</span></div>
+              <div className="stack-bot"><span>{teamShort(row.opponent)} · {row.round || "—"} · {row.assist_index}/{row.assists_in_match}</span>{row.scorer ? <span>{row.scorer}</span> : <span title="not recorded by source" aria-label="not recorded by source">—</span>}</div>
             </li>
           ))}
         </ol>
       </div>
     </div>
   );
+}
+
+function fold(value: string | null | undefined): string {
+  return (value || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }

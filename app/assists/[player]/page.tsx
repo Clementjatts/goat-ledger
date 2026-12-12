@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: { params: Promise<{ player: s
   const name = PLAYER_META[player].name;
   return {
     title: `${name} assists`,
-    description: `Assist log for ${name}. Transfermarkt records the count and does not name the scorer.`,
+    description: `Assist log for ${name}. The scorer is shown when the Transfermarkt match report names him.`,
     alternates: { canonical: `/assists/${player}/` },
     openGraph: { url: `${SITE_URL}/assists/${player}/` },
   };

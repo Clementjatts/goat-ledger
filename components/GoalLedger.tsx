@@ -18,6 +18,11 @@ type Goal = {
   type: string | null;
   type_simple: string;
   at_score: string | null;
+  assisted_by: string | null;
+  assist_status?: string;
+  assist_note?: string;
+  assist_disagreement?: boolean;
+  assisted_by_alt?: string | null;
   season: string | null;
   scope: string;
   category: string;
@@ -45,6 +50,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
   const [competition, setCompetition] = useState("all");
   const [season, setSeason] = useState("all");
   const [type, setType] = useState(params.get("type") || "all");
+  const [provider, setProvider] = useState(params.get("assistedBy") || "all");
   const [scope, setScope] = useState(params.get("scope") || "top_level");
   const [query, setQuery] = useState("");
 
@@ -78,10 +84,11 @@ export function GoalLedger({ player }: { player: PlayerId }) {
       if (competition !== "all" && row.competition !== competition) return false;
       if (season !== "all" && row.season !== season) return false;
       if (type !== "all" && row.type_simple !== type) return false;
+      if (provider !== "all" && fold(row.assisted_by) !== fold(provider)) return false;
       if (!needle) return true;
-      return `${row.opponent} ${row.competition} ${row.team} ${row.date}`.toLowerCase().includes(needle);
+      return fold(`${row.opponent} ${row.competition} ${row.team} ${row.date} ${row.assisted_by || ""}`).includes(fold(needle));
     });
-  }, [rows, club, side, competition, season, type, scope, query, country]);
+  }, [rows, club, side, competition, season, type, provider, scope, query, country]);
 
   const scopeNo = useMemo(() => {
     const map = new Map<number, number>();
@@ -94,6 +101,13 @@ export function GoalLedger({ player }: { player: PlayerId }) {
   const clubs = useMemo(() => unique(rows?.filter((row) => row.team !== country).map((row) => row.team) ?? []), [rows, country]);
   const competitions = useMemo(() => unique(rows?.map((row) => row.competition) ?? []), [rows]);
   const seasons = useMemo(() => unique(rows?.map((row) => row.season || "") ?? []).filter(Boolean), [rows]);
+  const providers = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const row of rows ?? []) {
+      if (row.scope === "top_level" && row.assisted_by) counts.set(row.assisted_by, (counts.get(row.assisted_by) ?? 0) + 1);
+    }
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  }, [rows]);
   const bar = player === "ronaldo" ? "var(--oxblood)" : "var(--slate)";
 
   if (error) return <p className="loading">{error}</p>;
@@ -146,7 +160,11 @@ export function GoalLedger({ player }: { player: PlayerId }) {
           <option value="all">Goal type</option>
           {TYPES.map((name) => <option key={name} value={name}>{TYPE_LABEL[name]}</option>)}
         </select>
-        <input className="search" placeholder="Search opponent" aria-label="Search opponent" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <select className="chip" aria-label="Assisted by" value={provider} onChange={(event) => setProvider(event.target.value)}>
+          <option value="all">Assisted by</option>
+          {providers.map(([name, count]) => <option key={name} value={name}>{name} ({count})</option>)}
+        </select>
+        <input className="search" placeholder="Search opponent or assister" aria-label="Search opponent or assister" value={query} onChange={(event) => setQuery(event.target.value)} />
       </div>
       <p className="stat-note">
         {scope === "top_level"
@@ -157,11 +175,11 @@ export function GoalLedger({ player }: { player: PlayerId }) {
         <div className="table-wrap has-stack">
           <table className="ledger-table">
             <colgroup>
-              <col className="col-no" /><col className="col-date" /><col /><col /><col /><col className="col-min" /><col className="col-type" /><col className="col-score" /><col className="col-watch" />
+              <col className="col-no" /><col className="col-date" /><col /><col /><col /><col className="col-min" /><col className="col-type" /><col className="col-score" /><col /><col className="col-watch" />
             </colgroup>
             <thead>
               <tr>
-                <th>No.</th><th>Date</th><th>Team</th><th>Competition</th><th>Opponent</th><th>Minute</th><th>Type</th><th>Score</th><th>Watch</th>
+                <th>No.</th><th>Date</th><th>Team</th><th>Competition</th><th>Opponent</th><th>Min</th><th>Type</th><th>Score</th><th>Assisted by</th><th>Watch</th>
               </tr>
             </thead>
             <tbody>
@@ -175,6 +193,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
                   <td>{row.minute}</td>
                   <td>{TYPE_LABEL[row.type_simple] || row.type || "—"}</td>
                   <td>{score(row.at_score)}</td>
+                  <td title={row.assist_note || undefined} aria-label={row.assist_status === "not_recorded" ? "not recorded by source" : undefined}>{assistLabel(row)}{row.assist_disagreement ? " †" : ""}</td>
                   <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a></td>
                 </tr>
               ))}
@@ -188,7 +207,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
                   <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a>
                 </div>
                 <div className="stack-mid"><span>{teamShort(row.team)}</span><span>{row.competition}{row.disputed ? " †" : ""}</span></div>
-                <div className="stack-bot"><span>{teamShort(row.opponent)} · {row.minute} · {TYPE_LABEL[row.type_simple] || "—"}</span><span>{score(row.at_score)}</span></div>
+                <div className="stack-bot"><span>{teamShort(row.opponent)} · {row.minute} · {TYPE_LABEL[row.type_simple] || "—"} · {score(row.at_score)}</span><span title={row.assist_note || undefined} aria-label={row.assist_status === "not_recorded" ? "not recorded by source" : undefined}>{assistLabel(row)}</span></div>
               </li>
             ))}
           </ol>
@@ -223,6 +242,18 @@ export function GoalLedger({ player }: { player: PlayerId }) {
       </div>
     </div>
   );
+}
+
+function fold(value: string | null | undefined): string {
+  return (value || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+}
+
+function assistLabel(row: Goal): string {
+  if (row.assist_status === "named" && row.assisted_by) return row.assisted_by;
+  if (row.assist_status === "penalty") return "Penalty";
+  if (row.assist_status === "free_kick") return "Direct FK";
+  if (row.assist_status === "solo") return "Solo";
+  return "—";
 }
 
 function unique(values: string[]): string[] {

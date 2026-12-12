@@ -15,4 +15,4 @@ The site build does not call Transfermarkt. `npm run build` copies the generated
 
 Top-level scope, applied the same way to both players: senior club and senior national-team matches. Youth competitions, Olympic and youth selections (including friendlies Transfermarkt files under International Friendlies), and Messi’s Barcelona C games are excluded. MLS Cup Playoffs stay with league goals. The Arab Club Champions Cup stays in the top-level total and is flagged.
 
-Assist rows use Transfermarkt’s match-feed count. The feed does not name the scorer. Watch links are YouTube search URLs. The script refuses to write a `watch?v=` video id.
+Assist rows use Transfermarkt’s match-feed count. The scorer is read from the match report when that report names him. Who assisted a goal comes from the all-goals page, filled from the match report only when the goal page is blank and the report names someone. Penalties and direct free kicks are not given an invented assister. Watch links are YouTube search URLs. The script refuses to write a `watch?v=` video id.

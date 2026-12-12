@@ -72,7 +72,7 @@ export function AgeChart() {
         {shape === "cumulative"
           ? "Cumulative top-level figures before each birthday. Youth and reserve matches are excluded."
           : "Top-level goals or assists scored from one birthday to the next. The line can fall. A cumulative total cannot."}
-        {" "}Assist points use Transfermarkt’s match feed, which does not name the scorer.
+        {" "}Assist points use Transfermarkt’s match-feed count. The scorer, when the match report names one, is on the assist log.
       </p>
     </section>
   );

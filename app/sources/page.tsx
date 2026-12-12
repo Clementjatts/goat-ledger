@@ -10,6 +10,65 @@ export const metadata: Metadata = {
   openGraph: { url: `${SITE_URL}/sources/` },
 };
 
+function pct(part: number, whole: number): string {
+  if (!whole) return "0%";
+  return `${((part / whole) * 100).toFixed(1)}%`;
+}
+
+function PartnerCoverage() {
+  return (
+    <div className="table-wrap">
+      <table className="ledger-table loose">
+        <thead>
+          <tr><th>Field</th><th>Ronaldo</th><th>Messi</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Assister named</td>
+            <td>{summary.partners.ronaldo.assister_named} of {summary.partners.ronaldo.goals} ({pct(summary.partners.ronaldo.assister_named, summary.partners.ronaldo.goals)})</td>
+            <td>{summary.partners.messi.assister_named} of {summary.partners.messi.goals} ({pct(summary.partners.messi.assister_named, summary.partners.messi.goals)})</td>
+          </tr>
+          <tr>
+            <td>Penalty, no assist</td>
+            <td>{summary.partners.ronaldo.penalty}</td>
+            <td>{summary.partners.messi.penalty}</td>
+          </tr>
+          <tr>
+            <td>Direct free kick, no assist</td>
+            <td>{summary.partners.ronaldo.free_kick}</td>
+            <td>{summary.partners.messi.free_kick}</td>
+          </tr>
+          <tr>
+            <td>Solo run, no name</td>
+            <td>{summary.partners.ronaldo.solo}</td>
+            <td>{summary.partners.messi.solo}</td>
+          </tr>
+          <tr>
+            <td>Assister not recorded</td>
+            <td>{summary.partners.ronaldo.assister_not_recorded} ({pct(summary.partners.ronaldo.assister_not_recorded, summary.partners.ronaldo.goals)})</td>
+            <td>{summary.partners.messi.assister_not_recorded} ({pct(summary.partners.messi.assister_not_recorded, summary.partners.messi.goals)})</td>
+          </tr>
+          <tr>
+            <td>Goal page and match report disagree</td>
+            <td>{summary.partners.ronaldo.assist_disagreements}</td>
+            <td>{summary.partners.messi.assist_disagreements}</td>
+          </tr>
+          <tr>
+            <td>Scorer named on an assist</td>
+            <td>{summary.partners.ronaldo.scorer_named} of {summary.partners.ronaldo.assists} ({pct(summary.partners.ronaldo.scorer_named, summary.partners.ronaldo.assists)})</td>
+            <td>{summary.partners.messi.scorer_named} of {summary.partners.messi.assists} ({pct(summary.partners.messi.scorer_named, summary.partners.messi.assists)})</td>
+          </tr>
+          <tr>
+            <td>Scorer not recorded</td>
+            <td>{summary.partners.ronaldo.scorer_not_recorded}</td>
+            <td>{summary.partners.messi.scorer_not_recorded}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 export default function Page() {
   const gap = summary.national_gap;
   return (
@@ -28,6 +87,8 @@ export default function Page() {
           ))}
         </ul>
         <p>{summary.definition.assists} Top-level assist rows: Ronaldo {summary.players.ronaldo.assists_top_level}, Messi {summary.players.messi.assists_top_level}. All matches in the feed, including youth: {summary.players.ronaldo.assists_all} and {summary.players.messi.assists_all}. Transfermarkt’s <em>assistsOfficial</em> flag is not used. It is blank for almost all La Liga goals, so it is not an Opta total.</p>
+        <p>{summary.definition.assisted_by}</p>
+        <PartnerCoverage />
         <p>Published assist figures that use another definition: Wikipedia via goatnumbers, 10 December 2026, Messi 428 and Ronaldo 261. messivsronaldo.app all assist types, retrieved 12 December 2026, 534 and 354, including deflections, rebounds and penalties won. Sporting News, 8 December 2026, lists 293 for Ronaldo only. MessiStat, the same day, prints both 409 and 407 as Messi’s “official” assists, and 451 under a Transfermarkt label. Those sentences disagree with each other and with this feed. They are shown, not averaged.</p>
         <p>Appearances are matches in which the feed says he played. Top-level appearances: Ronaldo {summary.players.ronaldo.appearances_top_level.toLocaleString("en-GB")}, Messi {summary.players.messi.appearances_top_level.toLocaleString("en-GB")}. The Messi figure matches the 1,187 cited by goatnumbers and MessiStat. The Ronaldo figure is one above the 1,347 cited by ESPN on 4 December and Sporting News on 8 December. Minutes in the same top-level set: {summary.players.ronaldo.minutes_top_level.toLocaleString("en-GB")} and {summary.players.messi.minutes_top_level.toLocaleString("en-GB")}. Goals per game: {summary.players.ronaldo.goals_per_game_top_level} and {summary.players.messi.goals_per_game_top_level}. Goals plus assists per 90, using the feed for all three parts: {summary.players.ronaldo.involvements_per_90_top_level} and {summary.players.messi.involvements_per_90_top_level}.</p>
         <p>{summary.definition.top_opposition}</p>
