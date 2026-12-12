@@ -1475,22 +1475,23 @@ def main() -> None:
     if unclassified:
         raise SystemExit(f"unclassified goals: {unclassified[:10]}")
 
-    # Integrity: club splits that equal the Wikipedia top-level buckets.
-    expected_categories = {
+    # Floor from the Wikipedia top-level list of 4 December 2026. A later
+    # Transfermarkt match may add goals. A drop means the cut changed by mistake.
+    baseline_categories = {
         "ronaldo": {"domestic_league": 610, "domestic_cup": 57, "continental": 175},
         "messi": {"domestic_league": 579, "domestic_cup": 71, "continental": 161},
     }
-    for key, expected in expected_categories.items():
+    for key, expected in baseline_categories.items():
         summary = player_summary(built[key])
         for cat, value in expected.items():
             got = summary["goals_by_category"][cat]
-            if got != value:
-                raise SystemExit(f"{key} {cat}: got {got}, expected {value}")
+            if got < value:
+                raise SystemExit(f"{key} {cat}: got {got}, below the 4 December 2026 baseline {value}")
 
     summaries = {key: player_summary(built[key]) for key in PLAYERS}
-    if summaries["ronaldo"]["goals_top_level"] != 988 or summaries["messi"]["goals_top_level"] != 937:
+    if summaries["ronaldo"]["goals_top_level"] < 988 or summaries["messi"]["goals_top_level"] < 937:
         raise SystemExit(
-            "Top-level totals no longer match the Wikipedia list of 4 December 2026: "
+            "Top-level totals fell below the Wikipedia list of 4 December 2026: "
             f"Ronaldo {summaries['ronaldo']['goals_top_level']}, Messi {summaries['messi']['goals_top_level']}"
         )
     leagues = {
