@@ -1,0 +1,18 @@
+# Updating the ledger
+
+`scripts/build_dataset.py` downloads Transfermarkt’s all-goals pages and match feeds, plus competition and club names, and writes `data/generated`. Cached responses sit in `data/cache` and are not committed.
+
+`scripts/build_honours.py` reads the Honours sections of the English Wikipedia player articles and the Records sections of the career-achievements articles.
+
+```bash
+python3 scripts/build_dataset.py
+python3 scripts/build_honours.py
+```
+
+Or `npm run data`.
+
+The site build does not call Transfermarkt. `npm run build` copies the generated JSON into `public/data` and exports a static site to `out/`.
+
+Top-level scope, applied the same way to both players: senior club and senior national-team matches. Youth competitions, Olympic and youth selections (including friendlies Transfermarkt files under International Friendlies), and Messi’s Barcelona C games are excluded. MLS Cup Playoffs stay with league goals. The Arab Club Champions Cup stays in the top-level total and is flagged.
+
+Assist rows use Transfermarkt’s match-feed count. The feed does not name the scorer. Watch links are YouTube search URLs. The script refuses to write a `watch?v=` video id.

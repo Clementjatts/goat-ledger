@@ -1,0 +1,264 @@
+#!/usr/bin/env python3
+"""Pull team trophies, individual awards, and record lines from Wikipedia.
+
+Team trophies and individual awards come from the Honours section of each
+player's Wikipedia article. Record lines come from the Records section of
+each career-achievements article. Wiki markup, references, and templates are
+removed. Lines that are media listicles ("Listed in …") or nominations are
+kept out of the records file so the two players are not padded by roundup
+articles. The same filters are used for both.
+
+Re-run after build_dataset.py. Output is data/generated/honours.json and
+data/generated/records.json.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CACHE = ROOT / "data" / "cache"
+OUT = ROOT / "data" / "generated"
+UA = "TheGOATLedger/1.0 (career records dataset; local research build)"
+
+PLAYERS = {
+    "messi": {
+        "article": "Lionel_Messi",
+        "honours_section": "36",
+        "records_article": "List_of_career_achievements_by_Lionel_Messi",
+        "records_section": "97",
+        "honours_url": "https://en.wikipedia.org/wiki/Lionel_Messi#Honours",
+        "records_url": "https://en.wikipedia.org/wiki/List_of_career_achievements_by_Lionel_Messi#Records",
+    },
+    "ronaldo": {
+        "article": "Cristiano_Ronaldo",
+        "honours_section": "39",
+        "records_article": "List_of_career_achievements_by_Cristiano_Ronaldo",
+        "records_section": "16",
+        "honours_url": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo#Honours",
+        "records_url": "https://en.wikipedia.org/wiki/List_of_career_achievements_by_Cristiano_Ronaldo#Records",
+    },
+}
+
+SKIP_RECORD = re.compile(
+    r"^(listed in|ranked|nominated|shortlisted|included in|named in|voted)\b",
+    re.I,
+)
+
+
+def fetch_wikitext(page: str, section: str) -> str:
+    CACHE.mkdir(parents=True, exist_ok=True)
+    cache = CACHE / f"wiki-text-{page}-{section}.json"
+    if cache.exists():
+        payload = json.loads(cache.read_text(encoding="utf-8"))
+    else:
+        url = "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({
+            "action": "parse",
+            "page": page,
+            "prop": "wikitext",
+            "section": section,
+            "format": "json",
+            "redirects": 1,
+        })
+        request = urllib.request.Request(url, headers={"User-Agent": UA})
+        with urllib.request.urlopen(request, timeout=90) as response:
+            payload = json.loads(response.read().decode("utf-8"))
+        cache.write_text(json.dumps(payload), encoding="utf-8")
+    return payload["parse"]["wikitext"]["*"]
+
+
+def strip_templates(text: str) -> str:
+    output = []
+    index = 0
+    while index < len(text):
+        if text.startswith("{{", index):
+            depth = 0
+            cursor = index
+            while cursor < len(text):
+                if text.startswith("{{", cursor):
+                    depth += 1
+                    cursor += 2
+                elif text.startswith("}}", cursor):
+                    depth -= 1
+                    cursor += 2
+                    if depth == 0:
+                        break
+                else:
+                    cursor += 1
+            index = cursor
+        else:
+            output.append(text[index])
+            index += 1
+    return "".join(output)
+
+
+def clean_inline(text: str) -> str:
+    text = re.sub(r"<ref[^>]*>.*?</ref>", " ", text, flags=re.S | re.I)
+    text = re.sub(r"<ref[^>]*/>", " ", text, flags=re.I)
+    text = re.sub(r"<!--.*?-->", " ", text, flags=re.S)
+    text = strip_templates(text)
+    text = re.sub(r"\[\[(?:[^|\]]+\|)?([^\]]+)\]\]", r"\1", text)
+    text = re.sub(r"\[https?://[^\s\]]+\s+([^\]]+)\]", r"\1", text)
+    text = re.sub(r"'{2,}", "", text)
+    text = text.replace("&nbsp;", " ")
+    text = re.sub(r"\s+", " ", text).strip(" *:— \n")
+    return text
+
+
+def parse_honours(wikitext: str) -> dict:
+    team = None
+    kind = "team"
+    groups: list[dict] = []
+    index = {}
+
+    def group_for(name: str) -> dict:
+        key = (kind, name)
+        if key not in index:
+            row = {"kind": kind, "team": name, "items": []}
+            index[key] = row
+            groups.append(row)
+        return index[key]
+
+    for raw in wikitext.splitlines():
+        line = raw.strip()
+        if not line or line.startswith("[[File:") or line.startswith("=="):
+            heading = re.match(r"^(=+)\s*(.*?)\s*\1$", line)
+            if heading:
+                title = clean_inline(heading.group(2))
+                if re.search(r"individual", title, re.I):
+                    kind = "individual"
+                    team = "Individual"
+                elif title.lower() not in {"honours", "honors"}:
+                    team = title
+            continue
+        stripped = strip_templates(re.sub(r"<ref[^>]*>.*?</ref>", " ", line, flags=re.S | re.I))
+        stripped = re.sub(r"<!--.*?-->", " ", stripped, flags=re.S).strip()
+        if not stripped:
+            continue
+        bold = re.match(r"^'''(.+?)'''", stripped)
+        if bold and not stripped.startswith("*"):
+            team = clean_inline(bold.group(1))
+            if re.search(r"individual", team, re.I):
+                kind = "individual"
+                team = "Individual"
+            continue
+        if stripped.startswith("*") and not stripped.startswith("**"):
+            item = clean_inline(stripped.lstrip("*").strip())
+            if not item or item.lower().startswith("see also"):
+                continue
+            label, _, detail = item.partition(":")
+            group_for(team or "Honours")["items"].append({
+                "competition": label.strip(),
+                "detail": detail.strip() or None,
+            })
+    return {"groups": groups}
+
+
+def parse_record_table(wikitext: str) -> tuple[list[dict], str | None]:
+    updated = None
+    found = re.search(r"\{\{Updated\|([^}]+)\}\}", wikitext)
+    if found:
+        updated = found.group(1).strip()
+    section = "Records"
+    records = []
+    cells: list[str] = []
+
+    def flush() -> None:
+        nonlocal section
+        if not cells:
+            return
+        joined = " ".join(cells)
+        if "colspan" in joined.lower() and "'''" in joined:
+            section = clean_inline(joined) or section
+            cells.clear()
+            return
+        cleaned = [clean_inline(cell) for cell in cells]
+        cleaned = [cell for cell in cleaned if cell and cell.lower() not in {"date", "record", "ref.", "reference"}]
+        if len(cleaned) >= 2:
+            text = cleaned[-1] if len(cleaned) == 2 and len(cleaned[0]) < 40 else cleaned[0]
+            # Prefer the longer prose cell as the record, the shorter as the date.
+            prose = max(cleaned, key=len)
+            when = min(cleaned, key=len) if len(cleaned) > 1 else None
+            if when == prose:
+                when = None
+            if prose and not SKIP_RECORD.search(prose):
+                records.append({"section": section, "date": when, "text": prose})
+        elif len(cleaned) == 1 and not SKIP_RECORD.search(cleaned[0]):
+            records.append({"section": section, "date": None, "text": cleaned[0]})
+        cells.clear()
+
+    for raw in wikitext.splitlines():
+        line = raw.strip()
+        if line.startswith("|-"):
+            flush()
+            continue
+        if line.startswith("|}"):
+            flush()
+            break
+        if line.startswith("|"):
+            cells.append(line[1:].strip())
+    flush()
+    return records, updated
+
+
+def parse_records(wikitext: str) -> tuple[list[dict], str | None]:
+    if "{|" in wikitext:
+        table_rows, updated = parse_record_table(wikitext)
+        if table_rows:
+            return table_rows, updated
+    section = "Records"
+    records = []
+    updated = None
+    found = re.search(r"\{\{Updated\|([^}]+)\}\}", wikitext)
+    if found:
+        updated = found.group(1).strip()
+    for raw in wikitext.splitlines():
+        line = raw.strip()
+        heading = re.match(r"^(=+)\s*(.*?)\s*\1$", line)
+        if heading:
+            section = clean_inline(heading.group(2)) or section
+            continue
+        if not line.startswith("*") or line.startswith("**"):
+            continue
+        text = clean_inline(line.lstrip("*").strip())
+        if not text or SKIP_RECORD.search(text):
+            continue
+        records.append({"section": section, "date": None, "text": text})
+    return records, updated
+
+
+def main() -> None:
+    OUT.mkdir(parents=True, exist_ok=True)
+    honours = {
+        "retrieved_on": "2026-12-12",
+        "note": "Team trophies and individual awards are the Honours sections of the English Wikipedia player articles, with wiki markup removed. Runner-up notes stay in the detail text when Wikipedia put them there. This is not a recount.",
+        "players": {},
+    }
+    records = {
+        "retrieved_on": "2026-12-12",
+        "note": "Record lines are taken from the Records sections of the English Wikipedia career-achievements articles. Media listicles and nominations are omitted. The same filter is used for both players. Each line's footnotes live on the Wikipedia page.",
+        "players": {},
+    }
+    for key, meta in PLAYERS.items():
+        honour_text = fetch_wikitext(meta["article"], meta["honours_section"])
+        record_text = fetch_wikitext(meta["records_article"], meta["records_section"])
+        parsed = parse_honours(honour_text)
+        parsed["source_url"] = meta["honours_url"]
+        record_rows, updated = parse_records(record_text)
+        honours["players"][key] = parsed
+        records["players"][key] = {
+            "source_url": meta["records_url"],
+            "updated": updated,
+            "items": record_rows,
+        }
+        print(key, "honour groups", len(parsed["groups"]), "items", sum(len(g["items"]) for g in parsed["groups"]), "records", len(record_rows))
+    (OUT / "honours.json").write_text(json.dumps(honours, ensure_ascii=False, indent=2), encoding="utf-8")
+    (OUT / "records.json").write_text(json.dumps(records, ensure_ascii=False, indent=2), encoding="utf-8")
+
+
+if __name__ == "__main__":
+    main()

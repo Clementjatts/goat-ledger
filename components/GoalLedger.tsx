@@ -1,0 +1,207 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { PLAYER_META, type PlayerId } from "@/lib/data";
+import { prettyDate, score, teamShort } from "@/lib/format";
+import { path, RETRIEVED_ON } from "@/lib/site";
+import { CountUp } from "@/components/CountUp";
+
+type Goal = {
+  number: number;
+  date: string;
+  team: string;
+  opponent: string;
+  competition: string;
+  minute: string;
+  type: string | null;
+  type_simple: string;
+  at_score: string | null;
+  season: string | null;
+  scope: string;
+  category: string;
+  disputed: boolean;
+  watch: { url: string; label: string };
+};
+
+const TYPES = ["left", "right", "header", "penalty", "free_kick", "other", "not_reported"];
+const TYPE_LABEL: Record<string, string> = {
+  left: "Left",
+  right: "Right",
+  header: "Header",
+  penalty: "Penalty",
+  free_kick: "Free kick",
+  other: "Other",
+  not_reported: "Not reported",
+};
+
+export function GoalLedger({ player }: { player: PlayerId }) {
+  const params = useSearchParams();
+  const [rows, setRows] = useState<Goal[] | null>(null);
+  const [error, setError] = useState("");
+  const [club, setClub] = useState("all");
+  const [side, setSide] = useState(params.get("side") || "all");
+  const [competition, setCompetition] = useState("all");
+  const [season, setSeason] = useState("all");
+  const [type, setType] = useState(params.get("type") || "all");
+  const [scope, setScope] = useState(params.get("scope") || "top_level");
+  const [query, setQuery] = useState("");
+
+  useEffect(() => {
+    let cancel = false;
+    fetch(`/data/goals-${player}.json`)
+      .then((response) => {
+        if (!response.ok) throw new Error("The goal log did not load.");
+        return response.json();
+      })
+      .then((data: Goal[]) => {
+        if (!cancel) setRows(data);
+      })
+      .catch((reason: Error) => {
+        if (!cancel) setError(reason.message);
+      });
+    return () => {
+      cancel = true;
+    };
+  }, [player]);
+
+  const country = PLAYER_META[player].country;
+  const filtered = useMemo(() => {
+    if (!rows) return [];
+    const needle = query.trim().toLowerCase();
+    return rows.filter((row) => {
+      if (scope === "top_level" && row.scope !== "top_level") return false;
+      if (club !== "all" && row.team !== club) return false;
+      if (side === "country" && row.team !== country) return false;
+      if (side === "club" && row.team === country) return false;
+      if (competition !== "all" && row.competition !== competition) return false;
+      if (season !== "all" && row.season !== season) return false;
+      if (type !== "all" && row.type_simple !== type) return false;
+      if (!needle) return true;
+      return `${row.opponent} ${row.competition} ${row.team} ${row.date}`.toLowerCase().includes(needle);
+    });
+  }, [rows, club, side, competition, season, type, scope, query, country]);
+
+  const clubs = useMemo(() => unique(rows?.filter((row) => row.team !== country).map((row) => row.team) ?? []), [rows, country]);
+  const competitions = useMemo(() => unique(rows?.map((row) => row.competition) ?? []), [rows]);
+  const seasons = useMemo(() => unique(rows?.map((row) => row.season || "") ?? []).filter(Boolean), [rows]);
+  const bar = player === "ronaldo" ? "var(--oxblood)" : "var(--slate)";
+
+  if (error) return <p className="loading">{error}</p>;
+  if (!rows) return <p className="loading">Opening the ledger…</p>;
+
+  const seasonCounts = countBy(filtered, (row) => row.season || "—");
+  const typeCounts = TYPES.map((key) => ({ key, label: TYPE_LABEL[key], value: filtered.filter((row) => row.type_simple === key).length })).filter((item) => item.value > 0);
+  const seasonMax = Math.max(1, ...seasonCounts.map((item) => item.value));
+  const typeMax = Math.max(1, ...typeCounts.map((item) => item.value));
+
+  return (
+    <div className="frame page">
+      <p className="kicker">The ledger · {PLAYER_META[player].name}</p>
+      <div className="ledger-top">
+        <div>
+          <h1 className="ledger-title">Every Goal, Counted.</h1>
+          <p className="lede">Sourced, dated and watchable. Data accurate to {RETRIEVED_ON}.</p>
+          <p className="toggles" style={{ marginTop: 14 }}>
+            <Link href={path("/goals/ronaldo")} aria-current={player === "ronaldo" ? "page" : undefined}>Ronaldo</Link>
+            <Link href={path("/goals/messi")} aria-current={player === "messi" ? "page" : undefined}>Messi</Link>
+            <button type="button" aria-pressed={scope === "top_level"} onClick={() => setScope("top_level")}>Top-level</button>
+            <button type="button" aria-pressed={scope === "all"} onClick={() => setScope("all")}>All recorded</button>
+          </p>
+        </div>
+        <div className="ledger-count">
+          <b><CountUp value={filtered.length} /></b>
+          <div className="label">Goals logged</div>
+        </div>
+      </div>
+      <div className="filters">
+        <select className="chip" aria-label="Club" value={club} onChange={(event) => { setClub(event.target.value); setSide("all"); }}>
+          <option value="all">Club</option>
+          {clubs.map((name) => <option key={name} value={name}>{teamShort(name)}</option>)}
+        </select>
+        <select className="chip" aria-label="Country" value={side} onChange={(event) => { setSide(event.target.value); setClub("all"); }}>
+          <option value="all">Country</option>
+          <option value="country">{country}</option>
+          <option value="club">Club matches only</option>
+        </select>
+        <select className="chip" aria-label="Competition" value={competition} onChange={(event) => setCompetition(event.target.value)}>
+          <option value="all">Competition</option>
+          {competitions.map((name) => <option key={name} value={name}>{name}</option>)}
+        </select>
+        <select className="chip" aria-label="Season" value={season} onChange={(event) => setSeason(event.target.value)}>
+          <option value="all">Season</option>
+          {seasons.map((name) => <option key={name} value={name}>{name}</option>)}
+        </select>
+        <select className="chip" aria-label="Goal type" value={type} onChange={(event) => setType(event.target.value)}>
+          <option value="all">Goal type</option>
+          {TYPES.map((name) => <option key={name} value={name}>{TYPE_LABEL[name]}</option>)}
+        </select>
+        <input className="search" placeholder="Search opponent" aria-label="Search opponent" value={query} onChange={(event) => setQuery(event.target.value)} />
+      </div>
+      <div className="ledger-layout">
+        <div className="table-wrap">
+          <table className="ledger-table">
+            <thead>
+              <tr>
+                <th>No.</th><th>Date</th><th>Team</th><th>Competition</th><th>Opponent</th><th>Minute</th><th>Type</th><th>Score</th><th>Watch</th>
+              </tr>
+            </thead>
+            <tbody>
+              {filtered.map((row) => (
+                <tr key={row.number}>
+                  <td>{row.number}</td>
+                  <td>{prettyDate(row.date)}</td>
+                  <td>{teamShort(row.team)}</td>
+                  <td>{row.competition}{row.disputed ? " †" : ""}</td>
+                  <td>{teamShort(row.opponent)}</td>
+                  <td>{row.minute}</td>
+                  <td className={row.type_simple}>{TYPE_LABEL[row.type_simple] || row.type || "—"}</td>
+                  <td>{score(row.at_score)}</td>
+                  <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {filtered.length === 0 ? <p className="loading">No goals match these filters.</p> : null}
+        </div>
+        <aside>
+          <div className="side-chart">
+            <h3>Goals by season</h3>
+            <div className="season-bars" style={{ ["--bar" as string]: bar }}>
+              {seasonCounts.map((item) => (
+                <span key={item.key} title={`${item.key}: ${item.value}`} style={{ height: `${(item.value / seasonMax) * 100}%` }} />
+              ))}
+            </div>
+            <div className="season-axis">
+              <span>{seasonCounts[0]?.key}</span>
+              <span>{seasonCounts[Math.floor(seasonCounts.length / 2)]?.key}</span>
+              <span>{seasonCounts[seasonCounts.length - 1]?.key}</span>
+            </div>
+          </div>
+          <div className="side-chart">
+            <h3>By goal type</h3>
+            {typeCounts.map((item) => (
+              <div className="bar-row" key={item.key}>
+                <span>{item.label}</span>
+                <div className="bar-track"><i style={{ width: `${(item.value / typeMax) * 100}%`, background: bar }} /></div>
+                <span>{item.value}</span>
+              </div>
+            ))}
+          </div>
+          <p className="stat-note">Watch opens a YouTube search built from the player, opponent, competition and date. It is not a specific video. † Arab Club Champions Cup, included in the top-level total and flagged because some databases leave it out.</p>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function unique(values: string[]): string[] {
+  return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b));
+}
+
+function countBy(rows: Goal[], key: (row: Goal) => string) {
+  const map = new Map<string, number>();
+  for (const row of rows) map.set(key(row), (map.get(key(row)) ?? 0) + 1);
+  return [...map.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([name, value]) => ({ key: name, value }));
+}

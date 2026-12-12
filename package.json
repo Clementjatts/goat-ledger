@@ -1,0 +1,22 @@
+{
+  "name": "the-goat-ledger",
+  "private": true,
+  "scripts": {
+    "predev": "node scripts/copy-data.mjs",
+    "prebuild": "node scripts/copy-data.mjs",
+    "dev": "next dev",
+    "build": "next build",
+    "data": "python3 scripts/build_dataset.py && python3 scripts/build_honours.py"
+  },
+  "dependencies": {
+    "next": "^15.1.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}

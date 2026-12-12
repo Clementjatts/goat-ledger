@@ -1,0 +1,47 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { records, PLAYER_META, PLAYER_ORDER, type PlayerId } from "@/lib/data";
+
+export default function Page() {
+  const [player, setPlayer] = useState<PlayerId>("ronaldo");
+  const [query, setQuery] = useState("");
+  const pack = records.players[player];
+  const items = useMemo(() => {
+    const needle = query.trim().toLowerCase();
+    return pack.items.filter((item) => !needle || `${item.section} ${item.text}`.toLowerCase().includes(needle));
+  }, [pack.items, query]);
+  const sections = [...new Set(items.map((item) => item.section))];
+
+  return (
+    <div className="frame page">
+      <p className="kicker">Records</p>
+      <div className="section-head">
+        <h2>Records held</h2>
+        <div className="toggles">
+          {PLAYER_ORDER.map((id) => (
+            <button key={id} type="button" aria-pressed={player === id} onClick={() => setPlayer(id)}>{PLAYER_META[id].short}</button>
+          ))}
+        </div>
+      </div>
+      <p className="lede">{records.note}</p>
+      <p className="stat-note">
+        {pack.updated ? `Wikipedia marks this section updated ${pack.updated}. Figures inside it can lag the 12 December 2026 goal log. ` : "This section had no Updated template on the copy retrieved 12 December 2026. "}
+        <a className="watch" href={pack.source_url}>Source ▸</a>
+      </p>
+      <div className="filters">
+        <input className="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search records" aria-label="Search records" />
+      </div>
+      {sections.map((section) => (
+        <section className="record-section" key={section}>
+          <h2>{section}</h2>
+          <ul>
+            {items.filter((item) => item.section === section).map((item) => (
+              <li key={`${section}-${item.text}`}>{item.text}</li>
+            ))}
+          </ul>
+        </section>
+      ))}
+    </div>
+  );
+}

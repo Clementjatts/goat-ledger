@@ -1,0 +1,508 @@
+{
+  "retrieved_on": "2026-12-12",
+  "note": "Team trophies and individual awards are the Honours sections of the English Wikipedia player articles, with wiki markup removed. Runner-up notes stay in the detail text when Wikipedia put them there. This is not a recount.",
+  "players": {
+    "messi": {
+      "groups": [
+        {
+          "kind": "team",
+          "team": "Barcelona",
+          "items": [
+            {
+              "competition": "La Liga",
+              "detail": "2004–05, 2005–06, 2008–09, 2009–10, 2010–11, 2012–13, 2014–15, 2015–16, 2017–18, 2018–19"
+            },
+            {
+              "competition": "Copa del Rey",
+              "detail": "2008–09, 2011–12, 2014–15, 2015–16, 2016–17, 2017–18, 2020–21"
+            },
+            {
+              "competition": "Supercopa de España",
+              "detail": "2006, 2009, 2010, 2011, 2013, 2016, 2018"
+            },
+            {
+              "competition": "UEFA Champions League",
+              "detail": "2005–06, 2008–09, 2010–11, 2014–15"
+            },
+            {
+              "competition": "UEFA Super Cup",
+              "detail": "2009, 2011, 2015"
+            },
+            {
+              "competition": "FIFA Club World Cup",
+              "detail": "2009, 2011, 2015"
+            }
+          ]
+        },
+        {
+          "kind": "team",
+          "team": "Paris Saint-Germain",
+          "items": [
+            {
+              "competition": "Ligue 1",
+              "detail": "2021–22, 2022–23"
+            },
+            {
+              "competition": "Trophée des Champions",
+              "detail": "2022"
+            }
+          ]
+        },
+        {
+          "kind": "team",
+          "team": "Inter Miami",
+          "items": [
+            {
+              "competition": "MLS Cup",
+              "detail": "2025"
+            },
+            {
+              "competition": "Supporters' Shield",
+              "detail": "2024"
+            },
+            {
+              "competition": "Leagues Cup",
+              "detail": "2023"
+            },
+            {
+              "competition": "Campeones Cup",
+              "detail": "2026"
+            }
+          ]
+        },
+        {
+          "kind": "team",
+          "team": "Argentina U20",
+          "items": [
+            {
+              "competition": "FIFA World Youth Championship",
+              "detail": "2005"
+            }
+          ]
+        },
+        {
+          "kind": "team",
+          "team": "Argentina U23",
+          "items": [
+            {
+              "competition": "Olympic Games",
+              "detail": "2008"
+            }
+          ]
+        },
+        {
+          "kind": "team",
+          "team": "Argentina",
+          "items": [
+            {
+              "competition": "FIFA World Cup",
+              "detail": "2022"
+            },
+            {
+              "competition": "Copa América",
+              "detail": "2021, 2024"
+            },
+            {
+              "competition": "Finalissima",
+              "detail": "2022"
+            }
+          ]
+        },
+        {
+          "kind": "individual",
+          "team": "Individual",
+          "items": [
+            {
+              "competition": "Ballon d'Or",
+              "detail": "2009, 2010, 2011, 2012, 2015, 2019, 2021, 2023"
+            },
+            {
+              "competition": "FIFA World Player of the Year/FIFA Ballon d'Or/The Best FIFA Men's Player",
+              "detail": "2009, 2010, 2011, 2012, 2015, 2019, 2022, 2023"
+            },
+            {
+              "competition": "FIFA World Cup Golden Ball",
+              "detail": "2014, 2022"
+            },
+            {
+              "competition": "FIFA World Cup Silver Ball",
+              "detail": "2026"
+            },
+            {
+              "competition": "FIFA World Cup Silver Boot",
+              "detail": "2022, 2026"
+            },
+            {
+              "competition": "FIFA Club World Cup Golden Ball",
+              "detail": "2009, 2011"
+            },
+            {
+              "competition": "FIFA World Youth Championship Golden Ball",
+              "detail": "2005"
+            },
+            {
+              "competition": "FIFA World Youth Championship Golden Boot",
+              "detail": "2005"
+            },
+            {
+              "competition": "UEFA Club Footballer of the Year",
+              "detail": "2008–09"
+            },
+            {
+              "competition": "UEFA Men's Player of the Year Award",
+              "detail": "2010–11, 2014–15"
+            },
+            {
+              "competition": "UEFA Champions League top scorer",
+              "detail": "2008–09, 2009–10, 2010–11, 2011–12, 2014–15, 2018–19"
+            },
+            {
+              "competition": "European Golden Shoe",
+              "detail": "2009–10, 2011–12, 2012–13, 2016–17, 2017–18, 2018–19"
+            },
+            {
+              "competition": "Copa América Golden Ball",
+              "detail": "2015, 2021"
+            },
+            {
+              "competition": "Copa América Golden Boot",
+              "detail": "2021"
+            },
+            {
+              "competition": "La Liga Best Player",
+              "detail": "2008–09, 2009–10, 2010–11, 2011–12, 2012–13, 2014–15, 2016–17, 2017–18, 2018–19"
+            },
+            {
+              "competition": "MLS Most Valuable Player",
+              "detail": "2024, 2025"
+            },
+            {
+              "competition": "Pichichi Trophy",
+              "detail": "2009−10, 2011–12, 2012−13, 2016–17, 2017−18, 2018–19, 2019–20, 2020–21"
+            },
+            {
+              "competition": "MLS Golden Boot",
+              "detail": "2025, 2026"
+            },
+            {
+              "competition": "Laureus World Sportsman of the Year",
+              "detail": "2020,"
+            },
+            {
+              "competition": "IFFHS World's Best Player",
+              "detail": "2022"
+            },
+            {
+              "competition": "TIME Athlete of the Year",
+              "detail": "2023"
+            },
+            {
+              "competition": "Ballon d'Or Dream Team",
+              "detail": "2020"
+            },
+            {
+              "competition": "FIFPRO World 11",
+              "detail": "2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2026"
+            },
+            {
+              "competition": "Argentine Sportsperson of the Year",
+              "detail": "2011, 2021, 2022, 2023"
+            },
+            {
+              "competition": "Argentine Footballer of the Year",
+              "detail": "2005, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2015, 2016, 2017, 2019, 2020, 2021, 2022, 2023"
+            }
+          ]
+        },
+        {
+          "kind": "individual",
+          "team": "Decorations and honorific titles",
+          "items": [
+            {
+              "competition": "UNICEF Goodwill Ambassador",
+              "detail": "2010"
+            },
+            {
+              "competition": "Creu de Sant Jordi",
+              "detail": "2019"
+            },
+            {
+              "competition": "Presidential Medal of Freedom",
+              "detail": "2025"
+            },
+            {
+              "competition": "Princess of Asturias Award for Sports",
+              "detail": "2026"
+            },
+            {
+              "competition": "Honorary Doctorate, University of Buenos Aires",
+              "detail": "2026"
+            }
+          ]
+        }
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Lionel_Messi#Honours"
+    },
+    "ronaldo": {
+      "groups": [
+        {
+          "kind": "team",
+          "team": "Sporting CP",
+          "items": [
+            {
+              "competition": "Supertaça Cândido de Oliveira",
+              "detail": "2002"
+            }
+          ]
+        },
+        {
+          "kind": "team",
+          "team": "Manchester United",
+          "items": [
+            {
+              "competition": "Premier League",
+              "detail": "2006–07, 2007–08, 2008–09"
+            },
+            {
+              "competition": "FA Cup",
+              "detail": "2003–04"
+            },
+            {
+              "competition": "Football League Cup",
+              "detail": "2005–06, 2008–09"
+            },
+            {
+              "competition": "FA Community Shield",
+              "detail": "2007"
+            },
+            {
+              "competition": "UEFA Champions League",
+              "detail": "2007–08"
+            },
+            {
+              "competition": "FIFA Club World Cup",
+              "detail": "2008"
+            }
+          ]
+        },
+        {
+          "kind": "team",
+          "team": "Real Madrid",
+          "items": [
+            {
+              "competition": "La Liga",
+              "detail": "2011–12, 2016–17"
+            },
+            {
+              "competition": "Copa del Rey",
+              "detail": "2010–11, 2013–14"
+            },
+            {
+              "competition": "Supercopa de España",
+              "detail": "2012, 2017"
+            },
+            {
+              "competition": "UEFA Champions League",
+              "detail": "2013–14, 2015–16, 2016–17, 2017–18"
+            },
+            {
+              "competition": "UEFA Super Cup",
+              "detail": "2014, 2017"
+            },
+            {
+              "competition": "FIFA Club World Cup",
+              "detail": "2014, 2016, 2017"
+            }
+          ]
+        },
+        {
+          "kind": "team",
+          "team": "Juventus",
+          "items": [
+            {
+              "competition": "Serie A",
+              "detail": "2018–19, 2019–20"
+            },
+            {
+              "competition": "Coppa Italia",
+              "detail": "2020–21"
+            },
+            {
+              "competition": "Supercoppa Italiana",
+              "detail": "2018, 2020"
+            }
+          ]
+        },
+        {
+          "kind": "team",
+          "team": "Al-Nassr",
+          "items": [
+            {
+              "competition": "Saudi Pro League",
+              "detail": "2025–26"
+            },
+            {
+              "competition": "Arab Club Champions Cup",
+              "detail": "2023"
+            }
+          ]
+        },
+        {
+          "kind": "team",
+          "team": "Portugal",
+          "items": [
+            {
+              "competition": "UEFA European Championship",
+              "detail": "2016"
+            },
+            {
+              "competition": "UEFA Nations League",
+              "detail": "2018–19, 2024–25"
+            }
+          ]
+        },
+        {
+          "kind": "individual",
+          "team": "Individual",
+          "items": [
+            {
+              "competition": "Ballon d'Or/FIFA Ballon d'Or",
+              "detail": "2008, 2013, 2014, 2016, 2017"
+            },
+            {
+              "competition": "FIFA World Player of the Year",
+              "detail": "2008"
+            },
+            {
+              "competition": "The Best FIFA Men's Player",
+              "detail": "2016, 2017"
+            },
+            {
+              "competition": "The Best FIFA Special Award for Outstanding Career Achievement",
+              "detail": "2021"
+            },
+            {
+              "competition": "UEFA Club Footballer of the Year",
+              "detail": "2007–08"
+            },
+            {
+              "competition": "UEFA Men's Player of the Year Award",
+              "detail": "2013–14, 2015–16, 2016–17"
+            },
+            {
+              "competition": "The Best Special Award of UEFA Champions League All-Time Top Scorer",
+              "detail": "2024"
+            },
+            {
+              "competition": "FIFA Puskás Award",
+              "detail": "2009"
+            },
+            {
+              "competition": "FIFA Club World Cup Golden Ball",
+              "detail": "2016"
+            },
+            {
+              "competition": "UEFA Champions League top scorer",
+              "detail": "2007–08, 2012–13, 2013–14, 2014–15, 2015–16, 2016–17, 2017–18"
+            },
+            {
+              "competition": "European Golden Shoe",
+              "detail": "2007–08, 2010–11, 2013–14, 2014–15"
+            },
+            {
+              "competition": "UEFA European Championship All-Time XI",
+              "detail": "2016"
+            },
+            {
+              "competition": "UEFA European Championship Golden Boot",
+              "detail": "2020"
+            },
+            {
+              "competition": "UEFA Nations League Finals top scorer",
+              "detail": "2019, 2025 (shared)"
+            },
+            {
+              "competition": "Premier League Player of the Season",
+              "detail": "2006–07, 2007–08"
+            },
+            {
+              "competition": "La Liga Best Player",
+              "detail": "2013–14"
+            },
+            {
+              "competition": "Serie A Footballer of the Year",
+              "detail": "2019, 2020"
+            },
+            {
+              "competition": "Premier League Golden Boot",
+              "detail": "2007–08"
+            },
+            {
+              "competition": "Pichichi Trophy",
+              "detail": "2010–11, 2013–14, 2014–15"
+            },
+            {
+              "competition": "Capocannoniere",
+              "detail": "2020–21"
+            },
+            {
+              "competition": "Saudi Pro League Golden Boot",
+              "detail": "2023–24, 2024–25"
+            },
+            {
+              "competition": "Golden Foot",
+              "detail": "2020"
+            },
+            {
+              "competition": "21st Century Awards, by Globe Soccer Awards",
+              "detail": "2020"
+            },
+            {
+              "competition": "Primeira Liga Best Player of All Time Award",
+              "detail": "2025"
+            },
+            {
+              "competition": "Ballon d'Or Dream Team",
+              "detail": "2020"
+            },
+            {
+              "competition": "FIFA FIFPRO World 11",
+              "detail": "2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021"
+            },
+            {
+              "competition": "Portuguese Sportsman of the Year",
+              "detail": "2011, 2012, 2014, 2015, 2016, 2017, 2018, 2019"
+            },
+            {
+              "competition": "FPF Portuguese Player of the Year",
+              "detail": "2015, 2016, 2017, 2018, 2019"
+            }
+          ]
+        },
+        {
+          "kind": "individual",
+          "team": "Orders",
+          "items": [
+            {
+              "competition": "Medal of Merit, Order of the Immaculate Conception of Vila Viçosa (Portuguese Royal Family)",
+              "detail": null
+            },
+            {
+              "competition": "Grand officer of the Order of Prince Henry",
+              "detail": null
+            },
+            {
+              "competition": "Commander of the Order of Merit",
+              "detail": null
+            },
+            {
+              "competition": "Cordão da Insígnia autonómica de distinção (Collar of the Autonomic Insignia of Distinction, Autonomous Region of Madeira)",
+              "detail": null
+            }
+          ]
+        }
+      ],
+      "source_url": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo#Honours"
+    }
+  }
+}

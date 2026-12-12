@@ -1,0 +1,73 @@
+import type { Metadata } from "next";
+import { AgeChart } from "@/components/AgeChart";
+import { summary, PLAYER_META, PLAYER_ORDER } from "@/lib/data";
+import { int, num } from "@/lib/format";
+import { SITE_URL } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Charts",
+  description: "Goals by year, team, type and competition, plus the international tournament split.",
+  alternates: { canonical: "/charts/" },
+  openGraph: { url: `${SITE_URL}/charts/` },
+};
+
+export default function Page() {
+  return (
+    <div className="frame page">
+      <p className="kicker">Charts</p>
+      <div className="section-head"><h2>The same cuts, both players.</h2></div>
+      <AgeChart />
+      <div className="columns" id="type">
+        {PLAYER_ORDER.map((player) => {
+          const bar = player === "ronaldo" ? "var(--oxblood)" : "var(--slate)";
+          const types = summary.charts[player].by_type;
+          const max = Math.max(...types.map((item) => item.value));
+          return (
+            <section key={player}>
+              <h3 className={player === "ronaldo" ? "name-ronaldo" : "name-messi"}>{PLAYER_META[player].name} · goal type</h3>
+              {types.map((item) => (
+                <div className="bar-row" key={item.key}>
+                  <span>{item.key.replaceAll("_", " ")}</span>
+                  <div className="bar-track"><i style={{ width: `${(item.value / max) * 100}%`, background: bar }} /></div>
+                  <span>{item.value}</span>
+                </div>
+              ))}
+            </section>
+          );
+        })}
+      </div>
+      <h2 className="ledger-title" style={{ fontSize: "2rem", marginTop: 40 }} id="international">International tournaments</h2>
+      <div className="table-wrap">
+        <table className="ledger-table">
+          <thead>
+            <tr><th>Tournament</th><th>Ronaldo G</th><th>Ronaldo A</th><th>Ronaldo apps</th><th>Messi G</th><th>Messi A</th><th>Messi apps</th></tr>
+          </thead>
+          <tbody>
+            {mergeInternational().map((row) => (
+              <tr key={row.id}>
+                <td>{row.label}</td>
+                <td>{int(row.ronaldo?.goals)}</td>
+                <td>{int(row.ronaldo?.assists)}</td>
+                <td>{int(row.ronaldo?.appearances)}</td>
+                <td>{int(row.messi?.goals)}</td>
+                <td>{int(row.messi?.assists)}</td>
+                <td>{int(row.messi?.appearances)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="stat-note">Goals per game, top-level: Ronaldo {num(summary.players.ronaldo.goals_per_game_top_level)} · Messi {num(summary.players.messi.goals_per_game_top_level)}. Goals and assists per 90: {num(summary.players.ronaldo.involvements_per_90_top_level)} and {num(summary.players.messi.involvements_per_90_top_level)}.</p>
+    </div>
+  );
+}
+
+function mergeInternational() {
+  const ids = [...new Set([...summary.international.ronaldo, ...summary.international.messi].map((row) => row.id))];
+  return ids.map((id) => ({
+    id,
+    label: summary.international.ronaldo.find((row) => row.id === id)?.label || summary.international.messi.find((row) => row.id === id)?.label || id,
+    ronaldo: summary.international.ronaldo.find((row) => row.id === id),
+    messi: summary.international.messi.find((row) => row.id === id),
+  }));
+}
