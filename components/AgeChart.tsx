@@ -34,7 +34,7 @@ export function AgeChart() {
   const ticks = [0, Math.round(max / 2), max];
 
   return (
-    <section className="chart-block" aria-label="Goals and assists by age">
+    <section className="chart-block" id="age" aria-label="Goals and assists by age">
       <div className="chart-head">
         <h2>{mode === "goals" ? "Goals by age" : "Assists by age"}</h2>
         <div className="toggles">

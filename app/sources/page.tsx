@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { PHOTO_CREDITS } from "@/lib/credits";
 import { summary } from "@/lib/data";
 import { prettyDate } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
@@ -146,6 +147,16 @@ export default function Page() {
         {[...summary.published.goals, ...summary.published.assists].map((source) => (
           <p key={source.id}><strong style={{ color: "var(--ivory)", fontWeight: 500 }}>{source.label}.</strong> {source.note}</p>
         ))}
+        <h2 className="ledger-title" style={{ fontSize: "2rem" }}>Photo credits</h2>
+        <p>The portraits are freely licensed Wikimedia Commons photographs. Each one was converted to greyscale, then mapped to a duotone: Ronaldo from Ink through oxblood, Messi from Ink through slate. No other photograph is used.</p>
+        {PHOTO_CREDITS.map((credit) => (
+          <p key={credit.title}>
+            {credit.player}: “{credit.title}” by {credit.author}, {credit.licence}{" "}
+            (<a href={credit.licenceHref}>{credit.licenceHref}</a>), via{" "}
+            <a href={credit.fileHref}>Wikimedia Commons</a>, duotone applied.
+          </p>
+        ))}
+        <p>Derivatives of CC BY-SA photographs are shared under CC BY-SA. The Ronaldo portrait is a derivative of a CC BY-SA 4.0 photograph, so the duotone file is shared under that same licence. The Messi portrait is a derivative of a CC BY 4.0 photograph.</p>
         <p>The site is not affiliated with either player, their clubs, Transfermarkt, Wikipedia, RSSSF, or the other publishers named above.</p>
       </div>
     </div>

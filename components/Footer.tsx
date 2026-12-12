@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PHOTO_CREDITS } from "@/lib/credits";
 import { path, RETRIEVED_ON } from "@/lib/site";
 
 export function Footer() {
@@ -7,6 +8,8 @@ export function Footer() {
       <span>The GOAT Ledger</span>
       <span>Retrieved {RETRIEVED_ON}</span>
       <nav aria-label="More">
+        <Link className="text-link" href={path("/trophies")}>Trophies</Link>
+        {" · "}
         <Link className="text-link" href={path("/big-games")}>Big games</Link>
         {" · "}
         <Link className="text-link" href={path("/charts")}>Charts</Link>
@@ -15,6 +18,17 @@ export function Footer() {
         {" · "}
         <Link className="text-link" href={path("/cards")}>Share cards</Link>
       </nav>
+      <p className="photo-credit">
+        {PHOTO_CREDITS.map((credit, index) => (
+          <span key={credit.title}>
+            {index > 0 ? " " : null}
+            “{credit.title}” by {credit.author},{" "}
+            <a href={credit.licenceHref}>{credit.licence}</a>
+            {" "}(<a href={credit.licenceHref}>{credit.licenceHref}</a>), via Wikimedia Commons, duotone applied.
+          </span>
+        ))}
+        {" "}Derivatives of CC BY-SA photographs are shared under CC BY-SA.
+      </p>
     </footer>
   );
 }

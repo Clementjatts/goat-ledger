@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 900" fill="none">
+  <g stroke="#C9A96E" stroke-width="1.25" fill="none">
+    <rect x="250" y="90" width="900" height="720"/>
+    <line x1="700" y1="90" x2="700" y2="810"/>
+    <circle cx="700" cy="450" r="110"/>
+    <circle cx="700" cy="450" r="3.2" fill="#C9A96E" stroke="none"/>
+    <rect x="250" y="250" width="160" height="400"/>
+    <rect x="990" y="250" width="160" height="400"/>
+    <rect x="250" y="340" width="62" height="220"/>
+    <rect x="1088" y="340" width="62" height="220"/>
+    <circle cx="368" cy="450" r="3" fill="#C9A96E" stroke="none"/>
+    <circle cx="1032" cy="450" r="3" fill="#C9A96E" stroke="none"/>
+    <path d="M410 330a110 110 0 0 1 0 240"/>
+    <path d="M990 330a110 110 0 0 0 0 240"/>
+    <path d="M250 112a22 22 0 0 1 22-22"/>
+    <path d="M1128 90a22 22 0 0 1 22 22"/>
+    <path d="M250 788a22 22 0 0 0 22 22"/>
+    <path d="M1150 810a22 22 0 0 0-22 22"/>
+  </g>
+  <g stroke="#C9A96E" stroke-width="0.7" fill="none" opacity="0.85">
+    <ellipse cx="700" cy="450" rx="150" ry="128"/>
+    <ellipse cx="700" cy="450" rx="210" ry="176"/>
+    <ellipse cx="700" cy="450" rx="280" ry="230"/>
+    <ellipse cx="700" cy="450" rx="360" ry="292"/>
+    <ellipse cx="700" cy="450" rx="450" ry="360"/>
+    <ellipse cx="700" cy="450" rx="560" ry="440"/>
+    <ellipse cx="700" cy="450" rx="690" ry="530"/>
+    <path d="M120 450c80-40 160-20 240 10s150 20 230-16 170-30 250 8 160 18 240-14 180-22 250 12"/>
+    <path d="M80 390c90-28 170-8 250 16s160 14 240-20 180-24 260 10 170 12 250-18 160-16 230 14"/>
+    <path d="M100 520c100-36 180-6 270 18s150 22 240-12 190-28 270 6 160 20 250-10 150-18 220 16"/>
+    <path d="M60 330c110-22 200 4 290 20s170-8 260-24 200 6 280 22 180-10 270-20 160 8 200 18"/>
+    <path d="M90 600c120-30 210 2 300 16s180-12 270-18 210 10 300 8 190-16 250-8"/>
+  </g>
+</svg>

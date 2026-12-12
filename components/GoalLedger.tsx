@@ -7,6 +7,7 @@ import { PLAYER_META, type PlayerId } from "@/lib/data";
 import { prettyDate, score, teamShort } from "@/lib/format";
 import { path, RETRIEVED_ON } from "@/lib/site";
 import { CountUp } from "@/components/CountUp";
+import { Portrait } from "@/components/Portrait";
 
 type Goal = {
   number: number;
@@ -123,7 +124,9 @@ export function GoalLedger({ player }: { player: PlayerId }) {
     <div className="frame page">
       <p className="kicker">The ledger · {PLAYER_META[player].name}</p>
       <div className="ledger-top">
-        <div>
+        <div className="ledger-ident">
+          <Portrait player={player} size={84} />
+          <div>
           <h1 className="ledger-title">Every Goal, Counted.</h1>
           <p className="lede">Sourced, dated and watchable. Data accurate to {RETRIEVED_ON}.</p>
           <p className="toggles" style={{ marginTop: 14 }}>
@@ -132,6 +135,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
             <button type="button" aria-pressed={scope === "top_level"} onClick={() => setScope("top_level")}>Top-level</button>
             <button type="button" aria-pressed={scope === "all"} onClick={() => setScope("all")}>All recorded</button>
           </p>
+          </div>
         </div>
         <div className="ledger-count">
           <b><CountUp value={filtered.length} /></b>

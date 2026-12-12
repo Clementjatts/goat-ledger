@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { AgeChart } from "@/components/AgeChart";
 import { CountUp } from "@/components/CountUp";
 import { Engraving } from "@/components/Engraving";
@@ -44,82 +44,82 @@ export function HomeView() {
   const source = options.find((option) => option.id === sourceId) ?? options[0];
 
   return (
-    <div className="frame page">
-      <section className="hero" aria-label="Career goals">
-        {(["ronaldo", "messi"] as PlayerId[]).map((player, index) => (
-          <PlayerHero
-            key={player}
-            player={player}
-            goals={source[player]}
-            sourceLabel={source.label}
-            options={options}
-            sourceId={sourceId}
-            onSource={setSourceId}
-            showControl={index === 0}
-          />
-        )).reduce<ReactNode[]>((nodes, node, index) => {
-          if (index === 1) {
-            nodes.push(
-              <div className="vs" key="vs" aria-hidden="true">
-                <span className="diamond" />
-                <i>VS</i>
-                <span className="diamond" />
-              </div>,
-            );
-          }
-          nodes.push(node);
-          return nodes;
-        }, [])}
+    <div className="page-home">
+      <section className="hero-stage" aria-label="Career goals">
+        <div className="stadium" aria-hidden="true">
+          <img src="/bg/stadium.webp" alt="" width={1920} height={1180} fetchPriority="high" decoding="async" />
+        </div>
+        <div className="guilloche left" aria-hidden="true"><Engraving /></div>
+        <div className="guilloche right" aria-hidden="true"><Engraving /></div>
+        <div className="hero-split">
+          {(["ronaldo", "messi"] as PlayerId[]).map((player) => (
+            <article key={player} className={`portrait portrait-${player}`}>
+              <picture>
+                <source
+                  type="image/avif"
+                  srcSet={`/photos/${player}-hero-640.avif 640w, /photos/${player}-hero-1100.avif 1100w`}
+                  sizes="(max-width: 800px) 100vw, 50vw"
+                />
+                <source
+                  type="image/webp"
+                  srcSet={`/photos/${player}-hero-640.webp 640w, /photos/${player}-hero-1100.webp 1100w`}
+                  sizes="(max-width: 800px) 100vw, 50vw"
+                />
+                <img
+                  src={`/photos/${player}-hero-1100.webp`}
+                  alt={PLAYER_META[player].name}
+                  width={1100}
+                  height={player === "ronaldo" ? 1247 : 745}
+                  fetchPriority={player === "ronaldo" ? "high" : "low"}
+                  decoding="async"
+                />
+              </picture>
+              <div className="portrait-copy">
+                <div className="player-name">{PLAYER_META[player].name}</div>
+                <h1 className="display"><CountUp value={source[player]} /></h1>
+                <div className="goal-caption">
+                  <span>Top-level career goals</span>
+                  <span className="caption-rule" aria-hidden="true" />
+                </div>
+              </div>
+            </article>
+          ))}
+          <div className="vs-seal" aria-hidden="true">
+            <svg viewBox="0 0 88 88">
+              <circle cx="44" cy="44" r="36" fill="none" stroke="#C9A96E" strokeWidth="0.6" />
+              <circle cx="44" cy="44" r="30" fill="none" stroke="#C9A96E" strokeWidth="0.35" />
+              {Array.from({ length: 7 }, (_, index) => (
+                <ellipse key={index} cx="44" cy="44" rx={8 + index * 3.2} ry={5 + index * 2} fill="none" stroke="#C9A96E" strokeWidth="0.35" />
+              ))}
+              <text x="44" y="50" textAnchor="middle" fill="#C9A96E" fontSize="16" fontFamily="var(--font-display), Didot, serif" fontStyle="italic">vs</text>
+            </svg>
+          </div>
+        </div>
+        <div className="frame hero-foot">
+          <div className="stat-band">
+            <StatRow player="ronaldo" />
+            <div />
+            <StatRow player="messi" />
+          </div>
+          <div className="hero-tools">
+            <label>
+              <span className="label">Goal source</span>
+              <select className="source-select" value={sourceId} onChange={(event) => setSourceId(event.target.value)} aria-label="Goal source">
+                {options.map((option) => (
+                  <option key={option.id} value={option.id}>{option.label}</option>
+                ))}
+              </select>
+            </label>
+            <a className="open-ledger" href="#age">Open the ledger →</a>
+          </div>
+        </div>
       </section>
-      <div className="stat-band">
-        <StatRow player="ronaldo" />
-        <div />
-        <StatRow player="messi" />
+      <div className="frame page">
+        <AgeChart />
+        <p className="stat-note">
+          {source.note} As of {source.as_of}. Assists in the row above are Transfermarkt’s top-level match feed ({int(players.ronaldo.assists_top_level)} and {int(players.messi.assists_top_level)}). Wikipedia’s compiled assists, via goatnumbers on 10 December 2026, are 261 and 428. Trophies are senior winning seasons on the Wikipedia honours lists. Messi’s two youth golds are counted on the trophies page.
+        </p>
       </div>
-      <hr className="rule" />
-      <AgeChart />
-      <p className="stat-note">
-        {source.note} As of {source.as_of}. Assists in the row above are Transfermarkt’s top-level match feed ({int(players.ronaldo.assists_top_level)} and {int(players.messi.assists_top_level)}). Wikipedia’s compiled assists, via goatnumbers on 10 December 2026, are 261 and 428. Trophies are senior winning seasons on the Wikipedia honours lists. Messi’s two youth golds are counted on the trophies page.
-      </p>
-    </div>
-  );
-}
-
-function PlayerHero({
-  player,
-  goals,
-  sourceLabel,
-  options,
-  sourceId,
-  onSource,
-  showControl,
-}: {
-  player: PlayerId;
-  goals: number;
-  sourceLabel: string;
-  options: GoalOption[];
-  sourceId: string;
-  onSource: (id: string) => void;
-  showControl: boolean;
-}) {
-  return (
-    <div className={player === "messi" ? "hero-side right" : "hero-side"}>
-      <Engraving />
-      <div className="player-name">{PLAYER_META[player].name}</div>
-      <h1 className="display"><CountUp value={goals} /></h1>
-      <div className="label goal-caption">Official career goals</div>
-      {showControl ? (
-        <label>
-          <span className="label" style={{ position: "absolute", width: 1, height: 1, overflow: "hidden" }}>Goal source</span>
-          <select className="source-select" value={sourceId} onChange={(event) => onSource(event.target.value)} aria-label="Goal source">
-            {options.map((option) => (
-              <option key={option.id} value={option.id}>{option.label}</option>
-            ))}
-          </select>
-        </label>
-      ) : (
-        <div className="source-select" aria-hidden="true">{sourceLabel}</div>
-      )}
     </div>
   );
 }
@@ -133,7 +133,7 @@ function StatRow({ player }: { player: PlayerId }) {
     ["Ballon d’Or", player === "ronaldo" ? 5 : 8],
   ] as const;
   return (
-    <div className="stat-row">
+    <div className={`stat-row stat-row-${player}`}>
       {stats.map(([label, value]) => (
         <div className="stat" key={label}>
           <div className="label">{label}</div>

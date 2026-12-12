@@ -34,6 +34,12 @@ export const metadata: Metadata = {
   description:
     "Career goals, assists, trophies and records for Cristiano Ronaldo and Lionel Messi, with every total tied to a published source and a stated definition.",
   alternates: { canonical: "/" },
+  twitter: {
+    card: "summary_large_image",
+    title: SITE_NAME,
+    description: "Sourced career ledgers for Cristiano Ronaldo and Lionel Messi.",
+    images: ["/og.png"],
+  },
   openGraph: {
     type: "website",
     url: SITE_URL,
@@ -41,18 +47,20 @@ export const metadata: Metadata = {
     title: SITE_NAME,
     description:
       "Sourced career ledgers for Cristiano Ronaldo and Lionel Messi. Data retrieved 12 December 2026.",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "The GOAT Ledger — 988 and 937 top-level career goals" }],
   },
-  twitter: {
-    card: "summary_large_image",
-    title: SITE_NAME,
-    description: "Sourced career ledgers for Cristiano Ronaldo and Lionel Messi.",
+  icons: {
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
   },
+  manifest: "/manifest.webmanifest",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${ui.variable} ${mono.variable}`}>
       <body>
+        <div className="pitch-wash" aria-hidden="true" />
+        <div className="pitch-bloom" aria-hidden="true" />
         <Header />
         <main>{children}</main>
         <Footer />

@@ -6,6 +6,7 @@ import { PLAYER_META, type PlayerId } from "@/lib/data";
 import { prettyDate, teamShort } from "@/lib/format";
 import { path, RETRIEVED_ON } from "@/lib/site";
 import { CountUp } from "@/components/CountUp";
+import { Portrait } from "@/components/Portrait";
 
 type Assist = {
   id: string;
@@ -85,7 +86,9 @@ export function AssistLedger({ player }: { player: PlayerId }) {
     <div className="frame page">
       <p className="kicker">Assists · {PLAYER_META[player].name}</p>
       <div className="ledger-top">
-        <div>
+        <div className="ledger-ident">
+          <Portrait player={player} size={84} />
+          <div>
           <h1 className="ledger-title">Every assist, counted.</h1>
           <p className="lede">The scorer is named when the Transfermarkt match report records it. Data accurate to {RETRIEVED_ON}.</p>
           <p className="toggles" style={{ marginTop: 14 }}>
@@ -94,6 +97,7 @@ export function AssistLedger({ player }: { player: PlayerId }) {
             <button type="button" aria-pressed={scope === "top_level"} onClick={() => setScope("top_level")}>Top-level</button>
             <button type="button" aria-pressed={scope === "all"} onClick={() => setScope("all")}>All recorded</button>
           </p>
+          </div>
         </div>
         <div className="ledger-count">
           <b><CountUp value={filtered.length} /></b>

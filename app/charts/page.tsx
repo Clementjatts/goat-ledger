@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AgeChart } from "@/components/AgeChart";
+import { Portrait } from "@/components/Portrait";
 import { summary, PLAYER_META, PLAYER_ORDER } from "@/lib/data";
 import { int, num } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
@@ -15,7 +16,13 @@ export default function Page() {
   return (
     <div className="frame page">
       <p className="kicker">Charts</p>
-      <div className="section-head"><h2>The same cuts, both players.</h2></div>
+      <div className="section-head">
+        <h2>The same cuts, both players.</h2>
+        <div className="medal-pair">
+          <Portrait player="ronaldo" size={72} />
+          <Portrait player="messi" size={72} />
+        </div>
+      </div>
       <AgeChart />
       <div className="columns" id="type">
         {PLAYER_ORDER.map((player) => {

@@ -9,3 +9,12 @@
 
 /data/*
   Cache-Control: public, max-age=3600
+
+/photos/*
+  Cache-Control: public, max-age=604800
+
+/bg/*
+  Cache-Control: public, max-age=604800
+
+/brand/*
+  Cache-Control: public, max-age=604800
