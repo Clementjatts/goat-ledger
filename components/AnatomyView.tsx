@@ -4,6 +4,7 @@ import anatomy from "@/data/generated/anatomy.json";
 import { PLAYER_META, type PlayerId } from "@/lib/data";
 import { int } from "@/lib/format";
 import { useStatView } from "@/components/StatView";
+import { MethodNote } from "@/components/MethodNote";
 
 const FINISH = [
   ["open_play", "Open play"],
@@ -24,7 +25,7 @@ export function AnatomyView() {
   const { basis } = useStatView();
   return (
     <>
-      <p className="lede">{anatomy.definition}</p>
+      <p className="lede">The finish, the foot and the minute, where the record has them.</p>
       <p className="coverage-note">{anatomy.box.note} Recorded for {anatomy.box.ronaldo} of {int(anatomy.players.ronaldo.goals)} Ronaldo goals and {anatomy.box.messi} of {int(anatomy.players.messi.goals)} Messi goals.</p>
       {basis === "np" ? (
         <p className="stat-note">Non-penalty is on. The penalty row below is the count the switch leaves out. The other rows are unchanged, because a direct free kick is not a penalty.</p>
@@ -54,6 +55,7 @@ export function AnatomyView() {
           );
         })}
       </div>
+      <MethodNote>{anatomy.definition}</MethodNote>
     </>
   );
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MethodNote } from "@/components/MethodNote";
 import { headToHead } from "@/lib/data";
 import { int, prettyDate } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
@@ -23,7 +24,7 @@ export default function Page() {
     <div className="frame page">
       <p className="kicker">Compare</p>
       <div className="section-head"><h2>Head to head.</h2></div>
-      <p className="lede">{definition}</p>
+      <p className="lede">Every senior match in which both played, from the two logs.</p>
       <div className="h2h-summary">
         <article>
           <p className="kicker">Meetings</p>
@@ -144,6 +145,7 @@ export default function Page() {
           <p>The Wikipedia rivalry article could not be read for this build. The meeting list above is only the two Transfermarkt feeds.</p>
         )}
       </div>
+      <MethodNote>{definition}</MethodNote>
     </div>
   );
 }

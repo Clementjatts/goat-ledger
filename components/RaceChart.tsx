@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import race from "@/data/generated/race.json";
 import { useStatView } from "@/components/StatView";
 import { int, prettyDate } from "@/lib/format";
+import { MethodNote } from "@/components/MethodNote";
 
 type Series = "goals" | "assists";
 type Axis = "age" | "match";
@@ -51,7 +52,7 @@ export function RaceChart() {
 
   return (
     <>
-      <p className="lede">{race.definition}</p>
+      <p className="lede">Both careers, drawn as they accumulated. Move along by age, or by match.</p>
       <div className="toggles">
         <button type="button" aria-pressed={series === "goals"} onClick={() => setSeries("goals")}>Goals</button>
         <button type="button" aria-pressed={series === "assists"} onClick={() => setSeries("assists")}>Assists</button>
@@ -106,6 +107,7 @@ export function RaceChart() {
         {series === "assists" ? "Assists follow the header switch for the rate pages, but this line is always the assist total. " : ""}
         {reduced ? "Animation stays off because reduced motion is on. The slider still moves the chart." : "Play walks the line. Pause, or move the slider, to stop it."}
       </p>
+      <MethodNote>{race.definition}</MethodNote>
     </>
   );
 }

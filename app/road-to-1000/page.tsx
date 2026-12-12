@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MethodNote } from "@/components/MethodNote";
 import { FixtureNote, RoadModule } from "@/components/RoadModule";
 import { road } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
@@ -18,7 +19,7 @@ export default function Page() {
       <div className="section-head">
         <h2>{reached ? "The 1,000th goal." : "Road to 1,000."}</h2>
       </div>
-      <p className="lede">{road.definition}</p>
+      <p className="lede">How many top-level goals remain, at the rates already in the log.</p>
       <RoadModule />
       <div className="columns">
         <section>
@@ -33,6 +34,7 @@ export default function Page() {
       <p className="stat-note">
         Both columns use the same windows and the same rounding. A date is the fixture that sits at that match count. It assumes he plays every listed fixture and no match that is not on the list. The non-penalty switch does not change this page: the milestone is every top-level goal.
       </p>
+      <MethodNote>{road.definition}</MethodNote>
     </div>
   );
 }

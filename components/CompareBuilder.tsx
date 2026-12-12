@@ -6,6 +6,7 @@ import { PLAYER_META, type PlayerId } from "@/lib/data";
 import { int, num } from "@/lib/format";
 import { useStatView } from "@/components/StatView";
 import { rateLabel } from "@/lib/stats";
+import { MethodNote } from "@/components/MethodNote";
 
 type Row = {
   date: string;
@@ -97,9 +98,12 @@ export function CompareBuilder() {
     writeFilters(next);
   }
 
+  const ronaldo = summarise(compareIndex.players.ronaldo as Row[], filters, basis);
+  const messi = summarise(compareIndex.players.messi as Row[], filters, basis);
+
   return (
     <>
-      <p className="lede">{compareIndex.definition}</p>
+      <p className="lede">The same cut, applied to both careers. The headline follows the switch above.</p>
       <form className="compare-filters" onSubmit={(event) => event.preventDefault()}>
         <label>Metric
           <select value={filters.metric} onChange={(event) => update({ metric: event.target.value })}>
@@ -140,23 +144,41 @@ export function CompareBuilder() {
           </select>
         </label>
       </form>
-      <p className="stat-note">The address bar holds this cut, so the link can be shared. All goals or non-penalty, and totals or per 90, follow the switch in the header. {rateLabel(rate)}.</p>
+      <p className="stat-note">This cut is kept in the address bar.</p>
       <div className="compare-result">
-        {(["ronaldo", "messi"] as PlayerId[]).map((player) => (
-          <Result key={player} player={player} rows={compareIndex.players[player] as Row[]} filters={filters} basis={basis} rate={rate} />
-        ))}
+        <Result player="ronaldo" tally={ronaldo} filters={filters} basis={basis} rate={rate} />
+        <Result player="messi" tally={messi} filters={filters} basis={basis} rate={rate} />
       </div>
+      <div className="duel-board" aria-label="Side by side">
+        <Duel label="Goals" ronaldo={ronaldo.goals} messi={messi.goals} />
+        <Duel label="Assists" ronaldo={ronaldo.assists} messi={messi.assists} />
+        <Duel label="Matches" ronaldo={ronaldo.matches} messi={messi.matches} />
+        <Duel label="Minutes" ronaldo={ronaldo.minutes} messi={messi.minutes} />
+        <Duel label="Goals per 90" ronaldo={ronaldo.per90} messi={messi.per90} digits />
+      </div>
+      <p className="stat-note">
+        Minutes known for {int(ronaldo.known)} of {int(ronaldo.matches)} Ronaldo matches and {int(messi.known)} of {int(messi.matches)} Messi matches in this cut.
+        {filters.place === "all" ? ` Venue known for ${int(ronaldo.venueKnown)} of ${int(ronaldo.matches)} and ${int(messi.venueKnown)} of ${int(messi.matches)}.` : ""}
+        {basis === "np" ? " Assists are not split by penalty." : ""}
+      </p>
+      <MethodNote>{compareIndex.definition}</MethodNote>
     </>
   );
 }
 
-function Result({ player, rows, filters, basis, rate }: {
-  player: PlayerId;
-  rows: Row[];
-  filters: Filters;
-  basis: "all" | "np";
-  rate: "total" | "per90" | "per-match";
-}) {
+type Tally = {
+  goals: number;
+  assists: number;
+  matches: number;
+  minutes: number;
+  known: number;
+  goalsKnown: number;
+  assistsKnown: number;
+  venueKnown: number;
+  per90: number | null;
+};
+
+function summarise(rows: Row[], filters: Filters, basis: "all" | "np"): Tally {
   const chosen = rows.filter((row) => {
     if (filters.cut !== "all" && row.category !== filters.cut) return false;
     if (filters.side === "club" && row.country) return false;
@@ -169,17 +191,54 @@ function Result({ player, rows, filters, basis, rate }: {
   });
   const goals = chosen.reduce((sum, row) => sum + (basis === "np" ? row.non_penalty : row.goals), 0);
   const assists = chosen.reduce((sum, row) => sum + row.assists, 0);
-  const known = chosen.filter((row) => typeof row.minutes === "number");
-  const minutes = known.reduce((sum, row) => sum + (row.minutes || 0), 0);
-  const goalsKnown = known.reduce((sum, row) => sum + (basis === "np" ? row.non_penalty : row.goals), 0);
-  const assistsKnown = known.reduce((sum, row) => sum + row.assists, 0);
-  const venueKnown = chosen.filter((row) => row.venue === "H" || row.venue === "A").length;
+  const knownRows = chosen.filter((row) => typeof row.minutes === "number");
+  const minutes = knownRows.reduce((sum, row) => sum + (row.minutes || 0), 0);
+  const goalsKnown = knownRows.reduce((sum, row) => sum + (basis === "np" ? row.non_penalty : row.goals), 0);
+  const assistsKnown = knownRows.reduce((sum, row) => sum + row.assists, 0);
+  return {
+    goals,
+    assists,
+    matches: chosen.length,
+    minutes,
+    known: knownRows.length,
+    goalsKnown,
+    assistsKnown,
+    venueKnown: chosen.filter((row) => row.venue === "H" || row.venue === "A").length,
+    per90: minutes ? (goalsKnown * 90) / minutes : null,
+  };
+}
+
+function Duel({ label, ronaldo, messi, digits = false }: { label: string; ronaldo: number | null; messi: number | null; digits?: boolean }) {
+  const left = ronaldo ?? 0;
+  const right = messi ?? 0;
+  const total = left + right;
+  const format = (value: number | null) => (value == null ? "—" : digits ? num(value) : int(Math.round(value)));
+  return (
+    <div className="duel">
+      <b>{format(ronaldo)}</b>
+      <div className="duel-track" aria-hidden="true">
+        <i style={{ width: total ? `${(left / total) * 100}%` : "50%" }} />
+        <i style={{ width: total ? `${(right / total) * 100}%` : "50%" }} />
+      </div>
+      <b>{format(messi)}</b>
+      <span className="label duel-label">{label}</span>
+    </div>
+  );
+}
+
+function Result({ player, tally, filters, basis, rate }: {
+  player: PlayerId;
+  tally: Tally;
+  filters: Filters;
+  basis: "all" | "np";
+  rate: "total" | "per90" | "per-match";
+}) {
   const metricGoals = filters.metric !== "assists";
   const metricAssists = filters.metric !== "goals";
   const figure = (count: number, countKnown: number) => {
-    if (!chosen.length) return "—";
-    if (rate === "per-match") return num(count / chosen.length);
-    if (rate === "per90") return minutes ? num((countKnown * 90) / minutes) : "—";
+    if (!tally.matches) return "—";
+    if (rate === "per-match") return num(count / tally.matches);
+    if (rate === "per90") return tally.minutes ? num((countKnown * 90) / tally.minutes) : "—";
     return int(count);
   };
   return (
@@ -188,23 +247,17 @@ function Result({ player, rows, filters, basis, rate }: {
       <div className="compare-figures">
         {metricGoals ? (
           <div>
-            <b>{figure(goals, goalsKnown)}</b>
+            <b>{figure(tally.goals, tally.goalsKnown)}</b>
             <span>{basis === "np" ? "Non-penalty goals" : "Goals"} · {rateLabel(rate)}</span>
           </div>
         ) : null}
         {metricAssists ? (
           <div>
-            <b>{figure(assists, assistsKnown)}</b>
+            <b>{figure(tally.assists, tally.assistsKnown)}</b>
             <span>Assists · {rateLabel(rate)}</span>
           </div>
         ) : null}
       </div>
-      <p className="stat-note">
-        {int(chosen.length)} matches. {int(goals)} {basis === "np" ? "non-penalty goals" : "goals"} and {int(assists)} assists in the cut.
-        {" "}Minutes known for {int(known.length)} of {int(chosen.length)}.
-        {filters.place === "all" ? ` Venue known for ${int(venueKnown)} of ${int(chosen.length)}.` : ""}
-        {basis === "np" && metricAssists ? " Assists are not split by penalty." : ""}
-      </p>
     </article>
   );
 }

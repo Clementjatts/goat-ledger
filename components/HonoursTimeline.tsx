@@ -1,5 +1,6 @@
 import honours from "@/data/generated/individual-honours.json";
 import { PLAYER_META, type PlayerId } from "@/lib/data";
+import { MethodNote } from "@/components/MethodNote";
 
 const FAMILY: Record<string, string> = {
   ballon: "Ballon d’Or",
@@ -13,7 +14,7 @@ export function HonoursTimeline() {
   const years = [...new Set(honours.events.map((event) => event.sort))].sort((a, b) => a - b);
   return (
     <>
-      <p className="lede">{honours.note}</p>
+      <p className="lede">Ballons d’Or, the FIFA awards and the boots, on one season line for both players.</p>
       <ol className="honour-timeline">
         {years.map((year) => {
           const events = honours.events.filter((event) => event.sort === year);
@@ -44,6 +45,7 @@ export function HonoursTimeline() {
       ) : (
         <p className="stat-note">Every individual line in the two Honours sections had a year or a season span, and each one is on the timeline.</p>
       )}
+      <MethodNote>{honours.note}</MethodNote>
     </>
   );
 }
