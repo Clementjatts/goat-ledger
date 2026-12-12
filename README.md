@@ -4,14 +4,19 @@ Sourced career records for Cristiano Ronaldo and Lionel Messi. The static site i
 
 Goal and assist rows come from Transfermarkt, retrieved 12 December 2026. Published totals that use another definition are kept beside them. See `scripts/README.md` to refresh the data.
 
-## Build
+## Refresh and build
 
 ```bash
 npm install
+npm run data
 npm run build
 ```
 
-The export is the `out/` directory. It is a plain static site: no Node server and no Cloudflare Next.js runtime.
+`npm run data` rebuilds the generated JSON from Transfermarkt and Wikipedia. `npm run build` copies that JSON into the site and writes the static export to `out/`. The export is a plain static site: no Node server and no Cloudflare Next.js runtime.
+
+## Photographs
+
+The portraits are “Cristiano Ronaldo Croatia v Portugal 2 July 2026-075” and “Leo Messi, Argentina v Egypt, 7 July 2026”, both by Bryan Berlin, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0), via Wikimedia Commons. They are cropped and tinted. Derivatives of those photographs are shared under CC BY-SA.
 
 ## Cloudflare Pages
 
