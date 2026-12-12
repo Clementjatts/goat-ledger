@@ -59,6 +59,16 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${ui.variable} ${mono.variable}`}>
+      <head>
+        <link
+          rel="preload"
+          as="image"
+          href="/brand/gl-mark-112.png"
+          imageSrcSet="/brand/gl-mark-56.png 1x, /brand/gl-mark-112.png 2x"
+          imageSizes="56px"
+          fetchPriority="high"
+        />
+      </head>
       <body>
         <StatViewProvider>
           <div className="pitch-wash" aria-hidden="true" />
