@@ -106,6 +106,25 @@ def clean_inline(text: str) -> str:
     text = re.sub(r"'{2,}", "", text)
     text = text.replace("&nbsp;", " ")
     text = re.sub(r"\s+", " ", text).strip(" *:— \n")
+    return strip_table_attr_leak(text)
+
+
+def strip_table_attr_leak(text: str) -> str:
+    """Drop wiki table attributes that leaked in front of the cell text.
+
+    A section header sometimes arrives as
+    'colspan="3" style="..." class="table-na" |World records'.
+    When the text before the first pipe is attribute markup, or the cell
+    starts with colspan=, everything up to and including that pipe is removed.
+    """
+    if "|" not in text:
+        return text
+    head, _, tail = text.partition("|")
+    if re.match(r"(?i)colspan\s*=", head.strip()) or re.search(
+        r"(?i)(?:^|[\s;])(?:colspan|rowspan|style|class|align|valign|width|bgcolor|scope|abbr)\s*=",
+        head,
+    ):
+        return strip_table_attr_leak(tail.strip())
     return text
 
 
@@ -173,6 +192,7 @@ def parse_record_table(wikitext: str) -> tuple[list[dict], str | None]:
             return
         joined = " ".join(cells)
         if "colspan" in joined.lower() and "'''" in joined:
+            # clean_inline strips a leading colspan="…" | attribute leak.
             section = clean_inline(joined) or section
             cells.clear()
             return

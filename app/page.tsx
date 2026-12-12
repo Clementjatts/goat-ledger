@@ -14,9 +14,9 @@ export default function Page() {
       <link
         rel="preload"
         as="image"
-        href="/photos/ronaldo-hero-1100.avif"
+        href="/photos/ronaldo-hero-v3-1100.avif"
         type="image/avif"
-        imageSrcSet="/photos/ronaldo-hero-640.avif 640w, /photos/ronaldo-hero-1100.avif 1100w"
+        imageSrcSet="/photos/ronaldo-hero-v3-640.avif 640w, /photos/ronaldo-hero-v3-1100.avif 1100w"
         imageSizes="(max-width: 800px) 100vw, 50vw"
         fetchPriority="high"
       />

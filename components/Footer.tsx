@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PhotoCredit } from "@/components/PhotoCredit";
 import { PHOTO_CREDITS } from "@/lib/credits";
 import { path, RETRIEVED_ON } from "@/lib/site";
 
@@ -33,13 +34,10 @@ export function Footer() {
       <p className="photo-credit">
         {PHOTO_CREDITS.map((credit, index) => (
           <span key={credit.title}>
-            {index > 0 ? " " : null}
-            “{credit.title}” by {credit.author},{" "}
-            <a href={credit.licenceHref}>{credit.licence}</a>
-            {" "}(<a href={credit.licenceHref}>{credit.licenceHref}</a>), via Wikimedia Commons, duotone applied.
+            <PhotoCredit credit={credit} prefix={index > 0 ? " " : ""} />
           </span>
         ))}
-        {" "}Derivatives of CC BY-SA photographs are shared under CC BY-SA.
+        {" Derivatives of CC BY-SA photographs are shared under CC BY-SA."}
       </p>
     </footer>
   );

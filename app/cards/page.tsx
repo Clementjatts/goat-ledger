@@ -120,8 +120,8 @@ async function download(card: CardSpec) {
   if (!ctx) return;
   const [mark, ronaldo, messi] = await Promise.all([
     loadImage("/brand/gl-mark-256.png"),
-    loadImage("/photos/ronaldo-medal-320.webp"),
-    loadImage("/photos/messi-medal-320.webp"),
+    loadImage("/photos/ronaldo-medal-v3-320.webp"),
+    loadImage("/photos/messi-medal-v3-320.webp"),
   ]);
   ctx.fillStyle = "#0E0D0B";
   ctx.fillRect(0, 0, 1080, 1080);

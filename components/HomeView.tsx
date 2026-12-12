@@ -62,16 +62,16 @@ export function HomeView() {
               <picture>
                 <source
                   type="image/avif"
-                  srcSet={`/photos/${player}-hero-640.avif 640w, /photos/${player}-hero-1100.avif 1100w`}
+                  srcSet={`/photos/${player}-hero-v3-640.avif 640w, /photos/${player}-hero-v3-1100.avif 1100w`}
                   sizes="(max-width: 800px) 100vw, 50vw"
                 />
                 <source
                   type="image/webp"
-                  srcSet={`/photos/${player}-hero-640.webp 640w, /photos/${player}-hero-1100.webp 1100w`}
+                  srcSet={`/photos/${player}-hero-v3-640.webp 640w, /photos/${player}-hero-v3-1100.webp 1100w`}
                   sizes="(max-width: 800px) 100vw, 50vw"
                 />
                 <img
-                  src={`/photos/${player}-hero-1100.webp`}
+                  src={`/photos/${player}-hero-v3-1100.webp`}
                   alt={PLAYER_META[player].name}
                   width={1100}
                   height={player === "ronaldo" ? 1247 : 745}
