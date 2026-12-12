@@ -1,6 +1,8 @@
 node_modules
 .next
 out
+__pycache__/
+*.pyc
 data/cache
 public/data
 *.log
