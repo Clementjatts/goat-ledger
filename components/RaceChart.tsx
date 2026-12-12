@@ -38,6 +38,7 @@ export function RaceChart() {
   }, [playing, reduced, maxIndex, axis]);
 
   const current = points[safeIndex];
+  const caption = `${series === "goals" ? "Cumulative goals" : "Cumulative assists"} ${axis === "age" ? "before each birthday" : "after each top-level match"}`;
   const width = 1100;
   const height = 320;
   const pad = { l: 44, r: 16, t: 18, b: 32 };
@@ -62,10 +63,7 @@ export function RaceChart() {
           <button type="button" aria-pressed={playing} onClick={() => setPlaying((value) => !value)}>{playing ? "Pause" : "Play"}</button>
         )}
       </div>
-      <svg className="age-chart race-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-labelledby="race-title">
-        <title id="race-title">
-          {series === "goals" ? "Cumulative goals" : "Cumulative assists"} {axis === "age" ? "before each birthday" : "after each top-level match"}
-        </title>
+      <svg className="age-chart race-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={caption}>
         {[0, Math.round(max / 2), max].map((tick) => (
           <g key={tick}>
             <line x1={pad.l} x2={width - pad.r} y1={y(tick)} y2={y(tick)} stroke="#C9A96E" strokeOpacity="0.28" />
