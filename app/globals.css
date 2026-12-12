@@ -83,7 +83,7 @@ button, select, input { font: inherit; color: inherit; }
 .nav a[aria-current="page"], .nav a:hover, .text-link:hover { color: var(--ivory); }
 .nav a[aria-current="page"] { box-shadow: inset 0 -1px 0 var(--champagne); }
 .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.brand-mark { display: block; width: 44px; height: 44px; }
+.brand-mark { display: block; width: 56px; height: 56px; }
 .nav-toggle { display: none; width: 28px; height: 16px; padding: 0; background: none; border: 0; }
 .nav-toggle span { display: block; height: 1px; margin: 6px 0; background: var(--ivory); }
 
@@ -480,7 +480,7 @@ button, select, input { font: inherit; color: inherit; }
   .nav.open { display: flex; flex-direction: column; align-items: flex-start; padding-bottom: 8px; }
   .site-header {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) 28px;
+    grid-template-columns: 56px minmax(0, 1fr) 28px;
     align-items: center;
     column-gap: 8px;
   }
@@ -546,12 +546,12 @@ body:has(.hero-stage) .pitch-bloom { display: none; }
   background: var(--ink);
 }
 .stadium { position: absolute; inset: 0; }
-.stadium img { width: 100%; height: 100%; object-fit: cover; object-position: center 38%; display: block; }
+.stadium img { width: 100%; height: 100%; object-fit: cover; object-position: center 18%; display: block; }
 .stadium::after {
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(to bottom, rgba(14, 13, 11, 0.08) 0%, rgba(14, 13, 11, 0.2) 42%, rgba(14, 13, 11, 0.78) 76%, #0e0d0b 100%);
+  background: linear-gradient(to bottom, rgba(14, 13, 11, 0) 0%, rgba(14, 13, 11, 0.05) 34%, rgba(14, 13, 11, 0.42) 68%, #0e0d0b 100%);
 }
 .hero-split {
   position: relative;
@@ -573,8 +573,16 @@ body:has(.hero-stage) .pitch-bloom { display: none; }
   pointer-events: none;
 }
 .portrait picture, .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.portrait img { object-fit: cover; object-position: center 18%; }
-.portrait-messi img { object-position: center 12%; }
+.portrait img { object-fit: cover; object-position: center 22%; }
+.portrait-messi img { object-position: center 16%; }
+.portrait-ronaldo picture {
+  -webkit-mask-image: radial-gradient(ellipse 72% 68% at 36% 42%, #000 40%, transparent 70%);
+  mask-image: radial-gradient(ellipse 72% 68% at 36% 42%, #000 40%, transparent 70%);
+}
+.portrait-messi picture {
+  -webkit-mask-image: radial-gradient(ellipse 72% 68% at 64% 42%, #000 40%, transparent 70%);
+  mask-image: radial-gradient(ellipse 72% 68% at 64% 42%, #000 40%, transparent 70%);
+}
 .portrait-copy { position: relative; z-index: 2; padding: 0 8% 8vh; }
 .portrait-messi { justify-content: flex-end; }
 .portrait-messi .portrait-copy { text-align: right; }

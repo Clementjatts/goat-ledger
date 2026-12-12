@@ -22,7 +22,7 @@ export function Header() {
     <header className="frame site-header">
       <div className="brand">
         <Link href={path("/")} className="brand-mark-link" aria-label="The GOAT Ledger, home">
-          <img className="brand-mark" src="/brand/mark.svg" alt="" width={44} height={44} />
+          <img className="brand-mark" src="/brand/mark.svg" alt="" width={56} height={56} />
         </Link>
         <Link href={path("/")} className="wordmark">The GOAT Ledger</Link>
       </div>
