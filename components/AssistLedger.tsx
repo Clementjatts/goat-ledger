@@ -6,7 +6,7 @@ import { PLAYER_META, type PlayerId } from "@/lib/data";
 import { prettyDate, teamShort } from "@/lib/format";
 import { path, RETRIEVED_ON } from "@/lib/site";
 import { CountUp } from "@/components/CountUp";
-import { LEDGER_PAGE_SIZE, LedgerPager, LedgerSheets, PageRail, rowMotionStyle, useLedgerPage } from "@/components/LedgerPager";
+import { LEDGER_PAGE_SIZE, LedgerPager, LedgerStage, PageRail, rowMotionStyle, useLedgerPage } from "@/components/LedgerPager";
 import { Portrait } from "@/components/Portrait";
 
 type Assist = {
@@ -129,25 +129,19 @@ export function AssistLedger({ player }: { player: PlayerId }) {
       <LedgerPager noun="Assists" page={paging.page} pageCount={pageCount} total={filtered.length} onPage={paging.go} pagerRef={paging.pagerRef} />
       <div className="table-wrap has-stack">
         <PageRail rows={filtered} page={paging.page} pageCount={pageCount} onPage={paging.go} />
-        <table className="ledger-table ledger-head">
-          <AssistCols />
-          <thead>
-            <tr>
-              <th>No.</th><th>Date</th><th>Team</th><th>Competition</th><th>Opponent</th><th>Round</th><th>In match</th><th>Scorer</th><th>Watch</th>
-            </tr>
-          </thead>
-        </table>
-        {filtered.length === 0 ? <p className="loading">No assists match these filters.</p> : (
-          <LedgerSheets
-            page={paging.page}
-            rows={slice}
-            rowKey={(row) => row.id}
-            renderTable={(items) => (
+        <LedgerStage page={paging.page} rows={slice} rowKey={(row) => row.id}>
+          {(view) => (
+            <>
               <table className="ledger-table">
                 <AssistCols />
-                <tbody>
-                  {items.map((row, index) => (
-                    <tr key={row.id} style={rowMotionStyle(index)}>
+                <thead>
+                  <tr>
+                    <th>No.</th><th>Date</th><th>Team</th><th>Competition</th><th>Opponent</th><th>Round</th><th>In match</th><th>Scorer</th><th>Watch</th>
+                  </tr>
+                </thead>
+                <tbody className={view.phase === "idle" ? undefined : `ledger-motion is-${view.phase}`} data-dir={view.dir}>
+                  {view.rows.map((row, index) => (
+                    <tr key={row.id} style={view.phase === "in" ? rowMotionStyle(index) : undefined}>
                       <td>{scope === "top_level" ? scopeNo.get(row.id) : row.number}</td>
                       <td>{prettyDate(row.date)}</td>
                       <td title={row.team}>{teamShort(row.team)}</td>
@@ -161,11 +155,9 @@ export function AssistLedger({ player }: { player: PlayerId }) {
                   ))}
                 </tbody>
               </table>
-            )}
-            renderStack={(items) => (
-              <ol className="ledger-stack">
-                {items.map((row, index) => (
-                  <li key={row.id} style={rowMotionStyle(index)}>
+              <ol className={view.phase === "idle" ? "ledger-stack" : `ledger-stack ledger-motion is-${view.phase}`} data-dir={view.dir}>
+                {view.rows.map((row, index) => (
+                  <li key={row.id} style={view.phase === "in" ? rowMotionStyle(index) : undefined}>
                     <div className="stack-top">
                       <span className="stack-no">{scope === "top_level" ? scopeNo.get(row.id) : row.number} · {prettyDate(row.date)}</span>
                       <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a>
@@ -175,9 +167,10 @@ export function AssistLedger({ player }: { player: PlayerId }) {
                   </li>
                 ))}
               </ol>
-            )}
-          />
-        )}
+            </>
+          )}
+        </LedgerStage>
+        {filtered.length === 0 ? <p className="loading">No assists match these filters.</p> : null}
         <LedgerPager noun="Assists" page={paging.page} pageCount={pageCount} total={filtered.length} onPage={paging.go} compact />
       </div>
     </div>

@@ -117,9 +117,18 @@ export function PageRail<T extends Dated>({
   pageCount: number;
   onPage: (page: number) => void;
 }) {
+  const labelsRef = useRef<HTMLDivElement>(null);
   const [tip, setTip] = useState<{ left: number; text: string } | null>(null);
+  const candidates = pageCount < 2 || rows.length === 0 ? [] : yearMarks(rows, pageCount);
+  const signature = candidates.map((mark) => `${mark.year}@${mark.page}`).join(",");
+  const [marks, setMarks] = useState(candidates);
+  useIsoLayoutEffect(() => {
+    const host = labelsRef.current;
+    const next = host ? fitYearMarks(candidates, pageCount, host.clientWidth) : candidates;
+    const nextSignature = next.map((mark) => `${mark.year}@${mark.page}`).join(",");
+    setMarks((current) => current.map((mark) => `${mark.year}@${mark.page}`).join(",") === nextSignature ? current : next);
+  }, [signature, pageCount]);
   if (pageCount < 2 || rows.length === 0) return null;
-  const marks = yearMarks(rows, pageCount);
   const currentYear = yearOf(rows[(page - 1) * LEDGER_PAGE_SIZE]?.date);
   let activeYear = marks[0]?.year;
   for (const mark of marks) {
@@ -163,7 +172,7 @@ export function PageRail<T extends Dated>({
         />
         {tip ? <span className="page-rail-tip" style={{ left: tip.left }}>{tip.text}</span> : null}
       </div>
-      <div className="page-rail-labels">
+      <div className="page-rail-labels" ref={labelsRef}>
         {marks.map((mark) => {
           const align = mark.page <= 1 ? "start" : mark.page >= pageCount ? "end" : "center";
           return (
@@ -185,54 +194,68 @@ export function PageRail<T extends Dated>({
 }
 
 export function rowMotionStyle(index: number): CSSProperties {
-  return { animationDelay: `${Math.min(index, 8) * 12}ms` };
+  return { animationDelay: `${Math.min(index, 4) * 12}ms` };
 }
 
-export function LedgerSheets<T>({
+export function LedgerStage<T>({
   page,
   rows,
   rowKey,
-  renderTable,
-  renderStack,
+  children,
 }: {
   page: number;
   rows: T[];
   rowKey: (row: T) => string;
-  renderTable: (rows: T[]) => ReactNode;
-  renderStack: (rows: T[]) => ReactNode;
+  children: (view: { rows: T[]; phase: "idle" | "out" | "in"; dir: "next" | "prev" }) => ReactNode;
 }) {
   const token = `${page}:${rows.map(rowKey).join("|")}`;
   const rowsRef = useRef(rows);
   rowsRef.current = rows;
-  const shown = useRef({ page, token, rows });
+  const tokenRef = useRef(token);
+  const pageRef = useRef(page);
+  const visibleRef = useRef(rows);
   const stageRef = useRef<HTMLDivElement>(null);
-  const [visual, setVisual] = useState<{
-    page: number;
-    token: string;
+  const motionGeneration = useRef(0);
+  const [view, setView] = useState<{
     rows: T[];
-    leaving: T[] | null;
+    phase: "idle" | "out" | "in";
     dir: "next" | "prev";
     height: number | null;
-  }>({ page, token, rows, leaving: null, dir: "next", height: null });
+  }>({ rows, phase: "idle", dir: "next", height: null });
 
   useIsoLayoutEffect(() => {
-    const prev = shown.current;
-    if (prev.token === token) return;
+    if (tokenRef.current === token) return;
+    const previousPage = pageRef.current;
     const nextRows = rowsRef.current;
-    if (prev.page === page) {
-      shown.current = { page, token, rows: nextRows };
-      setVisual({ page, token, rows: nextRows, leaving: null, dir: "next", height: null });
+    tokenRef.current = token;
+    pageRef.current = page;
+    if (previousPage === page) {
+      visibleRef.current = nextRows;
+      setView({ rows: nextRows, phase: "idle", dir: "next", height: null });
       return;
     }
+    const dir = page > previousPage ? "next" : "prev";
     const height = stageRef.current?.offsetHeight ?? null;
-    const dir = page > prev.page ? "next" : "prev";
-    shown.current = { page, token, rows: nextRows };
-    setVisual({ page, token, rows: nextRows, leaving: prev.rows, dir, height });
+    const leaving = visibleRef.current;
+    setView({ rows: leaving, phase: "out", dir, height });
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const id = window.setTimeout(() => {
-      setVisual((current) => current.token === token ? { ...current, leaving: null, height: null } : current);
-    }, reduced ? 180 : 440);
-    return () => window.clearTimeout(id);
+    const outMs = reduced ? 100 : 140;
+    const inMs = reduced ? 140 : 200;
+    const stagger = reduced ? 0 : 4 * 12;
+    const generation = ++motionGeneration.current;
+    const swap = window.setTimeout(() => {
+      if (motionGeneration.current !== generation) return;
+      visibleRef.current = nextRows;
+      setView({ rows: nextRows, phase: "in", dir, height });
+    }, outMs);
+    const done = window.setTimeout(() => {
+      if (motionGeneration.current !== generation) return;
+      setView((current) => ({ ...current, phase: "idle", height: null }));
+    }, outMs + inMs + stagger + 24);
+    return () => {
+      window.clearTimeout(swap);
+      window.clearTimeout(done);
+    };
   }, [page, token]);
 
   useEffect(() => {
@@ -267,23 +290,13 @@ export function LedgerSheets<T>({
     };
   }, []);
 
-  const dir = visual.dir;
   return (
     <div
       className="ledger-stage"
       ref={stageRef}
-      style={visual.height ? { height: visual.height, overflow: "hidden" } : undefined}
+      style={view.height ? { height: view.height, overflow: "hidden" } : undefined}
     >
-      {visual.leaving ? (
-        <div className="ledger-sheet is-leave" data-dir={dir} aria-hidden="true">
-          {renderTable(visual.leaving)}
-          {renderStack(visual.leaving)}
-        </div>
-      ) : null}
-      <div className={visual.leaving ? "ledger-sheet is-enter" : "ledger-sheet"} data-dir={dir}>
-        {renderTable(visual.rows)}
-        {renderStack(visual.rows)}
-      </div>
+      {children({ rows: view.rows, phase: view.phase, dir: view.dir })}
     </div>
   );
 }
@@ -332,28 +345,64 @@ function seasonOf<T extends Dated>(rows: T[], page: number): string {
 }
 
 function yearMarks<T extends Dated>(rows: T[], pageCount: number): { year: number; page: number }[] {
-  const first = new Map<number, number>();
-  rows.forEach((row, index) => {
+  const openings: { year: number; page: number }[] = [];
+  for (let markPage = 1; markPage <= pageCount; markPage += 1) {
+    const row = rows[(markPage - 1) * LEDGER_PAGE_SIZE];
+    if (!row) break;
     const year = yearOf(row.date);
-    if (!year || first.has(year)) return;
-    first.set(year, Math.floor(index / LEDGER_PAGE_SIZE) + 1);
-  });
-  const entries = [...first.entries()].sort((a, b) => a[0] - b[0]).map(([year, markPage]) => ({ year, page: markPage }));
-  if (entries.length === 0) return [];
-  const origin = entries[0].year;
-  const minGap = Math.max(1, Math.round(pageCount / 7));
+    if (year) openings.push({ year, page: markPage });
+  }
+  if (openings.length === 0) return [];
+  const origin = openings[0].year;
+  const firstPage = new Map<number, number>();
+  for (const mark of openings) {
+    if (!firstPage.has(mark.year)) firstPage.set(mark.year, mark.page);
+  }
   const picked: { year: number; page: number }[] = [];
-  for (const entry of entries) {
-    const isEnd = entry === entries[0] || entry === entries[entries.length - 1];
-    const aligned = (entry.year - origin) % 4 === 0;
-    if (!isEnd && !aligned) continue;
-    const prev = picked[picked.length - 1];
-    if (prev && entry.page - prev.page < (isEnd ? 1 : minGap)) {
-      if (isEnd && prev.year !== entries[0].year) picked.pop();
-      else if (!isEnd) continue;
+  const used = new Set<number>();
+  for (const [year, markPage] of [...firstPage.entries()].sort((a, b) => a[0] - b[0])) {
+    if ((year - origin) % 4 !== 0) continue;
+    if (used.has(markPage)) continue;
+    used.add(markPage);
+    picked.push({ year, page: markPage });
+  }
+  const last = openings[openings.length - 1];
+  if (!used.has(last.page)) picked.push(last);
+  return picked;
+}
+
+function fitYearMarks(candidates: { year: number; page: number }[], pageCount: number, width: number) {
+  if (width <= 0) return candidates;
+  const labelWidth = 36;
+  const gap = 8;
+  const box = (mark: { year: number; page: number }) => {
+    const align = mark.page <= 1 ? "start" : mark.page >= pageCount ? "end" : "center";
+    const anchor = align === "start"
+      ? ((mark.page - 1) / pageCount) * width
+      : align === "end"
+        ? (mark.page / pageCount) * width
+        : ((mark.page - 0.5) / pageCount) * width;
+    const left = align === "center" ? anchor - labelWidth / 2 : align === "end" ? anchor - labelWidth : anchor;
+    return { mark, right: left + labelWidth };
+  };
+  const picked: { year: number; page: number }[] = [];
+  let right = -Infinity;
+  for (const mark of candidates) {
+    const item = box(mark);
+    if (picked.length && item.right - labelWidth < right + gap) continue;
+    picked.push(mark);
+    right = item.right;
+  }
+  const last = candidates[candidates.length - 1];
+  if (last && picked[picked.length - 1]?.page !== last.page) {
+    const item = box(last);
+    while (picked.length > 1) {
+      const previous = box(picked[picked.length - 1]);
+      if (item.right - labelWidth >= previous.right + gap) break;
+      picked.pop();
     }
-    if (picked.some((item) => item.page === entry.page)) continue;
-    picked.push(entry);
+    const previous = picked.length ? box(picked[picked.length - 1]) : null;
+    if (!previous || item.right - labelWidth >= previous.right + gap) picked.push(last);
   }
   return picked;
 }

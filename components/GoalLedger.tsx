@@ -7,7 +7,7 @@ import { PLAYER_META, type PlayerId } from "@/lib/data";
 import { int, num, prettyDate, score, teamShort } from "@/lib/format";
 import { path, RETRIEVED_ON } from "@/lib/site";
 import { CountUp } from "@/components/CountUp";
-import { LEDGER_PAGE_SIZE, LedgerPager, LedgerSheets, PageRail, rowMotionStyle, useLedgerPage } from "@/components/LedgerPager";
+import { LEDGER_PAGE_SIZE, LedgerPager, LedgerStage, PageRail, rowMotionStyle, useLedgerPage } from "@/components/LedgerPager";
 import { Portrait } from "@/components/Portrait";
 import { useStatView } from "@/components/StatView";
 import { careerNumber, coverageLine, rateLabel } from "@/lib/stats";
@@ -193,25 +193,19 @@ export function GoalLedger({ player }: { player: PlayerId }) {
       <div className="ledger-layout">
         <div className="table-wrap has-stack">
           <PageRail rows={filtered} page={paging.page} pageCount={pageCount} onPage={paging.go} />
-          <table className="ledger-table ledger-head">
-            <GoalCols />
-            <thead>
-              <tr>
-                <th>No.</th><th>Date</th><th>Team</th><th>Competition</th><th>Opponent</th><th>Min</th><th>Type</th><th>Score</th><th>Assisted by</th><th>Watch</th>
-              </tr>
-            </thead>
-          </table>
-          {filtered.length === 0 ? <p className="loading">No goals match these filters.</p> : (
-            <LedgerSheets
-              page={paging.page}
-              rows={slice}
-              rowKey={(row) => String(row.number)}
-              renderTable={(items) => (
+          <LedgerStage page={paging.page} rows={slice} rowKey={(row) => String(row.number)}>
+            {(view) => (
+              <>
                 <table className="ledger-table">
                   <GoalCols />
-                  <tbody>
-                    {items.map((row, index) => (
-                      <tr key={row.number} style={rowMotionStyle(index)}>
+                  <thead>
+                    <tr>
+                      <th>No.</th><th>Date</th><th>Team</th><th>Competition</th><th>Opponent</th><th>Min</th><th>Type</th><th>Score</th><th>Assisted by</th><th>Watch</th>
+                    </tr>
+                  </thead>
+                  <tbody className={view.phase === "idle" ? undefined : `ledger-motion is-${view.phase}`} data-dir={view.dir}>
+                    {view.rows.map((row, index) => (
+                      <tr key={row.number} style={view.phase === "in" ? rowMotionStyle(index) : undefined}>
                         <td>{displayNo(row)}</td>
                         <td>{prettyDate(row.date)}</td>
                         <td title={row.team}>{teamShort(row.team)}</td>
@@ -226,11 +220,9 @@ export function GoalLedger({ player }: { player: PlayerId }) {
                     ))}
                   </tbody>
                 </table>
-              )}
-              renderStack={(items) => (
-                <ol className="ledger-stack">
-                  {items.map((row, index) => (
-                    <li key={row.number} style={rowMotionStyle(index)}>
+                <ol className={view.phase === "idle" ? "ledger-stack" : `ledger-stack ledger-motion is-${view.phase}`} data-dir={view.dir}>
+                  {view.rows.map((row, index) => (
+                    <li key={row.number} style={view.phase === "in" ? rowMotionStyle(index) : undefined}>
                       <div className="stack-top">
                         <span className="stack-no">{displayNo(row)} · {prettyDate(row.date)}</span>
                         <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a>
@@ -240,9 +232,10 @@ export function GoalLedger({ player }: { player: PlayerId }) {
                     </li>
                   ))}
                 </ol>
-              )}
-            />
-          )}
+              </>
+            )}
+          </LedgerStage>
+          {filtered.length === 0 ? <p className="loading">No goals match these filters.</p> : null}
           <LedgerPager noun="Goals" page={paging.page} pageCount={pageCount} total={filtered.length} onPage={paging.go} compact />
         </div>
         <aside>
