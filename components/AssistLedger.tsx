@@ -58,6 +58,14 @@ export function AssistLedger({ player }: { player: PlayerId }) {
     });
   }, [rows, scope, competition, query]);
 
+  const scopeNo = useMemo(() => {
+    const map = new Map<string, number>();
+    let index = 0;
+    for (const row of rows ?? []) {
+      if (row.scope === "top_level") map.set(row.id, ++index);
+    }
+    return map;
+  }, [rows]);
   const competitions = useMemo(() => [...new Set(rows?.map((row) => row.competition) ?? [])].sort(), [rows]);
   if (error) return <p className="loading">{error}</p>;
   if (!rows) return <p className="loading">Opening the ledger…</p>;
@@ -88,8 +96,16 @@ export function AssistLedger({ player }: { player: PlayerId }) {
         </select>
         <input className="search" placeholder="Search opponent" aria-label="Search opponent" value={query} onChange={(event) => setQuery(event.target.value)} />
       </div>
-      <div className="table-wrap">
+      <p className="stat-note">
+        {scope === "top_level"
+          ? "No. counts top-level assists in order. The full-log index is what All recorded shows."
+          : "No. is the place in the full Transfermarkt assist feed, including youth and reserve matches."}
+      </p>
+      <div className="table-wrap has-stack">
         <table className="ledger-table">
+          <colgroup>
+            <col className="col-no" /><col className="col-date" /><col /><col /><col /><col /><col className="col-min" /><col /><col className="col-watch" />
+          </colgroup>
           <thead>
             <tr>
               <th>No.</th><th>Date</th><th>Team</th><th>Competition</th><th>Opponent</th><th>Round</th><th>In match</th><th>Scorer</th><th>Watch</th>
@@ -98,19 +114,31 @@ export function AssistLedger({ player }: { player: PlayerId }) {
           <tbody>
             {filtered.map((row) => (
               <tr key={row.id}>
-                <td>{row.number}</td>
+                <td>{scope === "top_level" ? scopeNo.get(row.id) : row.number}</td>
                 <td>{prettyDate(row.date)}</td>
-                <td>{teamShort(row.team)}</td>
-                <td>{row.competition}</td>
-                <td>{teamShort(row.opponent)}</td>
+                <td title={row.team}>{teamShort(row.team)}</td>
+                <td title={row.competition}>{row.competition}</td>
+                <td title={row.opponent}>{teamShort(row.opponent)}</td>
                 <td>{row.round || "—"}</td>
                 <td>{row.assist_index}/{row.assists_in_match}</td>
-                <td>Not named by source</td>
+                <td>Not named</td>
                 <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a></td>
               </tr>
             ))}
           </tbody>
         </table>
+        <ol className="ledger-stack">
+          {filtered.map((row) => (
+            <li key={row.id}>
+              <div className="stack-top">
+                <span className="stack-no">{scope === "top_level" ? scopeNo.get(row.id) : row.number} · {prettyDate(row.date)}</span>
+                <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a>
+              </div>
+              <div className="stack-mid"><span>{teamShort(row.team)}</span><span>{row.competition}</span></div>
+              <div className="stack-bot"><span>{teamShort(row.opponent)} · {row.round || "—"} · {row.assist_index}/{row.assists_in_match}</span><span>Scorer not named</span></div>
+            </li>
+          ))}
+        </ol>
       </div>
     </div>
   );

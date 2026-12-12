@@ -36,7 +36,7 @@ export default function Page() {
       </div>
       <h2 className="ledger-title" style={{ fontSize: "2rem", marginTop: 28 }}>Published goal totals</h2>
       <div className="table-wrap">
-        <table className="ledger-table">
+        <table className="ledger-table loose">
           <thead><tr><th>Source</th><th>As of</th><th>Ronaldo</th><th>Messi</th></tr></thead>
           <tbody>
             <tr>
@@ -56,7 +56,7 @@ export default function Page() {
       </div>
       <h2 className="ledger-title" style={{ fontSize: "2rem", marginTop: 36 }}>Published assist totals</h2>
       <div className="table-wrap">
-        <table className="ledger-table">
+        <table className="ledger-table loose">
           <thead><tr><th>Source</th><th>As of</th><th>Ronaldo</th><th>Messi</th></tr></thead>
           <tbody>
             <tr>

@@ -30,10 +30,10 @@ const TYPE_LABEL: Record<string, string> = {
   left: "Left",
   right: "Right",
   header: "Header",
-  penalty: "Penalty",
-  free_kick: "Free kick",
+  penalty: "Pen.",
+  free_kick: "FK",
   other: "Other",
-  not_reported: "Not reported",
+  not_reported: "—",
 };
 
 export function GoalLedger({ player }: { player: PlayerId }) {
@@ -83,6 +83,14 @@ export function GoalLedger({ player }: { player: PlayerId }) {
     });
   }, [rows, club, side, competition, season, type, scope, query, country]);
 
+  const scopeNo = useMemo(() => {
+    const map = new Map<number, number>();
+    let index = 0;
+    for (const row of rows ?? []) {
+      if (row.scope === "top_level") map.set(row.number, ++index);
+    }
+    return map;
+  }, [rows]);
   const clubs = useMemo(() => unique(rows?.filter((row) => row.team !== country).map((row) => row.team) ?? []), [rows, country]);
   const competitions = useMemo(() => unique(rows?.map((row) => row.competition) ?? []), [rows]);
   const seasons = useMemo(() => unique(rows?.map((row) => row.season || "") ?? []).filter(Boolean), [rows]);
@@ -93,6 +101,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
 
   const seasonCounts = countBy(filtered, (row) => row.season || "—");
   const typeCounts = TYPES.map((key) => ({ key, label: TYPE_LABEL[key], value: filtered.filter((row) => row.type_simple === key).length })).filter((item) => item.value > 0);
+  const displayNo = (row: Goal) => (scope === "top_level" ? scopeNo.get(row.number) ?? row.number : row.number);
   const seasonMax = Math.max(1, ...seasonCounts.map((item) => item.value));
   const typeMax = Math.max(1, ...typeCounts.map((item) => item.value));
 
@@ -139,9 +148,17 @@ export function GoalLedger({ player }: { player: PlayerId }) {
         </select>
         <input className="search" placeholder="Search opponent" aria-label="Search opponent" value={query} onChange={(event) => setQuery(event.target.value)} />
       </div>
+      <p className="stat-note">
+        {scope === "top_level"
+          ? "No. counts top-level goals in order, 1 through the full top-level total. Filters keep that number."
+          : "No. is the place in the full Transfermarkt log, including youth and reserve goals."}
+      </p>
       <div className="ledger-layout">
-        <div className="table-wrap">
+        <div className="table-wrap has-stack">
           <table className="ledger-table">
+            <colgroup>
+              <col className="col-no" /><col className="col-date" /><col /><col /><col /><col className="col-min" /><col className="col-type" /><col className="col-score" /><col className="col-watch" />
+            </colgroup>
             <thead>
               <tr>
                 <th>No.</th><th>Date</th><th>Team</th><th>Competition</th><th>Opponent</th><th>Minute</th><th>Type</th><th>Score</th><th>Watch</th>
@@ -150,19 +167,31 @@ export function GoalLedger({ player }: { player: PlayerId }) {
             <tbody>
               {filtered.map((row) => (
                 <tr key={row.number}>
-                  <td>{row.number}</td>
+                  <td>{displayNo(row)}</td>
                   <td>{prettyDate(row.date)}</td>
-                  <td>{teamShort(row.team)}</td>
-                  <td>{row.competition}{row.disputed ? " †" : ""}</td>
-                  <td>{teamShort(row.opponent)}</td>
+                  <td title={row.team}>{teamShort(row.team)}</td>
+                  <td title={row.competition}>{row.competition}{row.disputed ? " †" : ""}</td>
+                  <td title={row.opponent}>{teamShort(row.opponent)}</td>
                   <td>{row.minute}</td>
-                  <td className={row.type_simple}>{TYPE_LABEL[row.type_simple] || row.type || "—"}</td>
+                  <td>{TYPE_LABEL[row.type_simple] || row.type || "—"}</td>
                   <td>{score(row.at_score)}</td>
                   <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a></td>
                 </tr>
               ))}
             </tbody>
           </table>
+          <ol className="ledger-stack">
+            {filtered.map((row) => (
+              <li key={row.number}>
+                <div className="stack-top">
+                  <span className="stack-no">{displayNo(row)} · {prettyDate(row.date)}</span>
+                  <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a>
+                </div>
+                <div className="stack-mid"><span>{teamShort(row.team)}</span><span>{row.competition}{row.disputed ? " †" : ""}</span></div>
+                <div className="stack-bot"><span>{teamShort(row.opponent)} · {row.minute} · {TYPE_LABEL[row.type_simple] || "—"}</span><span>{score(row.at_score)}</span></div>
+              </li>
+            ))}
+          </ol>
           {filtered.length === 0 ? <p className="loading">No goals match these filters.</p> : null}
         </div>
         <aside>

@@ -32,7 +32,7 @@ export default function Page() {
       <p className="lede">{summary.definition.top_opposition}</p>
       <p className="prose">{summary.definition.winning_goal}</p>
       <div className="table-wrap">
-        <table className="ledger-table">
+        <table className="ledger-table loose">
           <thead>
             <tr><th>Cut</th><th>Ronaldo goals</th><th>Ronaldo assists</th><th>Messi goals</th><th>Messi assists</th></tr>
           </thead>
@@ -54,7 +54,7 @@ export default function Page() {
         {PLAYER_ORDER.map((player) => (
           <section key={player}>
             <h3 className={player === "ronaldo" ? "name-ronaldo" : "name-messi"}>{PLAYER_META[player].name}</h3>
-            <table className="ledger-table">
+            <table className="ledger-table loose">
               <thead><tr><th>League</th><th>Apps</th><th>Goals</th><th>Assists</th><th>Per game</th><th>G+A/90</th></tr></thead>
               <tbody>
                 {summary.leagues[player].map((league) => (

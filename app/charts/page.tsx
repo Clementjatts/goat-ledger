@@ -37,8 +37,8 @@ export default function Page() {
         })}
       </div>
       <h2 className="ledger-title" style={{ fontSize: "2rem", marginTop: 40 }} id="international">International tournaments</h2>
-      <div className="table-wrap">
-        <table className="ledger-table">
+      <div className="table-wrap has-stack">
+        <table className="ledger-table loose">
           <thead>
             <tr><th>Tournament</th><th>Ronaldo G</th><th>Ronaldo A</th><th>Ronaldo apps</th><th>Messi G</th><th>Messi A</th><th>Messi apps</th></tr>
           </thead>
@@ -56,6 +56,15 @@ export default function Page() {
             ))}
           </tbody>
         </table>
+        <ol className="ledger-stack">
+          {mergeInternational().map((row) => (
+            <li key={row.id}>
+              <div className="stack-top"><span>{row.label}</span></div>
+              <div className="stack-mid"><span className="name-ronaldo">Ronaldo</span><span>{int(row.ronaldo?.goals)} goals · {int(row.ronaldo?.assists)} assists · {int(row.ronaldo?.appearances)} apps</span></div>
+              <div className="stack-bot"><span className="name-messi">Messi</span><span>{int(row.messi?.goals)} goals · {int(row.messi?.assists)} assists · {int(row.messi?.appearances)} apps</span></div>
+            </li>
+          ))}
+        </ol>
       </div>
       <p className="stat-note">Goals per game, top-level: Ronaldo {num(summary.players.ronaldo.goals_per_game_top_level)} · Messi {num(summary.players.messi.goals_per_game_top_level)}. Goals and assists per 90: {num(summary.players.ronaldo.involvements_per_90_top_level)} and {num(summary.players.messi.involvements_per_90_top_level)}.</p>
     </div>
