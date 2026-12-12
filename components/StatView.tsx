@@ -43,7 +43,9 @@ function writeUrl(state: StatState) {
   else url.searchParams.set("rate", state.rate);
   const next = `${url.pathname}${url.search}${url.hash}`;
   const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-  if (next !== current) window.history.replaceState(null, "", next);
+  // Keep Next's history state. Passing null makes the app router restore the
+  // previous query, which puts ?page= back after a filter reset.
+  if (next !== current) window.history.replaceState(window.history.state, "", next);
   window.localStorage.setItem("goat-goals", state.basis);
   window.localStorage.setItem("goat-rate", state.rate);
 }

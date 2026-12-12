@@ -6,6 +6,7 @@ import { PLAYER_META, type PlayerId } from "@/lib/data";
 import { prettyDate, teamShort } from "@/lib/format";
 import { path, RETRIEVED_ON } from "@/lib/site";
 import { CountUp } from "@/components/CountUp";
+import { LEDGER_PAGE_SIZE, LedgerPager, LedgerSheets, PageRail, rowMotionStyle, useLedgerPage } from "@/components/LedgerPager";
 import { Portrait } from "@/components/Portrait";
 
 type Assist = {
@@ -63,6 +64,11 @@ export function AssistLedger({ player }: { player: PlayerId }) {
     });
   }, [rows, scope, competition, scorer, query]);
 
+  const resetKey = [player, scope, competition, scorer, query].join("|");
+  const pageCount = Math.max(1, Math.ceil(filtered.length / LEDGER_PAGE_SIZE));
+  const paging = useLedgerPage(resetKey, pageCount, rows !== null);
+  const slice = filtered.slice(paging.start, paging.start + LEDGER_PAGE_SIZE);
+
   const scopeNo = useMemo(() => {
     const map = new Map<string, number>();
     let index = 0;
@@ -83,7 +89,7 @@ export function AssistLedger({ player }: { player: PlayerId }) {
   if (!rows) return <p className="loading">Opening the ledger…</p>;
 
   return (
-    <div className="frame page">
+    <div className="frame page" data-ledger-root>
       <p className="kicker">Assists · {PLAYER_META[player].name}</p>
       <div className="ledger-top">
         <div className="ledger-ident">
@@ -120,46 +126,69 @@ export function AssistLedger({ player }: { player: PlayerId }) {
           ? "No. counts top-level assists in order. The full-log index is what All recorded shows."
           : "No. is the place in the full Transfermarkt assist feed, including youth and reserve matches."}
       </p>
+      <LedgerPager noun="Assists" page={paging.page} pageCount={pageCount} total={filtered.length} onPage={paging.go} pagerRef={paging.pagerRef} />
       <div className="table-wrap has-stack">
-        <table className="ledger-table">
-          <colgroup>
-            <col className="col-no" /><col className="col-date" /><col /><col /><col /><col /><col className="col-min" /><col /><col className="col-watch" />
-          </colgroup>
+        <PageRail rows={filtered} page={paging.page} pageCount={pageCount} onPage={paging.go} />
+        <table className="ledger-table ledger-head">
+          <AssistCols />
           <thead>
             <tr>
               <th>No.</th><th>Date</th><th>Team</th><th>Competition</th><th>Opponent</th><th>Round</th><th>In match</th><th>Scorer</th><th>Watch</th>
             </tr>
           </thead>
-          <tbody>
-            {filtered.map((row) => (
-              <tr key={row.id}>
-                <td>{scope === "top_level" ? scopeNo.get(row.id) : row.number}</td>
-                <td>{prettyDate(row.date)}</td>
-                <td title={row.team}>{teamShort(row.team)}</td>
-                <td title={row.competition}>{row.competition}</td>
-                <td title={row.opponent}>{teamShort(row.opponent)}</td>
-                <td>{row.round || "—"}</td>
-                <td>{row.assist_index}/{row.assists_in_match}</td>
-                <td>{row.scorer ? row.scorer : <span title="not recorded by source" aria-label="not recorded by source">—</span>}</td>
-                <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a></td>
-              </tr>
-            ))}
-          </tbody>
         </table>
-        <ol className="ledger-stack">
-          {filtered.map((row) => (
-            <li key={row.id}>
-              <div className="stack-top">
-                <span className="stack-no">{scope === "top_level" ? scopeNo.get(row.id) : row.number} · {prettyDate(row.date)}</span>
-                <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a>
-              </div>
-              <div className="stack-mid"><span>{teamShort(row.team)}</span><span>{row.competition}</span></div>
-              <div className="stack-bot"><span>{teamShort(row.opponent)} · {row.round || "—"} · {row.assist_index}/{row.assists_in_match}</span>{row.scorer ? <span>{row.scorer}</span> : <span title="not recorded by source" aria-label="not recorded by source">—</span>}</div>
-            </li>
-          ))}
-        </ol>
+        {filtered.length === 0 ? <p className="loading">No assists match these filters.</p> : (
+          <LedgerSheets
+            page={paging.page}
+            rows={slice}
+            rowKey={(row) => row.id}
+            renderTable={(items) => (
+              <table className="ledger-table">
+                <AssistCols />
+                <tbody>
+                  {items.map((row, index) => (
+                    <tr key={row.id} style={rowMotionStyle(index)}>
+                      <td>{scope === "top_level" ? scopeNo.get(row.id) : row.number}</td>
+                      <td>{prettyDate(row.date)}</td>
+                      <td title={row.team}>{teamShort(row.team)}</td>
+                      <td title={row.competition}>{row.competition}</td>
+                      <td title={row.opponent}>{teamShort(row.opponent)}</td>
+                      <td>{row.round || "—"}</td>
+                      <td>{row.assist_index}/{row.assists_in_match}</td>
+                      <td>{row.scorer ? row.scorer : <span title="not recorded by source" aria-label="not recorded by source">—</span>}</td>
+                      <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            )}
+            renderStack={(items) => (
+              <ol className="ledger-stack">
+                {items.map((row, index) => (
+                  <li key={row.id} style={rowMotionStyle(index)}>
+                    <div className="stack-top">
+                      <span className="stack-no">{scope === "top_level" ? scopeNo.get(row.id) : row.number} · {prettyDate(row.date)}</span>
+                      <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a>
+                    </div>
+                    <div className="stack-mid"><span>{teamShort(row.team)}</span><span>{row.competition}</span></div>
+                    <div className="stack-bot"><span>{teamShort(row.opponent)} · {row.round || "—"} · {row.assist_index}/{row.assists_in_match}</span>{row.scorer ? <span>{row.scorer}</span> : <span title="not recorded by source" aria-label="not recorded by source">—</span>}</div>
+                  </li>
+                ))}
+              </ol>
+            )}
+          />
+        )}
+        <LedgerPager noun="Assists" page={paging.page} pageCount={pageCount} total={filtered.length} onPage={paging.go} compact />
       </div>
     </div>
+  );
+}
+
+function AssistCols() {
+  return (
+    <colgroup>
+      <col className="col-no" /><col className="col-date" /><col /><col /><col /><col /><col className="col-min" /><col /><col className="col-watch" />
+    </colgroup>
   );
 }
 

@@ -7,6 +7,7 @@ import { PLAYER_META, type PlayerId } from "@/lib/data";
 import { int, num, prettyDate, score, teamShort } from "@/lib/format";
 import { path, RETRIEVED_ON } from "@/lib/site";
 import { CountUp } from "@/components/CountUp";
+import { LEDGER_PAGE_SIZE, LedgerPager, LedgerSheets, PageRail, rowMotionStyle, useLedgerPage } from "@/components/LedgerPager";
 import { Portrait } from "@/components/Portrait";
 import { useStatView } from "@/components/StatView";
 import { careerNumber, coverageLine, rateLabel } from "@/lib/stats";
@@ -95,6 +96,11 @@ export function GoalLedger({ player }: { player: PlayerId }) {
     });
   }, [rows, club, side, competition, season, type, provider, scope, query, country, basis]);
 
+  const resetKey = [player, club, side, competition, season, type, provider, scope, query, basis].join("|");
+  const pageCount = Math.max(1, Math.ceil(filtered.length / LEDGER_PAGE_SIZE));
+  const paging = useLedgerPage(resetKey, pageCount, rows !== null);
+  const slice = filtered.slice(paging.start, paging.start + LEDGER_PAGE_SIZE);
+
   const scopeNo = useMemo(() => {
     const map = new Map<number, number>();
     let index = 0;
@@ -125,7 +131,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
   const typeMax = Math.max(1, ...typeCounts.map((item) => item.value));
 
   return (
-    <div className="frame page">
+    <div className="frame page" data-ledger-root>
       <p className="kicker">The ledger · {PLAYER_META[player].name}</p>
       <div className="ledger-top">
         <div className="ledger-ident">
@@ -183,47 +189,61 @@ export function GoalLedger({ player }: { player: PlayerId }) {
           ? ` Career ${basis === "np" ? "non-penalty " : ""}${rateLabel(rate)}: ${rate === "total" ? int(careerNumber(player, basis, rate) ?? 0) : num(careerNumber(player, basis, rate))}. ${coverageLine(player)} The rate is the whole top-level career, not the rows left after the filters.`
           : " Per 90 and per match on the switch are the top-level career, not this wider list."}
       </p>
+      <LedgerPager noun="Goals" page={paging.page} pageCount={pageCount} total={filtered.length} onPage={paging.go} pagerRef={paging.pagerRef} />
       <div className="ledger-layout">
         <div className="table-wrap has-stack">
-          <table className="ledger-table">
-            <colgroup>
-              <col className="col-no" /><col className="col-date" /><col /><col /><col /><col className="col-min" /><col className="col-type" /><col className="col-score" /><col /><col className="col-watch" />
-            </colgroup>
+          <PageRail rows={filtered} page={paging.page} pageCount={pageCount} onPage={paging.go} />
+          <table className="ledger-table ledger-head">
+            <GoalCols />
             <thead>
               <tr>
                 <th>No.</th><th>Date</th><th>Team</th><th>Competition</th><th>Opponent</th><th>Min</th><th>Type</th><th>Score</th><th>Assisted by</th><th>Watch</th>
               </tr>
             </thead>
-            <tbody>
-              {filtered.map((row) => (
-                <tr key={row.number}>
-                  <td>{displayNo(row)}</td>
-                  <td>{prettyDate(row.date)}</td>
-                  <td title={row.team}>{teamShort(row.team)}</td>
-                  <td title={row.competition}>{row.competition}{row.disputed ? " †" : ""}</td>
-                  <td title={row.opponent}>{teamShort(row.opponent)}</td>
-                  <td>{row.minute}</td>
-                  <td>{TYPE_LABEL[row.type_simple] || row.type || "—"}</td>
-                  <td>{score(row.at_score)}</td>
-                  <td title={row.assist_note || undefined} aria-label={row.assist_status === "not_recorded" ? "not recorded by source" : undefined}>{assistLabel(row)}{row.assist_disagreement ? " †" : ""}</td>
-                  <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a></td>
-                </tr>
-              ))}
-            </tbody>
           </table>
-          <ol className="ledger-stack">
-            {filtered.map((row) => (
-              <li key={row.number}>
-                <div className="stack-top">
-                  <span className="stack-no">{displayNo(row)} · {prettyDate(row.date)}</span>
-                  <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a>
-                </div>
-                <div className="stack-mid"><span>{teamShort(row.team)}</span><span>{row.competition}{row.disputed ? " †" : ""}</span></div>
-                <div className="stack-bot"><span>{teamShort(row.opponent)} · {row.minute} · {TYPE_LABEL[row.type_simple] || "—"} · {score(row.at_score)}</span><span title={row.assist_note || undefined} aria-label={row.assist_status === "not_recorded" ? "not recorded by source" : undefined}>{assistLabel(row)}</span></div>
-              </li>
-            ))}
-          </ol>
-          {filtered.length === 0 ? <p className="loading">No goals match these filters.</p> : null}
+          {filtered.length === 0 ? <p className="loading">No goals match these filters.</p> : (
+            <LedgerSheets
+              page={paging.page}
+              rows={slice}
+              rowKey={(row) => String(row.number)}
+              renderTable={(items) => (
+                <table className="ledger-table">
+                  <GoalCols />
+                  <tbody>
+                    {items.map((row, index) => (
+                      <tr key={row.number} style={rowMotionStyle(index)}>
+                        <td>{displayNo(row)}</td>
+                        <td>{prettyDate(row.date)}</td>
+                        <td title={row.team}>{teamShort(row.team)}</td>
+                        <td title={row.competition}>{row.competition}{row.disputed ? " †" : ""}</td>
+                        <td title={row.opponent}>{teamShort(row.opponent)}</td>
+                        <td>{row.minute}</td>
+                        <td>{TYPE_LABEL[row.type_simple] || row.type || "—"}</td>
+                        <td>{score(row.at_score)}</td>
+                        <td title={row.assist_note || undefined} aria-label={row.assist_status === "not_recorded" ? "not recorded by source" : undefined}>{assistLabel(row)}{row.assist_disagreement ? " †" : ""}</td>
+                        <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a></td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              )}
+              renderStack={(items) => (
+                <ol className="ledger-stack">
+                  {items.map((row, index) => (
+                    <li key={row.number} style={rowMotionStyle(index)}>
+                      <div className="stack-top">
+                        <span className="stack-no">{displayNo(row)} · {prettyDate(row.date)}</span>
+                        <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a>
+                      </div>
+                      <div className="stack-mid"><span>{teamShort(row.team)}</span><span>{row.competition}{row.disputed ? " †" : ""}</span></div>
+                      <div className="stack-bot"><span>{teamShort(row.opponent)} · {row.minute} · {TYPE_LABEL[row.type_simple] || "—"} · {score(row.at_score)}</span><span title={row.assist_note || undefined} aria-label={row.assist_status === "not_recorded" ? "not recorded by source" : undefined}>{assistLabel(row)}</span></div>
+                    </li>
+                  ))}
+                </ol>
+              )}
+            />
+          )}
+          <LedgerPager noun="Goals" page={paging.page} pageCount={pageCount} total={filtered.length} onPage={paging.go} compact />
         </div>
         <aside>
           <div className="side-chart">
@@ -253,6 +273,14 @@ export function GoalLedger({ player }: { player: PlayerId }) {
         </aside>
       </div>
     </div>
+  );
+}
+
+function GoalCols() {
+  return (
+    <colgroup>
+      <col className="col-no" /><col className="col-date" /><col /><col /><col /><col className="col-min" /><col className="col-type" /><col className="col-score" /><col /><col className="col-watch" />
+    </colgroup>
   );
 }
 

@@ -1,0 +1,359 @@
+"use client";
+
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+
+export const LEDGER_PAGE_SIZE = 50;
+
+const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
+
+type Dated = { date: string; season?: string | null };
+
+export function useLedgerPage(resetKey: string, pageCount: number, loaded: boolean) {
+  const [page, setPage] = useState(1);
+  const pagerRef = useRef<HTMLDivElement>(null);
+  const boot = useRef(true);
+
+  useIsoLayoutEffect(() => {
+    const raw = Number(new URLSearchParams(window.location.search).get("page"));
+    if (Number.isFinite(raw) && raw > 1) setPage(Math.floor(raw));
+  }, []);
+
+  useEffect(() => {
+    if (boot.current) {
+      boot.current = false;
+      return;
+    }
+    setPage(1);
+    writePage(1);
+    settlePager(pagerRef.current);
+  }, [resetKey]);
+
+  useEffect(() => {
+    if (!loaded || page <= pageCount) return;
+    setPage(pageCount);
+    writePage(pageCount);
+  }, [loaded, page, pageCount]);
+
+  function go(next: number) {
+    const clamped = Math.min(Math.max(1, pageCount), Math.max(1, Math.floor(next)));
+    if (clamped === page) return;
+    setPage(clamped);
+    writePage(clamped);
+    settlePager(pagerRef.current);
+  }
+
+  useEffect(() => {
+    if (!loaded) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      if (event.altKey || event.metaKey || event.ctrlKey) return;
+      const target = event.target;
+      if (target instanceof Element && target.closest("input, textarea, select, [contenteditable='true']")) return;
+      event.preventDefault();
+      go(page + (event.key === "ArrowRight" ? 1 : -1));
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [loaded, page, pageCount]);
+
+  const visible = loaded && page > pageCount ? pageCount : page;
+  const start = (Math.max(1, visible) - 1) * LEDGER_PAGE_SIZE;
+  return { page: visible, pageCount, go, pagerRef, start };
+}
+
+export function LedgerPager({
+  noun,
+  page,
+  pageCount,
+  total,
+  onPage,
+  pagerRef,
+  compact = false,
+}: {
+  noun: "Goals" | "Assists";
+  page: number;
+  pageCount: number;
+  total: number;
+  onPage: (page: number) => void;
+  pagerRef?: RefObject<HTMLDivElement | null>;
+  compact?: boolean;
+}) {
+  const start = total === 0 ? 0 : (page - 1) * LEDGER_PAGE_SIZE + 1;
+  const end = total === 0 ? 0 : Math.min(page * LEDGER_PAGE_SIZE, total);
+  const count = total === 0 ? `${noun} 0 of 0` : `${noun} ${start} – ${end} of ${formatInt(total)}`;
+  const spoken = total === 0 ? `${noun} 0 of 0` : `${noun} ${start} to ${end} of ${formatInt(total)}`;
+  return (
+    <div
+      className={compact ? "ledger-pager is-compact" : "ledger-pager"}
+      ref={compact ? undefined : pagerRef}
+      data-ledger-pager={compact ? "bottom" : "top"}
+    >
+      {compact ? null : <p className="ledger-pager-count">{count}</p>}
+      <div className="ledger-pager-controls">
+        <p className="ledger-pager-numeral">
+          <span className="page-now">{String(page).padStart(2, "0")}</span>
+          <span className="page-of">/ {pageCount}</span>
+        </p>
+        <button type="button" className="page-arrow" aria-label="Previous page" disabled={page <= 1} onClick={() => onPage(page - 1)}>
+          <span aria-hidden="true">←</span>
+        </button>
+        <button type="button" className="page-arrow" aria-label="Next page" disabled={page >= pageCount} onClick={() => onPage(page + 1)}>
+          <span aria-hidden="true">→</span>
+        </button>
+      </div>
+      {compact ? null : <p className="ledger-live" aria-live="polite">{spoken}</p>}
+    </div>
+  );
+}
+
+export function PageRail<T extends Dated>({
+  rows,
+  page,
+  pageCount,
+  onPage,
+}: {
+  rows: T[];
+  page: number;
+  pageCount: number;
+  onPage: (page: number) => void;
+}) {
+  const [tip, setTip] = useState<{ left: number; text: string } | null>(null);
+  if (pageCount < 2 || rows.length === 0) return null;
+  const marks = yearMarks(rows, pageCount);
+  const currentYear = yearOf(rows[(page - 1) * LEDGER_PAGE_SIZE]?.date);
+  let activeYear = marks[0]?.year;
+  for (const mark of marks) {
+    if (mark.year <= currentYear) activeYear = mark.year;
+  }
+
+  function pageAt(clientX: number, width: number, left: number) {
+    const ratio = Math.min(0.9999, Math.max(0, (clientX - left) / width));
+    return Math.min(pageCount, Math.floor(ratio * pageCount) + 1);
+  }
+
+  return (
+    <div className="page-rail">
+      <div
+        className="page-rail-track"
+        role="slider"
+        tabIndex={0}
+        aria-label="Pages"
+        aria-valuemin={1}
+        aria-valuemax={pageCount}
+        aria-valuenow={page}
+        aria-valuetext={`Page ${page} of ${pageCount}, ${seasonOf(rows, page)}`}
+        onClick={(event) => {
+          const rect = event.currentTarget.getBoundingClientRect();
+          onPage(pageAt(event.clientX, rect.width, rect.left));
+        }}
+        onMouseMove={(event) => {
+          const rect = event.currentTarget.getBoundingClientRect();
+          const next = pageAt(event.clientX, rect.width, rect.left);
+          setTip({ left: event.clientX - rect.left, text: `Page ${next} · ${seasonOf(rows, next)}` });
+        }}
+        onMouseLeave={() => setTip(null)}
+      >
+        <span className="page-rail-line" />
+        {Array.from({ length: pageCount }, (_, index) => (
+          <span key={index} className="page-rail-tick" style={{ left: `${(index / pageCount) * 100}%` }} />
+        ))}
+        <span
+          className="page-rail-segment"
+          style={{ left: `${((page - 1) / pageCount) * 100}%`, width: `${100 / pageCount}%` }}
+        />
+        {tip ? <span className="page-rail-tip" style={{ left: tip.left }}>{tip.text}</span> : null}
+      </div>
+      <div className="page-rail-labels">
+        {marks.map((mark) => {
+          const align = mark.page <= 1 ? "start" : mark.page >= pageCount ? "end" : "center";
+          return (
+            <button
+              key={mark.year}
+              type="button"
+              className={mark.year === activeYear ? "page-rail-label is-current" : "page-rail-label"}
+              data-align={align}
+              style={{ left: `${((mark.page - (align === "start" ? 1 : align === "end" ? 0 : 0.5)) / pageCount) * 100}%` }}
+              onClick={() => onPage(mark.page)}
+            >
+              {mark.year}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export function rowMotionStyle(index: number): CSSProperties {
+  return { animationDelay: `${Math.min(index, 8) * 12}ms` };
+}
+
+export function LedgerSheets<T>({
+  page,
+  rows,
+  rowKey,
+  renderTable,
+  renderStack,
+}: {
+  page: number;
+  rows: T[];
+  rowKey: (row: T) => string;
+  renderTable: (rows: T[]) => ReactNode;
+  renderStack: (rows: T[]) => ReactNode;
+}) {
+  const token = `${page}:${rows.map(rowKey).join("|")}`;
+  const rowsRef = useRef(rows);
+  rowsRef.current = rows;
+  const shown = useRef({ page, token, rows });
+  const stageRef = useRef<HTMLDivElement>(null);
+  const [visual, setVisual] = useState<{
+    page: number;
+    token: string;
+    rows: T[];
+    leaving: T[] | null;
+    dir: "next" | "prev";
+    height: number | null;
+  }>({ page, token, rows, leaving: null, dir: "next", height: null });
+
+  useIsoLayoutEffect(() => {
+    const prev = shown.current;
+    if (prev.token === token) return;
+    const nextRows = rowsRef.current;
+    if (prev.page === page) {
+      shown.current = { page, token, rows: nextRows };
+      setVisual({ page, token, rows: nextRows, leaving: null, dir: "next", height: null });
+      return;
+    }
+    const height = stageRef.current?.offsetHeight ?? null;
+    const dir = page > prev.page ? "next" : "prev";
+    shown.current = { page, token, rows: nextRows };
+    setVisual({ page, token, rows: nextRows, leaving: prev.rows, dir, height });
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const id = window.setTimeout(() => {
+      setVisual((current) => current.token === token ? { ...current, leaving: null, height: null } : current);
+    }, reduced ? 180 : 440);
+    return () => window.clearTimeout(id);
+  }, [page, token]);
+
+  useEffect(() => {
+    const node = stageRef.current;
+    if (!node) return;
+    let startX = 0;
+    let startY = 0;
+    let tracking = false;
+    const start = (event: TouchEvent) => {
+      if (event.touches.length !== 1) return;
+      tracking = true;
+      startX = event.touches[0].clientX;
+      startY = event.touches[0].clientY;
+    };
+    const end = (event: TouchEvent) => {
+      if (!tracking) return;
+      tracking = false;
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      const dx = touch.clientX - startX;
+      const dy = touch.clientY - startY;
+      if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy)) return;
+      const host = node.closest("[data-ledger-root]");
+      const next = host?.querySelector<HTMLButtonElement>(dx < 0 ? "[data-ledger-pager='top'] [aria-label='Next page']" : "[data-ledger-pager='top'] [aria-label='Previous page']");
+      next?.click();
+    };
+    node.addEventListener("touchstart", start, { passive: true });
+    node.addEventListener("touchend", end, { passive: true });
+    return () => {
+      node.removeEventListener("touchstart", start);
+      node.removeEventListener("touchend", end);
+    };
+  }, []);
+
+  const dir = visual.dir;
+  return (
+    <div
+      className="ledger-stage"
+      ref={stageRef}
+      style={visual.height ? { height: visual.height, overflow: "hidden" } : undefined}
+    >
+      {visual.leaving ? (
+        <div className="ledger-sheet is-leave" data-dir={dir} aria-hidden="true">
+          {renderTable(visual.leaving)}
+          {renderStack(visual.leaving)}
+        </div>
+      ) : null}
+      <div className={visual.leaving ? "ledger-sheet is-enter" : "ledger-sheet"} data-dir={dir}>
+        {renderTable(visual.rows)}
+        {renderStack(visual.rows)}
+      </div>
+    </div>
+  );
+}
+
+function writePage(page: number) {
+  const url = new URL(window.location.href);
+  if (page <= 1) url.searchParams.delete("page");
+  else url.searchParams.set("page", String(page));
+  const next = `${url.pathname}${url.search}${url.hash}`;
+  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+  if (next !== current) history.replaceState(window.history.state, "", next);
+}
+
+function settlePager(pager: HTMLDivElement | null) {
+  if (!pager) return;
+  const header = document.querySelector(".site-header");
+  let offset = 12;
+  if (header) {
+    const position = getComputedStyle(header).position;
+    if (position === "sticky" || position === "fixed") offset = header.getBoundingClientRect().height + 10;
+  }
+  const top = pager.getBoundingClientRect().top;
+  if (top >= offset) return;
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  window.scrollTo({ top: window.scrollY + top - offset, behavior: reduced ? "auto" : "smooth" });
+}
+
+function formatInt(value: number): string {
+  return new Intl.NumberFormat("en-GB").format(value);
+}
+
+function yearOf(date: string | undefined): number {
+  const year = Number((date || "").slice(0, 4));
+  return Number.isFinite(year) ? year : 0;
+}
+
+function seasonOf<T extends Dated>(rows: T[], page: number): string {
+  const row = rows[(page - 1) * LEDGER_PAGE_SIZE];
+  if (!row) return "";
+  const season = row.season || "";
+  if (season.includes("/")) {
+    const [start, end] = season.split("/");
+    return `${start}–${end.length > 2 ? end.slice(-2) : end}`;
+  }
+  return row.date.slice(0, 4);
+}
+
+function yearMarks<T extends Dated>(rows: T[], pageCount: number): { year: number; page: number }[] {
+  const first = new Map<number, number>();
+  rows.forEach((row, index) => {
+    const year = yearOf(row.date);
+    if (!year || first.has(year)) return;
+    first.set(year, Math.floor(index / LEDGER_PAGE_SIZE) + 1);
+  });
+  const entries = [...first.entries()].sort((a, b) => a[0] - b[0]).map(([year, markPage]) => ({ year, page: markPage }));
+  if (entries.length === 0) return [];
+  const origin = entries[0].year;
+  const minGap = Math.max(1, Math.round(pageCount / 7));
+  const picked: { year: number; page: number }[] = [];
+  for (const entry of entries) {
+    const isEnd = entry === entries[0] || entry === entries[entries.length - 1];
+    const aligned = (entry.year - origin) % 4 === 0;
+    if (!isEnd && !aligned) continue;
+    const prev = picked[picked.length - 1];
+    if (prev && entry.page - prev.page < (isEnd ? 1 : minGap)) {
+      if (isEnd && prev.year !== entries[0].year) picked.pop();
+      else if (!isEnd) continue;
+    }
+    if (picked.some((item) => item.page === entry.page)) continue;
+    picked.push(entry);
+  }
+  return picked;
+}
