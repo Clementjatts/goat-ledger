@@ -1,4 +1,5 @@
 import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { buildOpponentCatalog } from "../lib/opponents.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -67,6 +68,21 @@ for (const [player, pack] of Object.entries(records.players || {})) {
     if (!item.text) continue;
     hits.push({ label: String(item.text).slice(0, 160), hint: `Record · ${player} · ${item.section || ""}`, href: "/records/" });
   }
+}
+
+const catalog = buildOpponentCatalog({
+  ronaldoGoals: read("goals-ronaldo.json"),
+  messiGoals: read("goals-messi.json"),
+  ronaldoAssists: read("assists-ronaldo.json"),
+  messiAssists: read("assists-messi.json"),
+});
+hits.push({ label: "Opponents", hint: "Goals, assists and the record against each side", href: "/opponents/" });
+for (const row of catalog.opponents) {
+  hits.push({
+    label: row.name,
+    hint: `Opponent · Ronaldo ${row.ronaldo.goals} · Messi ${row.messi.goals}`,
+    href: `/opponents/${row.slug}/`,
+  });
 }
 
 writeFileSync(join(target, "search-index.json"), JSON.stringify(hits));

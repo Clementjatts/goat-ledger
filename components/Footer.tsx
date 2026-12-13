@@ -19,6 +19,8 @@ export function Footer() {
         {" · "}
         <Link className="text-link" href={path("/head-to-head")}>Head to head</Link>
         {" · "}
+        <Link className="text-link" href={path("/opponents")}>Opponents</Link>
+        {" · "}
         <Link className="text-link" href={path("/trophies")}>Trophies</Link>
         {" · "}
         <Link className="text-link" href={path("/big-games")}>Big games</Link>

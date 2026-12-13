@@ -20,6 +20,7 @@ const PRIMARY: [string, string][] = [
 const MORE: [string, string][] = [
   ["/road-to-1000", "Road to 1,000"],
   ["/head-to-head", "Head to head"],
+  ["/opponents", "Opponents"],
   ["/anatomy", "Anatomy"],
   ["/honours", "Honours"],
   ["/multi-goal-games", "Multi-goal"],

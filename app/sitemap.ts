@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { getOpponentCatalog } from "@/lib/opponent-catalog";
 import { SITE_URL } from "@/lib/site";
 
 export const dynamic = "force-static";
@@ -24,10 +25,15 @@ const PATHS = [
   "/anatomy/",
   "/hat-tricks/",
   "/cards/",
+  "/opponents/",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  return PATHS.map((pathname) => ({
+  const paths = [
+    ...PATHS,
+    ...getOpponentCatalog().opponents.map((row) => `/opponents/${row.slug}/`),
+  ];
+  return paths.map((pathname) => ({
     url: `${SITE_URL}${pathname}`,
     lastModified: "2026-12-12",
   }));

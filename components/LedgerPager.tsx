@@ -48,7 +48,7 @@ export function useLedgerPage(resetKey: string, pageCount: number, loaded: boole
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       if (event.altKey || event.metaKey || event.ctrlKey) return;
       const target = event.target;
-      if (target instanceof Element && target.closest("input, textarea, select, [contenteditable='true']")) return;
+      if (target instanceof Element && target.closest("input, textarea, select, [contenteditable='true'], .filter-popover")) return;
       const mine = pagerRef.current;
       if (!mine) return;
       const pagers = [...document.querySelectorAll<HTMLElement>("[data-ledger-pager='top']")];
