@@ -15,6 +15,8 @@ import { LEDGER_PAGE_SIZE, LedgerPager, LedgerStage, PageRail, rowMotionStyle, u
 import { Portrait } from "@/components/Portrait";
 import { useStatView } from "@/components/StatView";
 import { careerNumber, coverageLine, rateLabel } from "@/lib/stats";
+import { VideoCoverage } from "@/components/VideoCoverage";
+import { WatchMark, type Watch } from "@/components/WatchMark";
 
 type Goal = {
   number: number;
@@ -36,7 +38,7 @@ type Goal = {
   scope: string;
   category: string;
   disputed: boolean;
-  watch: { url: string; label: string };
+  watch: Watch;
 };
 
 const TYPES = ["left", "right", "header", "penalty", "free_kick", "other", "not_reported"];
@@ -146,6 +148,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
           <div className="label">Goals logged</div>
         </div>
       </div>
+      <VideoCoverage />
       <LedgerFilters
         query={query}
         onChange={update}
@@ -202,7 +205,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
                         <td><span className={`type-badge type-${row.type_simple}`}>{TYPE_LABEL[row.type_simple] || row.type || "—"}</span></td>
                         <td>{score(row.at_score)}</td>
                         <td title={row.assist_note || undefined} aria-label={row.assist_status === "not_recorded" ? "not recorded by source" : undefined}>{assistLabel(row)}{row.assist_disagreement ? " †" : ""}</td>
-                        <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Search</a></td>
+                        <td><WatchMark watch={row.watch} /></td>
                       </tr>
                     ))}
                   </tbody>
@@ -212,7 +215,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
                     <li key={row.number} style={view.phase === "in" ? rowMotionStyle(index) : undefined}>
                       <div className="stack-top">
                         <span className="stack-no">{displayNo(row)} · {prettyDate(row.date)}</span>
-                        <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Search</a>
+                        <WatchMark watch={row.watch} />
                       </div>
                       <div className="stack-mid"><span>{teamShort(row.team)}</span><span>{row.competition}{row.disputed ? " †" : ""}</span></div>
                       <div className="stack-bot"><span>{teamShort(row.opponent)} · {row.minute} · {TYPE_LABEL[row.type_simple] || "—"} · {score(row.at_score)}</span><span title={row.assist_note || undefined} aria-label={row.assist_status === "not_recorded" ? "not recorded by source" : undefined}>{assistLabel(row)}</span></div>
@@ -253,7 +256,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
               </div>
             ))}
           </div>
-          <p className="stat-note">Watch opens a YouTube search built from the player, opponent, competition and date. It is not a specific video. † Arab Club Champions Cup, included in the top-level total and flagged because some databases leave it out.</p>
+          <p className="stat-note">Watch opens the matched video in a new tab. A row without one says “No verified video”. † Arab Club Champions Cup, included in the top-level total and flagged because some databases leave it out.</p>
         </aside>
       </div>
     </div>
