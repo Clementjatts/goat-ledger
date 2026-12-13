@@ -3,8 +3,10 @@ import compare from "@/data/generated/compare-index.json";
 import { RaceCards } from "@/components/Dashboards";
 import { RaceChart } from "@/components/RaceChart";
 import { SameAgeChart } from "@/components/SameAgeChart";
+import { ShareControl } from "@/components/ShareControl";
 import { buildCurves } from "@/lib/career-age.mjs";
 import { summary } from "@/lib/data";
+import { withCard } from "@/lib/share-meta";
 import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 
 const dob = {
@@ -24,18 +26,21 @@ function slim(points: { date: string; index: number; goals: number; nonPenalty: 
   }));
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withCard({
   title: "Race",
   description: "Cumulative goals and assists for Cristiano Ronaldo and Lionel Messi, by age and by match.",
   alternates: { canonical: "/race/" },
   openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/race/` },
-};
+}, "race", "The race. Ronaldo and Messi. The GOAT Ledger.");
 
 export default function Page() {
   return (
     <div className="frame page">
       <p className="kicker">Compare</p>
-      <div className="section-head"><h2>How the totals grew.</h2></div>
+      <div className="section-head">
+        <h2>How the totals grew.</h2>
+        <ShareControl cardId="race" pathname="/race" />
+      </div>
       <SameAgeChart model={{
         asOf: summary.retrieved_on,
         dob,

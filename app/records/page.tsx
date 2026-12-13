@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { RecordStrip } from "@/components/ChartFigures";
+import { ShareControl } from "@/components/ShareControl";
 import { LEDGER_PAGE_SIZE, LedgerPager, LedgerStage, PageRail, useLedgerPage } from "@/components/LedgerPager";
 import { records, viewStats, PLAYER_META, PLAYER_ORDER, type PlayerId } from "@/lib/data";
 import { coverageLine } from "@/lib/stats";
@@ -27,10 +28,13 @@ export default function Page() {
       <p className="kicker">Records</p>
       <div className="section-head">
         <h2>Records held</h2>
+        <div className="section-tools">
+          <ShareControl cardId="appearances" pathname="/records" />
         <div className="toggles">
           {PLAYER_ORDER.map((id) => (
             <button key={id} type="button" aria-pressed={player === id} onClick={() => setPlayer(id)}>{PLAYER_META[id].short}</button>
           ))}
+        </div>
         </div>
       </div>
       <div className="scoreboard">

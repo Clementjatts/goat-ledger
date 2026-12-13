@@ -1,0 +1,80 @@
+{
+  "snapshot": "2026-12-13",
+  "stamp": "Data as of 13 December 2026",
+  "windowStart": "2026-12-07",
+  "windowEnd": "2026-12-13",
+  "players": {
+    "ronaldo": {
+      "player": "ronaldo",
+      "inLastSevenDays": true,
+      "fallback": null,
+      "matches": [
+        {
+          "date": "2026-12-08",
+          "dateLabel": "8 Dec 2026",
+          "opponent": "Al-Gharafa SC",
+          "opponentNote": null,
+          "competition": "AFC Champions League Elite",
+          "venue": "Away",
+          "goals": 0,
+          "assists": 1,
+          "goalsLabel": "0 goals",
+          "assistsLabel": "1 assist"
+        },
+        {
+          "date": "2026-12-12",
+          "dateLabel": "12 Dec 2026",
+          "opponent": "Al-Shabab FC",
+          "opponentNote": null,
+          "competition": "Saudi Pro League",
+          "venue": "Home",
+          "goals": 1,
+          "assists": 1,
+          "goalsLabel": "1 goal",
+          "assistsLabel": "1 assist"
+        }
+      ],
+      "delta": {
+        "goals": 1,
+        "assists": 2,
+        "appearances": 2
+      },
+      "deltaLabels": {
+        "goals": "+1 goal",
+        "assists": "+2 assists",
+        "appearances": "+2 appearances"
+      },
+      "milestone": "11 to 1,000"
+    },
+    "messi": {
+      "player": "messi",
+      "inLastSevenDays": false,
+      "fallback": "No match in the last 7 days.",
+      "matches": [
+        {
+          "date": "2026-11-28",
+          "dateLabel": "28 Nov 2026",
+          "opponent": null,
+          "opponentNote": "Opponent not recorded in the goal or assist log.",
+          "competition": "MLS Cup Playoffs",
+          "venue": "Away",
+          "goals": 0,
+          "assists": 0,
+          "goalsLabel": "0 goals",
+          "assistsLabel": "0 assists"
+        }
+      ],
+      "delta": {
+        "goals": 0,
+        "assists": 0,
+        "appearances": 0
+      },
+      "deltaLabels": {
+        "goals": "0 goals",
+        "assists": "0 assists",
+        "appearances": "0 appearances"
+      },
+      "milestone": "63 to 1,000"
+    }
+  }
+}

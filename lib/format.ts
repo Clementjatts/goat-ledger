@@ -60,6 +60,14 @@ export function num(value: number | null | undefined, digits = 2): string {
   return value.toLocaleString("en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
+/** Same spacing as pluralise, with a leading plus when the change is upward. */
+export function signedPlural(count: number, singular: string): string {
+  const body = pluralise(Math.abs(count), singular);
+  if (count > 0) return `+${body}`;
+  if (count < 0) return `−${body}`;
+  return body;
+}
+
 export function teamShort(name: string | null | undefined): string {
   if (!name) return "—";
   return name.replace(/\s+FC$/, "").replace(/\s+CF$/, "");

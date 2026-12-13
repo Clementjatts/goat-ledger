@@ -5,6 +5,8 @@ import { AgeChart } from "@/components/AgeChart";
 import { CountUp } from "@/components/CountUp";
 import { RoadModule } from "@/components/RoadModule";
 import { BodyDonut, minutesPerGoal } from "@/components/Dashboards";
+import { ShareControl } from "@/components/ShareControl";
+import { ThisWeek } from "@/components/ThisWeek";
 import { useStatView } from "@/components/StatView";
 import { summary, viewStats, PLAYER_META, type PlayerId } from "@/lib/data";
 import { int, num, pluralise } from "@/lib/format";
@@ -105,9 +107,11 @@ export function HomeView() {
                 ))}
               </select>
             </label>
+            <ShareControl cardId="goals" pathname="/" />
           </div>
         </div>
       </section>
+      <ThisWeek />
       <div className="frame page">
         <AgeChart />
         <RoadModule compact />

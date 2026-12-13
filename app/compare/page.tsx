@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { CompareBuilder } from "@/components/CompareBuilder";
 import { Butterfly, CompareRadar, SideLegend } from "@/components/Dashboards";
+import { ShareControl } from "@/components/ShareControl";
 import { summary } from "@/lib/data";
 import { int } from "@/lib/format";
+import { withCard } from "@/lib/share-meta";
 import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 import type { PlayerId } from "@/lib/data";
 
@@ -22,18 +24,21 @@ function PlayerCard({ player }: { player: PlayerId }) {
   );
 }
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withCard({
   title: "Comparison",
   description: "Filter both careers the same way and read the result side by side.",
   alternates: { canonical: "/compare/" },
   openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/compare/` },
-};
+}, "compare", "Goals per match. Ronaldo and Messi. The GOAT Ledger.");
 
 export default function Page() {
   return (
     <div className="frame page">
       <p className="kicker">Compare</p>
-      <div className="section-head"><h2>The same cut, both players.</h2></div>
+      <div className="section-head">
+        <h2>The same cut, both players.</h2>
+        <ShareControl cardId="compare" pathname="/compare" />
+      </div>
       <div className="compare-hero">
         <PlayerCard player="ronaldo" />
         <CompareRadar />
