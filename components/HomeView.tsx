@@ -70,7 +70,7 @@ export function HomeView() {
         <div className="hero-board">
           <HeroCard player="ronaldo" source={source} ledgerSource={ledgerSource} basis={basis} rate={rate} />
           <div className="vs-ring" aria-label={`Goal gap ${gap}`}>
-            <span>Gap<strong>{gap > 0 ? `+${int(gap)}` : int(gap)}</strong></span>
+            <span>Gap <strong>{gap > 0 ? `+${int(gap)}` : int(gap)}</strong></span>
           </div>
           <HeroCard player="messi" source={source} ledgerSource={ledgerSource} basis={basis} rate={rate} />
         </div>
@@ -86,10 +86,10 @@ export function HomeView() {
             <article key={player} className={`dash-card ${player}`}>
               <h3>{PLAYER_META[player].short}</h3>
               <div className="home-tiles">
-                <div><span className="label">Winning goals</span><b>{int(players[player].goals_winning)}</b></div>
-                <div><span className="label">Minutes / goal</span><b>{minutesPerGoal(player)}</b></div>
-                <div><span className="label">Goals + assists</span><b>{int(players[player].goals_top_level + players[player].assists_top_level)}</b></div>
-                <div><span className="label">3+ in a match</span><b>{int(players[player].hat_tricks)}</b></div>
+                <div className="stat"><span className="label">Winning goals</span>{" "}<b className="stat-value">{int(players[player].goals_winning)}</b></div>
+                <div className="stat"><span className="label">Minutes / goal</span>{" "}<b className="stat-value">{minutesPerGoal(player)}</b></div>
+                <div className="stat"><span className="label">Goals + assists</span>{" "}<b className="stat-value">{int(players[player].goals_top_level + players[player].assists_top_level)}</b></div>
+                <div className="stat"><span className="label">3+ in a match</span>{" "}<b className="stat-value">{int(players[player].hat_tricks)}</b></div>
               </div>
               <BodyDonut player={player} />
             </article>
@@ -149,21 +149,24 @@ function HeroCard({ player, source, ledgerSource, basis, rate }: {
         </div>
       </div>
       <div className="hero-stats">
-        <div className="hero-stat">
-          <b><CountUp value={ledgerSource && basis === "np" ? viewStats.players[player].non_penalty : source[player]} /></b>
+        <div className="hero-stat stat">
+          <b className="stat-value"><CountUp value={ledgerSource && basis === "np" ? viewStats.players[player].non_penalty : source[player]} /></b>
+          {" "}
           <span className="label">{ledgerSource && basis === "np" ? "Non-penalty goals" : "Top-level goals"}</span>
-          {ledgerSource && rate !== "total" ? <span className="label">{num(careerNumber(player, basis, rate))} {rateLabel(rate)}</span> : null}
+          {ledgerSource && rate !== "total" ? <>{" "}<span className="stat-caption">{num(careerNumber(player, basis, rate))} {rateLabel(rate)}</span></> : null}
         </div>
-        <div className="hero-stat">
-          <b><CountUp value={row.assists_top_level} /></b>
+        <div className="hero-stat stat">
+          <b className="stat-value"><CountUp value={row.assists_top_level} /></b>
+          {" "}
           <span className="label">Assists</span>
-          <span className="label">{int(row.appearances_top_level)} apps</span>
+          {" "}
+          <span className="stat-caption">{int(row.appearances_top_level)} apps</span>
         </div>
       </div>
       <div className="hero-mini">
-        <div><span className="label">Appearances</span><b>{int(row.appearances_top_level)}</b></div>
-        <div><span className="label">Penalties</span><b>{int(row.goals_penalty)}</b></div>
-        <div><span className="label">Minutes</span><b>{int(row.minutes_top_level)}</b></div>
+        <div className="stat"><span className="label">Appearances</span>{" "}<b className="stat-value">{int(row.appearances_top_level)}</b></div>
+        <div className="stat"><span className="label">Penalties</span>{" "}<b className="stat-value">{int(row.goals_penalty)}</b></div>
+        <div className="stat"><span className="label">Minutes</span>{" "}<b className="stat-value">{int(row.minutes_top_level)}</b></div>
       </div>
     </article>
   );

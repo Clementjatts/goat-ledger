@@ -136,18 +136,20 @@ export function MultiGoalGames() {
 
       <div className="multi-summary">
         {(["ronaldo", "messi"] as PlayerId[]).map((who) => (
-          <section key={who}>
+          <section key={who} className={who}>
             <div className={who === "ronaldo" ? "name-ronaldo label" : "name-messi label"}>{PLAYER_META[who].name}</div>
             <div className="multi-counts">
               {TABS.map((item) => (
                 <button
                   key={item.id}
                   type="button"
+                  className="stat"
                   aria-pressed={player === who && tab === item.id}
                   onClick={() => { setPlayer(who); choose(item.id); }}
                 >
                   <span className="label">{item.label}</span>
-                  <b>{count(who, item.id)}</b>
+                  {" "}
+                  <b className="stat-value">{count(who, item.id)}</b>
                 </button>
               ))}
             </div>

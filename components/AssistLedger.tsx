@@ -110,6 +110,7 @@ export function AssistLedger({ player }: { player: PlayerId }) {
         </div>
         <div className="ledger-count">
           <b><CountUp value={filtered.length} /></b>
+          {" "}
           <div className="label">Assists logged</div>
         </div>
       </div>

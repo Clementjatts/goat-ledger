@@ -163,7 +163,9 @@ export function TrophyRoom() {
           <article key={player} className={`trophy-panel ${player}`}>
             <header>
               <p className="kicker">{player === "ronaldo" ? "Cristiano Ronaldo" : "Lionel Messi"}</p>
+              {" "}
               <b>{senior}</b>
+              {" "}
               <span>Senior winning seasons</span>
             </header>
             <ul>
@@ -221,7 +223,9 @@ function HonoursStatic() {
           {(["ronaldo", "messi"] as PlayerId[]).map((player) => (
             <article key={player} className={`dash-card ${player}`}>
               <p className="kicker"><span className="chip-flag">{flags[player]}</span> {player === "ronaldo" ? "Cristiano Ronaldo" : "Lionel Messi"}</p>
-              <b>{awards.events.filter((event) => event.player === player).length}</b>
+              {" "}
+              <b className="stat-value">{awards.events.filter((event) => event.player === player).length}</b>
+              {" "}
               <span>Awards</span>
             </article>
           ))}
@@ -440,15 +444,25 @@ export function CompareRadar() {
   return (
     <article className="dash-card radar-card">
       <h3>Normalised radar</h3>
-      <svg viewBox="0 0 360 280" role="img" aria-label="Both players normalised to the higher figure on each axis">
+      <SideLegend />
+      <svg viewBox="0 0 360 300" role="img" aria-label="Both players normalised to the higher figure on each axis">
         {[0.25, 0.5, 0.75, 1].map((ring) => (
           <polygon key={ring} points={metrics.map((_, index) => point(index, ring).join(",")).join(" ")} fill="none" stroke="rgb(255 255 255 / .12)" />
         ))}
-        <polygon points={polygon(1)} fill="rgb(246 174 0 / .25)" stroke="#F6AE00" />
-        <polygon points={polygon(2)} fill="rgb(0 216 246 / .2)" stroke="#00D8F6" />
+        <polygon points={polygon(1)} fill="rgb(246 174 0 / .08)" stroke="#F6AE00" strokeWidth="2.4" />
+        <polygon points={polygon(2)} fill="rgb(0 216 246 / .08)" stroke="#00D8F6" strokeWidth="2.4" />
         {metrics.map((metric, index) => {
-          const [x, y] = point(index, 1.18);
-          return <text key={metric[0]} x={x} y={y} textAnchor="middle" fill="#D8DEE4" fontSize="10">{metric[0]}</text>;
+          const max = Math.max(metric[1], metric[2], 0.001);
+          const [goldX, goldY] = point(index, metric[1] / max);
+          const [cyanX, cyanY] = point(index, metric[2] / max);
+          const [labelX, labelY] = point(index, 1.22);
+          return (
+            <g key={metric[0]}>
+              <circle cx={goldX} cy={goldY} r="3.6" fill="#F6AE00" />
+              <circle cx={cyanX} cy={cyanY} r="3.6" fill="#00D8F6" />
+              <text x={labelX} y={labelY} textAnchor="middle" fill="#D8DEE4" fontSize="10">{metric[0]}</text>
+            </g>
+          );
         })}
       </svg>
       <p className="stat-note">Each axis is that player’s figure divided by the higher of the two. A full point means he leads that measure. It is not a percentage of a career.</p>
@@ -508,10 +522,10 @@ export function MultiBoard() {
         <article key={player} className={`dash-card ${player}`}>
           <h3>{player === "ronaldo" ? "Ronaldo" : "Messi"}</h3>
           <div className="home-tiles">
-            <div><span className="label">Braces</span><b>{tally(player, "brace")}</b></div>
-            <div><span className="label">Hat-tricks</span><b>{tally(player, "hat_trick")}</b></div>
-            <div><span className="label">Four or more</span><b>{tally(player, "four_plus")}</b></div>
-            <div><span className="label">Most in a game</span><b>{most(player)}</b></div>
+            <div className="stat"><span className="label">Braces</span>{" "}<b className="stat-value">{tally(player, "brace")}</b></div>
+            <div className="stat"><span className="label">Hat-tricks</span>{" "}<b className="stat-value">{tally(player, "hat_trick")}</b></div>
+            <div className="stat"><span className="label">Four or more</span>{" "}<b className="stat-value">{tally(player, "four_plus")}</b></div>
+            <div className="stat"><span className="label">Most in a game</span>{" "}<b className="stat-value">{most(player)}</b></div>
           </div>
         </article>
       ))}

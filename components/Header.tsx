@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { path, RETRIEVED_ON } from "@/lib/site";
 import { SearchDialog } from "@/components/SearchDialog";
 import { useStatView } from "@/components/StatView";
@@ -55,6 +56,28 @@ export function Header() {
   }, [pathname]);
 
   useEffect(() => {
+    if (!menu) return undefined;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMenu(false);
+        setMore(false);
+      }
+    };
+    const onResize = () => {
+      if (window.matchMedia("(min-width: 901px)").matches) setMenu(false);
+    };
+    document.addEventListener("keydown", onKey);
+    window.addEventListener("resize", onResize);
+    return () => {
+      document.body.style.overflow = previous;
+      document.removeEventListener("keydown", onKey);
+      window.removeEventListener("resize", onResize);
+    };
+  }, [menu]);
+
+  useEffect(() => {
     if (!more) return undefined;
     const onPointer = (event: MouseEvent) => {
       if (!navRef.current?.contains(event.target as Node)) setMore(false);
@@ -69,6 +92,33 @@ export function Header() {
       document.removeEventListener("keydown", onKey);
     };
   }, [more]);
+
+  const nav = (
+    <nav id="site-nav" ref={navRef} className={menu ? "nav open" : "nav"} aria-label="Primary">
+      {PRIMARY.map(([href, label]) => (
+        <Link key={href} href={path(href)} aria-current={active(pathname, href) ? "page" : undefined} onClick={() => { setMenu(false); setMore(false); }}>
+          {label}
+        </Link>
+      ))}
+      <button
+        type="button"
+        className="nav-more"
+        aria-expanded={more}
+        aria-controls="more-panel"
+        aria-current={moreCurrent ? "page" : undefined}
+        onClick={() => setMore((value) => !value)}
+      >
+        More
+      </button>
+      <div id="more-panel" className={more ? "more-panel open" : "more-panel"} hidden={!more}>
+        {MORE.map(([href, label]) => (
+          <Link key={href} href={path(href)} aria-current={active(pathname, href) ? "page" : undefined} onClick={() => { setMore(false); setMenu(false); }}>
+            {label}
+          </Link>
+        ))}
+      </div>
+    </nav>
+  );
 
   return (
     <header className="frame site-header">
@@ -92,30 +142,15 @@ export function Header() {
         <span />
         <span />
       </button>
-      <nav id="site-nav" ref={navRef} className={menu ? "nav open" : "nav"} aria-label="Primary">
-        {PRIMARY.map(([href, label]) => (
-          <Link key={href} href={path(href)} aria-current={active(pathname, href) ? "page" : undefined}>
-            {label}
-          </Link>
-        ))}
-        <button
-          type="button"
-          className="nav-more"
-          aria-expanded={more}
-          aria-controls="more-panel"
-          aria-current={moreCurrent ? "page" : undefined}
-          onClick={() => setMore((value) => !value)}
-        >
-          More
-        </button>
-        <div id="more-panel" className={more ? "more-panel open" : "more-panel"} hidden={!more}>
-          {MORE.map(([href, label]) => (
-            <Link key={href} href={path(href)} aria-current={active(pathname, href) ? "page" : undefined} onClick={() => { setMore(false); setMenu(false); }}>
-              {label}
-            </Link>
-          ))}
-        </div>
-      </nav>
+      {menu && typeof document !== "undefined"
+        ? createPortal(
+          <>
+            <button type="button" className="nav-backdrop" aria-label="Close menu" onClick={() => { setMenu(false); setMore(false); }} />
+            {nav}
+          </>,
+          document.body,
+        )
+        : nav}
       <button className="search-btn" type="button" onClick={() => setSearch(true)}>Search the ledger</button>
       <span className="data-pill"><i aria-hidden="true" /><span>Data · {RETRIEVED_ON}</span></span>
       <SearchDialog open={search} onClose={() => setSearch(false)} />

@@ -13,10 +13,10 @@ function PlayerCard({ player }: { player: PlayerId }) {
       <img src={`/players/${player}-cutout.webp`} alt="" width={160} height={200} />
       <h3>{player === "ronaldo" ? "Ronaldo" : "Messi"}</h3>
       <div className="home-tiles">
-        <div><span className="label">Goals</span><b>{int(row.goals_top_level)}</b></div>
-        <div><span className="label">Assists</span><b>{int(row.assists_top_level)}</b></div>
-        <div><span className="label">G+A</span><b>{int(row.goals_top_level + row.assists_top_level)}</b></div>
-        <div><span className="label">Minutes</span><b>{int(row.minutes_top_level)}</b></div>
+        <div className="stat"><span className="label">Goals</span>{" "}<b className="stat-value">{int(row.goals_top_level)}</b></div>
+        <div className="stat"><span className="label">Assists</span>{" "}<b className="stat-value">{int(row.assists_top_level)}</b></div>
+        <div className="stat"><span className="label">G+A</span>{" "}<b className="stat-value">{int(row.goals_top_level + row.assists_top_level)}</b></div>
+        <div className="stat"><span className="label">Minutes</span>{" "}<b className="stat-value">{int(row.minutes_top_level)}</b></div>
       </div>
     </article>
   );

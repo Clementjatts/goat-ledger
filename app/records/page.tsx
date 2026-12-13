@@ -60,7 +60,9 @@ export default function Page() {
                   return (
                     <article key={`${item.section}-${item.text}`} className={`record-tile ${player}`}>
                       <h3>{item.text.split(":")[0]}</h3>
+                      {" "}
                       <b>{badge}</b>
+                      {" "}
                       <p>{item.text}</p>
                     </article>
                   );

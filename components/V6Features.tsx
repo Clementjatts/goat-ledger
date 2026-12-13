@@ -8,14 +8,28 @@ export function MeetingWall() {
   return (
     <div className="meeting-wall" aria-label="All meetings">
       {headToHead.meetings.map((row) => {
-        const goals = row.ronaldo.goals + row.messi.goals;
+        const tone = (side: "ronaldo" | "messi") => row.winner === side ? "is-win" : row.winner === "draw" ? "is-draw" : "is-quiet";
         return (
-          <article key={`${row.date}-${row.competition_id}`} className={`meeting-tile ${row.winner || "draw"}`}>
-            <span className="label">{prettyDate(row.date)}</span>
-            <strong>{row.winner === "draw" ? "Draw" : row.winner === "ronaldo" ? "Ronaldo" : "Messi"}</strong>
-            <span>{row.competition}</span>
-            <span>{goals} goals in the logs</span>
-          </article>
+          <div className="meeting-row" key={`${row.date}-${row.competition_id}`}>
+            <article className={`meeting-tile ronaldo ${tone("ronaldo")}`}>
+              <span className="label">{prettyDate(row.date)}</span>
+              {" "}
+              <strong>Ronaldo</strong>
+              {" "}
+              <span>{row.ronaldo.goals} goals · {row.ronaldo.assists} assists</span>
+              {" "}
+              <span>{row.competition}</span>
+            </article>
+            <article className={`meeting-tile messi ${tone("messi")}`}>
+              <span className="label">{prettyDate(row.date)}</span>
+              {" "}
+              <strong>Messi</strong>
+              {" "}
+              <span>{row.messi.goals} goals · {row.messi.assists} assists</span>
+              {" "}
+              <span>{row.competition}</span>
+            </article>
+          </div>
         );
       })}
     </div>

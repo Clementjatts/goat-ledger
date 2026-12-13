@@ -48,7 +48,8 @@ export default function Page() {
                 return (
                   <div className="big-tile" key={key}>
                     <span className="label">{label}</span>
-                    <div className="big-nums"><b className="name-ronaldo">{int(left)}</b><b className="name-messi">{int(right)}</b></div>
+                    {" "}
+                    <div className="big-nums"><b className="name-ronaldo">{int(left)}</b>{" "}<b className="name-messi">{int(right)}</b></div>
                     <div className="mini-compare" aria-hidden="true">
                       <i className="ron" style={{ width: `${(left / max) * 100}%` }} />
                       <i className="mes" style={{ width: `${(right / max) * 100}%` }} />

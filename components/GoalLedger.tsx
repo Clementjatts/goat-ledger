@@ -151,6 +151,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
         </div>
         <div className="ledger-count">
           <b><CountUp value={filtered.length} /></b>
+          {" "}
           <div className="label">Goals logged</div>
         </div>
       </div>
