@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { AssistLedger } from "@/components/AssistLedger";
 import { isPlayer, PLAYER_META, type PlayerId } from "@/lib/data";
 import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
@@ -23,5 +24,9 @@ export async function generateMetadata({ params }: { params: Promise<{ player: s
 export default async function Page({ params }: { params: Promise<{ player: string }> }) {
   const { player } = await params;
   if (!isPlayer(player)) notFound();
-  return <AssistLedger player={player as PlayerId} />;
+  return (
+    <Suspense fallback={<p className="frame loading">Opening the ledger…</p>}>
+      <AssistLedger player={player as PlayerId} />
+    </Suspense>
+  );
 }

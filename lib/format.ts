@@ -29,6 +29,7 @@ const PLURALS: Record<string, string> = {
   minute: "minutes",
   penalty: "penalties",
   loss: "losses",
+  unrecorded: "unrecorded",
 };
 
 export function noun(count: number | null | undefined, singular: string): string {
