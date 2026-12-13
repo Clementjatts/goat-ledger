@@ -3,13 +3,13 @@ import { MethodNote } from "@/components/MethodNote";
 import { FixtureNote, RoadModule } from "@/components/RoadModule";
 import { SegmentRing } from "@/components/Dashboards";
 import { road } from "@/lib/data";
-import { SITE_URL } from "@/lib/site";
+import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Road to 1,000",
   description: "How many top-level goals Cristiano Ronaldo and Lionel Messi still need for 1,000, at the rates in the log.",
   alternates: { canonical: "/road-to-1000/" },
-  openGraph: { url: `${SITE_URL}/road-to-1000/` },
+  openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/road-to-1000/` },
 };
 
 export default function Page() {

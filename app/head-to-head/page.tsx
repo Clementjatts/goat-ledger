@@ -4,13 +4,13 @@ import { Scoreboard, VenueSplit, CategoryBars } from "@/components/Dashboards";
 import { MeetingWall } from "@/components/V6Features";
 import { headToHead } from "@/lib/data";
 import { int, prettyDate } from "@/lib/format";
-import { SITE_URL } from "@/lib/site";
+import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Head to head",
   description: "Senior matches in which Cristiano Ronaldo and Lionel Messi both played, from the two match logs.",
   alternates: { canonical: "/head-to-head/" },
-  openGraph: { url: `${SITE_URL}/head-to-head/` },
+  openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/head-to-head/` },
 };
 
 function resultLabel(winner: string | null) {
@@ -33,14 +33,14 @@ export default function Page() {
         <VenueSplit />
       </div>
       <div className="h2h-summary">
-        <article>
-          <p className="kicker">Meetings</p>
-          <b>{int(summary.matches)}</b>
-        </article>
         <article className="name-ronaldo">
           <p className="kicker">Ronaldo</p>
           <b>{summary.ronaldo.wins}–{summary.ronaldo.draws}–{summary.ronaldo.losses}</b>
           <span>{int(summary.ronaldo.goals)} goals · {int(summary.ronaldo.assists)} assists</span>
+        </article>
+        <article>
+          <p className="kicker">Meetings</p>
+          <b>{int(summary.matches)}</b>
         </article>
         <article className="name-messi">
           <p className="kicker">Messi</p>
@@ -56,11 +56,11 @@ export default function Page() {
               <th>Competition</th>
               <th>Matches</th>
               <th>Ronaldo W</th>
+              <th>Ronaldo G</th>
+              <th>Ronaldo A</th>
               <th>Draws</th>
               <th>Messi W</th>
-              <th>Ronaldo G</th>
               <th>Messi G</th>
-              <th>Ronaldo A</th>
               <th>Messi A</th>
             </tr>
           </thead>
@@ -70,11 +70,11 @@ export default function Page() {
                 <td>{row.name}</td>
                 <td>{row.matches}</td>
                 <td>{row.ronaldo_wins}</td>
+                <td>{row.ronaldo_goals}</td>
+                <td>{row.ronaldo_assists}</td>
                 <td>{row.draws}</td>
                 <td>{row.messi_wins}</td>
-                <td>{row.ronaldo_goals}</td>
                 <td>{row.messi_goals}</td>
-                <td>{row.ronaldo_assists}</td>
                 <td>{row.messi_assists}</td>
               </tr>
             ))}

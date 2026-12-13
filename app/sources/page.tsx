@@ -4,13 +4,13 @@ import anatomy from "@/data/generated/anatomy.json";
 import honoursTimeline from "@/data/generated/individual-honours.json";
 import { headToHead, road, summary, viewStats } from "@/lib/data";
 import { prettyDate } from "@/lib/format";
-import { SITE_URL } from "@/lib/site";
+import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Methodology",
   description: "Definitions, source totals, and the gaps between them for Cristiano Ronaldo and Lionel Messi.",
   alternates: { canonical: "/sources/" },
-  openGraph: { url: `${SITE_URL}/sources/` },
+  openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/sources/` },
 };
 
 function pct(part: number, whole: number): string {

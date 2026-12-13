@@ -4,7 +4,7 @@ import { Barlow_Condensed, Inter, Oxanium } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { StatViewProvider } from "@/components/StatView";
-import { SITE_NAME, SITE_URL } from "@/lib/site";
+import { OG_DEFAULTS, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 import "./v6.css";
 
@@ -39,16 +39,14 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_NAME,
     description: "Sourced career ledgers for Cristiano Ronaldo and Lionel Messi.",
-    images: ["/og.png"],
+    images: OG_DEFAULTS.images,
   },
   openGraph: {
-    type: "website",
+    ...OG_DEFAULTS,
     url: SITE_URL,
-    siteName: SITE_NAME,
     title: SITE_NAME,
     description:
       "Sourced career ledgers for Cristiano Ronaldo and Lionel Messi. Data retrieved 13 December 2026.",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "The GOAT Ledger" }],
   },
   icons: {
     icon: [

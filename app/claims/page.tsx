@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { claims, summary } from "@/lib/data";
 import { int } from "@/lib/format";
-import { path, SITE_URL } from "@/lib/site";
+import { OG_DEFAULTS, path, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Claims vs Facts",
   description: "Common claims about both players, checked against this ledger and labelled true, false, partly true, or dependent on the definition.",
   alternates: { canonical: "/claims/" },
-  openGraph: { url: `${SITE_URL}/claims/` },
+  openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/claims/` },
 };
 
 const VERDICT: Record<string, string> = {

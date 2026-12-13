@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { GoalLedger } from "@/components/GoalLedger";
 import { isPlayer, PLAYER_META, type PlayerId } from "@/lib/data";
-import { SITE_URL } from "@/lib/site";
+import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 
 export function generateStaticParams() {
   return [{ player: "ronaldo" }, { player: "messi" }];
@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: { params: Promise<{ player: s
     title: `${name} goals`,
     description: `Every sourced goal for ${name}, with date, opponent, type and a YouTube search link.`,
     alternates: { canonical: `/goals/${player}/` },
-    openGraph: { url: `${SITE_URL}/goals/${player}/` },
+    openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/goals/${player}/` },
   };
 }
 

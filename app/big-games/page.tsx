@@ -2,13 +2,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { summary, PLAYER_META, PLAYER_ORDER, type PlayerId } from "@/lib/data";
 import { int, num } from "@/lib/format";
-import { path, SITE_URL } from "@/lib/site";
+import { OG_DEFAULTS, path, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Big games",
   description: "Champions League knockout goals, finals, late goals and a stated definition of top opposition.",
   alternates: { canonical: "/big-games/" },
-  openGraph: { url: `${SITE_URL}/big-games/` },
+  openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/big-games/` },
 };
 
 const GROUPS: { title: string; keys: (keyof typeof summary.big_games.ronaldo)[] }[] = [

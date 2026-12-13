@@ -81,6 +81,7 @@ export function RaceChart() {
           <button type="button" aria-pressed={playing} onClick={() => setPlaying((value) => !value)}>{playing ? "Pause" : "Play"}</button>
         )}
       </div>
+      <div className="side-legend"><span className="name-ronaldo">Ronaldo</span><span className="name-messi">Messi</span></div>
       <svg className="age-chart race-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={caption}>
         {[0, Math.round(max / 2), max].map((tick) => (
           <g key={tick}>

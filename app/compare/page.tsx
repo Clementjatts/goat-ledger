@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { CompareBuilder } from "@/components/CompareBuilder";
-import { CompareRadar } from "@/components/Dashboards";
+import { Butterfly, CompareRadar, SideLegend } from "@/components/Dashboards";
 import { summary } from "@/lib/data";
 import { int } from "@/lib/format";
-import { SITE_URL } from "@/lib/site";
+import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 import type { PlayerId } from "@/lib/data";
 
 function PlayerCard({ player }: { player: PlayerId }) {
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   title: "Comparison",
   description: "Filter both careers the same way and read the result side by side.",
   alternates: { canonical: "/compare/" },
-  openGraph: { url: `${SITE_URL}/compare/` },
+  openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/compare/` },
 };
 
 export default function Page() {
@@ -41,8 +41,9 @@ export default function Page() {
       </div>
       <div className="dash-card efficiency">
         <h3>Per game</h3>
-        <div className="paired"><span>Goals / appearance</span><i className="ron" style={{ width: `${summary.players.ronaldo.goals_per_game_top_level * 40}%` }} /><b className="name-ronaldo">{summary.players.ronaldo.goals_per_game_top_level}</b><i className="mes" style={{ width: `${summary.players.messi.goals_per_game_top_level * 40}%` }} /><b className="name-messi">{summary.players.messi.goals_per_game_top_level}</b></div>
-        <div className="paired"><span>G+A / 90</span><i className="ron" style={{ width: `${summary.players.ronaldo.involvements_per_90_top_level * 30}%` }} /><b className="name-ronaldo">{summary.players.ronaldo.involvements_per_90_top_level}</b><i className="mes" style={{ width: `${summary.players.messi.involvements_per_90_top_level * 30}%` }} /><b className="name-messi">{summary.players.messi.involvements_per_90_top_level}</b></div>
+        <SideLegend />
+        <Butterfly label="Goals / appearance" left={summary.players.ronaldo.goals_per_game_top_level} right={summary.players.messi.goals_per_game_top_level} />
+        <Butterfly label="G+A / 90" left={summary.players.ronaldo.involvements_per_90_top_level} right={summary.players.messi.involvements_per_90_top_level} />
       </div>
       <CompareBuilder />
     </div>

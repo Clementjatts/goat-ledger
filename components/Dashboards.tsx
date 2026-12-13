@@ -13,6 +13,36 @@ import { int } from "@/lib/format";
 
 const COLOUR = { ronaldo: "#F6AE00", messi: "#00D8F6" };
 
+function showCount(value: number) {
+  return Number.isInteger(value) ? String(value) : value.toLocaleString("en-GB", { maximumFractionDigits: 3 });
+}
+
+export function Butterfly({ label, left, right, max }: { label: string; left: number; right: number; max?: number }) {
+  const scale = Math.max(max ?? Math.max(left, right), 0.0001);
+  return (
+    <div className="butterfly">
+      <div className="arm arm-l">
+        <b className="name-ronaldo">{showCount(left)}</b>
+        <span className="track"><i style={{ width: `${(left / scale) * 100}%` }} /></span>
+      </div>
+      <span className="axis">{label}</span>
+      <div className="arm arm-r">
+        <span className="track"><i style={{ width: `${(right / scale) * 100}%` }} /></span>
+        <b className="name-messi">{showCount(right)}</b>
+      </div>
+    </div>
+  );
+}
+
+export function SideLegend() {
+  return (
+    <div className="side-legend">
+      <span className="name-ronaldo">Ronaldo</span>
+      <span className="name-messi">Messi</span>
+    </div>
+  );
+}
+
 export function Donut({ slices, caption }: { slices: { label: string; value: number; color: string }[]; caption: string }) {
   const total = slices.reduce((sum, slice) => sum + slice.value, 0) || 1;
   const radius = 42;
@@ -116,7 +146,7 @@ function youthSide(team: string): boolean {
 export function TrophyRoom() {
   return (
     <div className="trophy-room">
-      {(["messi", "ronaldo"] as PlayerId[]).map((player) => {
+      {(["ronaldo", "messi"] as PlayerId[]).map((player) => {
         const groups = honoursJson.players[player].groups.filter((group) => group.kind === "team");
         const rows = groups.flatMap((group) => group.items.map((item) => ({
           team: group.team,
@@ -222,16 +252,9 @@ function HonoursStatic() {
       </div>
       <article className="dash-card family-card">
         <h3>Award families</h3>
+        <SideLegend />
         {families.map((family) => (
-          <div className="family-row" key={family}>
-            <span>{label[family]}</span>
-            <b className="name-ronaldo">{count("ronaldo", family)}</b>
-            <span className="family-bars">
-              <i className="ron" style={{ width: `${(count("ronaldo", family) / maxFamily) * 100}%` }} />
-              <i className="mes" style={{ width: `${(count("messi", family) / maxFamily) * 100}%` }} />
-            </span>
-            <b className="name-messi">{count("messi", family)}</b>
-          </div>
+          <Butterfly key={family} label={label[family]} left={count("ronaldo", family)} right={count("messi", family)} max={maxFamily} />
         ))}
         <p className="stat-note">{awards.unparsed.length} lines had no year and are not on the timeline.</p>
       </article>
@@ -260,6 +283,7 @@ export function YearChart() {
   return (
     <article className="dash-card">
       <h3>Goals by calendar year</h3>
+      <SideLegend />
       <svg viewBox={`0 0 ${width} ${height}`} className="year-chart" role="img" aria-label="Goals by calendar year">
         <defs>
           <linearGradient id="area-ron" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#F6AE00" stopOpacity="0.45" /><stop offset="100%" stopColor="#F6AE00" stopOpacity="0" /></linearGradient>
@@ -298,14 +322,15 @@ export function CategoryBars() {
   return (
     <article className="dash-card">
       <h3>Goals by competition</h3>
+      <SideLegend />
       {order.map((key) => (
-        <div className="paired" key={key}>
-          <span>{labels[key]}</span>
-          <i className="ron" style={{ width: `${(summary.players.ronaldo.goals_by_category[key] / max) * 100}%` }} />
-          <b className="name-ronaldo">{summary.players.ronaldo.goals_by_category[key]}</b>
-          <i className="mes" style={{ width: `${(summary.players.messi.goals_by_category[key] / max) * 100}%` }} />
-          <b className="name-messi">{summary.players.messi.goals_by_category[key]}</b>
-        </div>
+        <Butterfly
+          key={key}
+          label={labels[key]}
+          left={summary.players.ronaldo.goals_by_category[key]}
+          right={summary.players.messi.goals_by_category[key]}
+          max={max}
+        />
       ))}
     </article>
   );
@@ -321,17 +346,18 @@ export function InternationalBars() {
   return (
     <article className="dash-card">
       <h3>International tournaments</h3>
+      <SideLegend />
       {keys.map((key) => {
         const ronaldo = viewStats.international.ronaldo.find((row) => row.key === key);
         const messi = viewStats.international.messi.find((row) => row.key === key);
         return (
-          <div className="paired" key={key}>
-            <span>{ronaldo?.label || messi?.label}</span>
-            <i className="ron" style={{ width: `${((ronaldo?.goals || 0) / max) * 100}%` }} />
-            <b className="name-ronaldo">{ronaldo?.goals || 0}</b>
-            <i className="mes" style={{ width: `${((messi?.goals || 0) / max) * 100}%` }} />
-            <b className="name-messi">{messi?.goals || 0}</b>
-          </div>
+          <Butterfly
+            key={key}
+            label={ronaldo?.label || messi?.label || key}
+            left={ronaldo?.goals || 0}
+            right={messi?.goals || 0}
+            max={max}
+          />
         );
       })}
     </article>
@@ -342,14 +368,14 @@ export function Scoreboard() {
   const row = headToHead.summary;
   return (
     <div className="scoreboard">
-      <article className="dash-card">
-        <p className="kicker">Meetings</p>
-        <b>{row.matches}</b>
-      </article>
       <article className="dash-card ronaldo">
         <p className="kicker">Ronaldo</p>
         <b>{row.ronaldo.wins}–{row.ronaldo.draws}–{row.ronaldo.losses}</b>
         <span>{row.ronaldo.goals} goals · {row.ronaldo.assists} assists</span>
+      </article>
+      <article className="dash-card">
+        <p className="kicker">Meetings</p>
+        <b>{row.matches}</b>
       </article>
       <article className="dash-card messi">
         <p className="kicker">Messi</p>
@@ -489,44 +515,36 @@ export function MultiBoard() {
           </div>
         </article>
       ))}
-      <article className="dash-card">
+      <article className="dash-card span-2">
         <h3>Multi-goal matches by season</h3>
-        <div className="heat-wrap">
-          <table className="heat-grid">
-            <thead><tr><th />{years.map((year) => <th key={year}>{year.slice(2)}</th>)}</tr></thead>
-            <tbody>
-              {(["ronaldo", "messi"] as PlayerId[]).map((player) => (
-                <tr key={player}>
-                  <th>{player === "ronaldo" ? "R" : "M"}</th>
-                  {years.map((year) => (
-                    <td key={year} title={`${year} ${player} ${heat(player, year)}`} style={{ background: player === "ronaldo" ? `rgb(246 174 0 / ${0.12 + (heat(player, year) / maxHeat) * 0.88})` : `rgb(0 216 246 / ${0.12 + (heat(player, year) / maxHeat) * 0.88})` }}>{heat(player, year) || ""}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </article>
-      <article className="dash-card">
-        <h3>Most often</h3>
-        <div className="rank-cols">
-          {(["ronaldo", "messi"] as PlayerId[]).map((player) => (
-            <ol key={player}>
-              {opponents(player).map(([name, count], index) => (
-                <li key={name}><span>{index + 1}</span><span>{name}</span><b className={player === "ronaldo" ? "name-ronaldo" : "name-messi"}>{count}</b></li>
-              ))}
-            </ol>
+        <SideLegend />
+        <div className="season-butter">
+          {years.map((year) => (
+            <Butterfly key={year} label={year} left={heat("ronaldo", year)} right={heat("messi", year)} max={maxHeat} />
           ))}
         </div>
+      </article>
+      {(["ronaldo", "messi"] as PlayerId[]).map((player) => (
+        <article key={`${player}-often`} className={`dash-card ${player}`}>
+          <h3>Most often · {player === "ronaldo" ? "Ronaldo" : "Messi"}</h3>
+          <ol className="rank-list">
+            {opponents(player).map(([name, count], index) => (
+              <li key={name}><span>{index + 1}</span><span>{name}</span><b className={player === "ronaldo" ? "name-ronaldo" : "name-messi"}>{count}</b></li>
+            ))}
+          </ol>
+        </article>
+      ))}
+      <article className="dash-card span-2">
         <h3>Hat-tricks by competition</h3>
-        {comps.slice(0, 6).map((competition) => (
-          <div className="paired" key={competition}>
-            <span>{competition}</span>
-            <i className="ron" style={{ width: `${compCount("ronaldo", competition) * 12}px` }} />
-            <b className="name-ronaldo">{compCount("ronaldo", competition)}</b>
-            <i className="mes" style={{ width: `${compCount("messi", competition) * 12}px` }} />
-            <b className="name-messi">{compCount("messi", competition)}</b>
-          </div>
+        <SideLegend />
+        {comps.slice(0, 8).map((competition) => (
+          <Butterfly
+            key={competition}
+            label={competition}
+            left={compCount("ronaldo", competition)}
+            right={compCount("messi", competition)}
+            max={Math.max(1, ...comps.slice(0, 8).map((name) => Math.max(compCount("ronaldo", name), compCount("messi", name))))}
+          />
         ))}
       </article>
     </div>
