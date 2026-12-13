@@ -32,7 +32,7 @@ export default function Page() {
         The figures above follow the goal switch. {coverageLine("ronaldo")} {coverageLine("messi")} Non-penalty goals: Ronaldo {viewStats.players.ronaldo.non_penalty}, Messi {viewStats.players.messi.non_penalty}. The sentences below are quoted from Wikipedia and do not change with the switch.
       </p>
       <p className="stat-note">
-        {pack.updated ? `Wikipedia marks this section updated ${pack.updated}. Figures inside it can lag the 12 December 2026 goal log. ` : "This section had no Updated template on the copy retrieved 12 December 2026. "}
+        {pack.updated ? `Wikipedia marks this section updated ${pack.updated}. Figures inside it can lag the 13 December 2026 goal log. ` : "This section had no Updated template on the copy retrieved 13 December 2026. "}
         <a className="watch" href={pack.source_url}>Source ▸</a>
       </p>
       <div className="filters">

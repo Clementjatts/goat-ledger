@@ -29,7 +29,7 @@ export function HomeView() {
       as_of: summary.retrieved_on,
       messi: players.messi.goals_top_level,
       ronaldo: players.ronaldo.goals_top_level,
-      note: "Top-level senior matches. Same totals as the Wikipedia list of 4 December 2026. The rows are the goal log.",
+      note: "Top-level senior matches. Messi is still the Wikipedia list of 4 December 2026 (937). Ronaldo is 989, one above that list’s 988, after the 12 December 2026 league goal. The rows are the goal log.",
     };
     const published = summary.published.goals
       .filter((source) => source.messi != null && source.ronaldo != null)

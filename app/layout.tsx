@@ -47,8 +47,8 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: SITE_NAME,
     description:
-      "Sourced career ledgers for Cristiano Ronaldo and Lionel Messi. Data retrieved 12 December 2026.",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: "The GOAT Ledger — 988 and 937 top-level career goals" }],
+      "Sourced career ledgers for Cristiano Ronaldo and Lionel Messi. Data retrieved 13 December 2026.",
+    images: [{ url: "/og.png", width: 1200, height: 630, alt: "The GOAT Ledger — 989 and 937 top-level career goals" }],
   },
   icons: {
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180" }],
