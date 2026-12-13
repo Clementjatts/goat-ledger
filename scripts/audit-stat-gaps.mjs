@@ -25,6 +25,8 @@ const pages = [
   ["claims", "/claims/"],
   ["cards", "/cards/"],
   ["sources", "/sources/"],
+  ["opponents", "/opponents/"],
+  ["opponent-sevilla", "/opponents/sevilla-fc/"],
   ["not-found", "/404.html"],
 ];
 
@@ -41,6 +43,11 @@ const SELECTOR = [
   ".record-tile",
   ".meeting-tile",
   ".meeting-line",
+  ".filter-result",
+  ".opp-stat",
+  ".opp-record",
+  ".opp-row",
+  ".opp-hero",
 ].join(",");
 
 function audit(selector) {
@@ -98,6 +105,20 @@ for (const width of [1440, 390]) {
     const page = await browser.newPage({ viewport: { width, height: width === 1440 ? 900 : 844 } });
     await page.goto(base + url, { waitUntil: "networkidle", timeout: 60000 });
     await page.waitForTimeout(400);
+    if (url.includes("/opponents")) {
+      await page.waitForSelector(".opp-stat", { timeout: 15000 });
+    }
+    if (url.includes("/goals/") || url.includes("/assists/")) {
+      await page.waitForFunction(() => {
+        const shown = (node) => {
+          if (!node) return false;
+          const style = getComputedStyle(node);
+          const box = node.getBoundingClientRect();
+          return style.display !== "none" && style.visibility !== "hidden" && box.height > 0;
+        };
+        return shown(document.querySelector(".ledger-table")) || shown(document.querySelector(".ledger-stack"));
+      }, { timeout: 15000 });
+    }
     const issues = await page.evaluate(audit, SELECTOR);
     report[`${name}-${width}`] = issues;
     if (issues.length) console.log("FLAG", name, width, JSON.stringify(issues));

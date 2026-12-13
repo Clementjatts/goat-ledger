@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { useSearchParams } from "next/navigation";
 import { PLAYER_META, type PlayerId } from "@/lib/data";
-import { int, num, prettyDate, score, teamShort } from "@/lib/format";
+import { int, num, pluralise, prettyDate, score, teamShort } from "@/lib/format";
 import { TeamChip } from "@/components/TeamChip";
 import { FinishDonut } from "@/components/Dashboards";
+import { LedgerFilters } from "@/components/LedgerFilters";
+import { useLedgerQuery } from "@/components/useLedgerQuery";
+import { filterLedgerRows, serializeLedgerQuery } from "@/lib/ledger-query.mjs";
 import { path, RETRIEVED_ON } from "@/lib/site";
 import { CountUp } from "@/components/CountUp";
 import { LEDGER_PAGE_SIZE, LedgerPager, LedgerStage, PageRail, rowMotionStyle, useLedgerPage } from "@/components/LedgerPager";
@@ -32,6 +34,7 @@ type Goal = {
   assist_disagreement?: boolean;
   assisted_by_alt?: string | null;
   season: string | null;
+  venue: string | null;
   scope: string;
   category: string;
   disputed: boolean;
@@ -50,17 +53,9 @@ const TYPE_LABEL: Record<string, string> = {
 };
 
 export function GoalLedger({ player }: { player: PlayerId }) {
-  const params = useSearchParams();
   const [rows, setRows] = useState<Goal[] | null>(null);
   const [error, setError] = useState("");
-  const [club, setClub] = useState("all");
-  const [side, setSide] = useState(params.get("side") || "all");
-  const [competition, setCompetition] = useState("all");
-  const [season, setSeason] = useState("all");
-  const [type, setType] = useState(params.get("type") || "all");
-  const [provider, setProvider] = useState(params.get("assistedBy") || "all");
-  const [scope, setScope] = useState(params.get("scope") || "top_level");
-  const [query, setQuery] = useState("");
+  const { query, update, clear } = useLedgerQuery();
   const { basis, rate } = useStatView();
 
   useEffect(() => {
@@ -82,25 +77,13 @@ export function GoalLedger({ player }: { player: PlayerId }) {
   }, [player]);
 
   const country = PLAYER_META[player].country;
-  const filtered = useMemo(() => {
-    if (!rows) return [];
-    const needle = query.trim().toLowerCase();
-    return rows.filter((row) => {
-      if (scope === "top_level" && row.scope !== "top_level") return false;
-      if (club !== "all" && row.team !== club) return false;
-      if (side === "country" && row.team !== country) return false;
-      if (side === "club" && row.team === country) return false;
-      if (competition !== "all" && row.competition !== competition) return false;
-      if (season !== "all" && row.season !== season) return false;
-      if (basis === "np" && row.type_simple === "penalty") return false;
-      if (type !== "all" && row.type_simple !== type) return false;
-      if (provider !== "all" && fold(row.assisted_by) !== fold(provider)) return false;
-      if (!needle) return true;
-      return fold(`${row.opponent} ${row.competition} ${row.team} ${row.date} ${row.assisted_by || ""}`).includes(fold(needle));
-    });
-  }, [rows, club, side, competition, season, type, provider, scope, query, country, basis]);
+  const scope = query.scope;
+  const filtered = useMemo(
+    () => filterLedgerRows(rows ?? [], query, { country, basis, kind: "goal" }),
+    [rows, query, country, basis],
+  );
 
-  const resetKey = [player, club, side, competition, season, type, provider, scope, query, basis].join("|");
+  const resetKey = [player, serializeLedgerQuery(query), basis].join("|");
   const pageCount = Math.max(1, Math.ceil(filtered.length / LEDGER_PAGE_SIZE));
   const paging = useLedgerPage(resetKey, pageCount, rows !== null);
   const slice = filtered.slice(paging.start, paging.start + LEDGER_PAGE_SIZE);
@@ -113,16 +96,24 @@ export function GoalLedger({ player }: { player: PlayerId }) {
     }
     return map;
   }, [rows]);
-  const clubs = useMemo(() => unique(rows?.filter((row) => row.team !== country).map((row) => row.team) ?? []), [rows, country]);
-  const competitions = useMemo(() => unique(rows?.map((row) => row.competition) ?? []), [rows]);
-  const seasons = useMemo(() => unique(rows?.map((row) => row.season || "") ?? []).filter(Boolean), [rows]);
+  const scoped = useMemo(
+    () => (rows ?? []).filter((row) => scope === "all" || row.scope === "top_level"),
+    [rows, scope],
+  );
+  const teams = useMemo(() => {
+    const names = unique(scoped.map((row) => row.team));
+    return names.sort((a, b) => (a === country ? -1 : b === country ? 1 : a.localeCompare(b, "en")));
+  }, [scoped, country]);
+  const competitions = useMemo(() => unique(scoped.map((row) => row.competition)), [scoped]);
+  const seasons = useMemo(() => unique(scoped.map((row) => row.season || "")).filter(Boolean), [scoped]);
+  const opponents = useMemo(() => unique(scoped.map((row) => row.opponent)), [scoped]);
   const providers = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const row of rows ?? []) {
-      if (row.scope === "top_level" && row.assisted_by) counts.set(row.assisted_by, (counts.get(row.assisted_by) ?? 0) + 1);
+    for (const row of scoped) {
+      if (row.assisted_by) counts.set(row.assisted_by, (counts.get(row.assisted_by) ?? 0) + 1);
     }
-    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }, [rows]);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "en"));
+  }, [scoped]);
   const bar = player === "ronaldo" ? "var(--oxblood)" : "var(--slate)";
 
   if (error) return <p className="loading">{error}</p>;
@@ -144,10 +135,10 @@ export function GoalLedger({ player }: { player: PlayerId }) {
           <h1 className="ledger-title">Every Goal, Counted.</h1>
           <p className="lede">Sourced, dated and watchable. Data accurate to {RETRIEVED_ON}.</p>
           <p className="toggles" style={{ marginTop: 14 }}>
-            <Link href={path("/goals/ronaldo")} aria-current={player === "ronaldo" ? "page" : undefined}>Ronaldo</Link>
-            <Link href={path("/goals/messi")} aria-current={player === "messi" ? "page" : undefined}>Messi</Link>
-            <button type="button" aria-pressed={scope === "top_level"} onClick={() => setScope("top_level")}>Top-level</button>
-            <button type="button" aria-pressed={scope === "all"} onClick={() => setScope("all")}>All recorded</button>
+            <Link href={path(`/goals/ronaldo/${serializeLedgerQuery(query)}`)} aria-current={player === "ronaldo" ? "page" : undefined}>Ronaldo</Link>
+            <Link href={path(`/goals/messi/${serializeLedgerQuery(query)}`)} aria-current={player === "messi" ? "page" : undefined}>Messi</Link>
+            <button type="button" aria-pressed={scope === "top_level"} onClick={() => update({ scope: "top_level" })}>Top-level</button>
+            <button type="button" aria-pressed={scope === "all"} onClick={() => update({ scope: "all" })}>All recorded</button>
           </p>
           </div>
         </div>
@@ -158,34 +149,26 @@ export function GoalLedger({ player }: { player: PlayerId }) {
         </div>
       </div>
       <VideoCoverage />
-      <div className="filters">
-        <select className="chip" aria-label="Club" value={club} onChange={(event) => { setClub(event.target.value); setSide("all"); }}>
-          <option value="all">Club</option>
-          {clubs.map((name) => <option key={name} value={name}>{teamShort(name)}</option>)}
-        </select>
-        <select className="chip" aria-label="Country" value={side} onChange={(event) => { setSide(event.target.value); setClub("all"); }}>
-          <option value="all">Country</option>
-          <option value="country">{country}</option>
-          <option value="club">Club matches only</option>
-        </select>
-        <select className="chip" aria-label="Competition" value={competition} onChange={(event) => setCompetition(event.target.value)}>
-          <option value="all">Competition</option>
-          {competitions.map((name) => <option key={name} value={name}>{name}</option>)}
-        </select>
-        <select className="chip" aria-label="Season" value={season} onChange={(event) => setSeason(event.target.value)}>
-          <option value="all">Season</option>
-          {seasons.map((name) => <option key={name} value={name}>{name}</option>)}
-        </select>
-        <select className="chip" aria-label="Goal type" value={type} onChange={(event) => setType(event.target.value)}>
-          <option value="all">Goal type</option>
-          {TYPES.map((name) => <option key={name} value={name}>{TYPE_LABEL[name]}</option>)}
-        </select>
-        <select className="chip" aria-label="Assisted by" value={provider} onChange={(event) => setProvider(event.target.value)}>
-          <option value="all">Assisted by</option>
-          {providers.map(([name, count]) => <option key={name} value={name}>{name} ({count})</option>)}
-        </select>
-        <input className="search" placeholder="Search opponent or assister" aria-label="Search opponent or assister" value={query} onChange={(event) => setQuery(event.target.value)} />
-      </div>
+      <LedgerFilters
+        query={query}
+        onChange={update}
+        onClear={clear}
+        competitions={competitions}
+        seasons={seasons}
+        teams={teams}
+        opponents={opponents}
+        types={TYPES.filter((key) => scoped.some((row) => row.type_simple === key)).map((key) => ({
+          value: key,
+          label: key === "not_reported" ? "Not reported" : key === "penalty" ? "Penalty" : key === "free_kick" ? "Free kick" : TYPE_LABEL[key],
+        }))}
+        people={providers.map(([name, count]) => ({ value: name, label: `${name} · ${count}` }))}
+        peopleLabel="Assisted by"
+        peopleKey="assistedBy"
+        showMinute
+        showType
+        result={pluralise(filtered.length, "goal")}
+        tone={player}
+      />
       <p className="stat-note">
         {scope === "top_level"
           ? "No. counts top-level goals in order, 1 through the full top-level total. Filters keep that number."
@@ -194,6 +177,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
         {scope === "top_level"
           ? ` Career ${basis === "np" ? "non-penalty " : ""}${rateLabel(rate)}: ${rate === "total" ? int(careerNumber(player, basis, rate) ?? 0) : num(careerNumber(player, basis, rate))}. ${coverageLine(player)} The rate is the whole top-level career, not the rows left after the filters.`
           : " Per 90 and per match on the switch are the top-level career, not this wider list."}
+        {" "}The filters live in the address, so this view can be shared. A minute range counts stoppage as added time, so 90'+5 is minute 95.
       </p>
       <LedgerPager noun="Goals" page={paging.page} pageCount={pageCount} total={filtered.length} onPage={paging.go} pagerRef={paging.pagerRef} />
       <div className="ledger-layout">
@@ -285,10 +269,6 @@ function GoalCols() {
       <col className="col-no" /><col className="col-date" /><col /><col /><col /><col className="col-min" /><col className="col-type" /><col className="col-score" /><col /><col className="col-watch" />
     </colgroup>
   );
-}
-
-function fold(value: string | null | undefined): string {
-  return (value || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
 }
 
 function assistLabel(row: Goal): string {

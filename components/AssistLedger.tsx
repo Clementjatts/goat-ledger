@@ -4,9 +4,12 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { PLAYER_META, summary, type PlayerId } from "@/lib/data";
 import viewStats from "@/data/generated/view-stats.json";
-import { prettyDate, teamShort } from "@/lib/format";
+import { pluralise, prettyDate, teamShort } from "@/lib/format";
 import { TeamChip } from "@/components/TeamChip";
+import { LedgerFilters } from "@/components/LedgerFilters";
+import { useLedgerQuery } from "@/components/useLedgerQuery";
 import { PartnerStars } from "@/components/V6Features";
+import { filterLedgerRows, serializeLedgerQuery } from "@/lib/ledger-query.mjs";
 import { path, RETRIEVED_ON } from "@/lib/site";
 import { CountUp } from "@/components/CountUp";
 import { LEDGER_PAGE_SIZE, LedgerPager, LedgerStage, PageRail, rowMotionStyle, useLedgerPage } from "@/components/LedgerPager";
@@ -22,6 +25,8 @@ type Assist = {
   opponent: string;
   competition: string;
   round: string | null;
+  season: string | null;
+  venue: string | null;
   scope: string;
   assists_in_match: number;
   assist_index: number;
@@ -34,10 +39,7 @@ type Assist = {
 export function AssistLedger({ player }: { player: PlayerId }) {
   const [rows, setRows] = useState<Assist[] | null>(null);
   const [error, setError] = useState("");
-  const [scope, setScope] = useState("top_level");
-  const [competition, setCompetition] = useState("all");
-  const [query, setQuery] = useState("");
-  const [scorer, setScorer] = useState("all");
+  const { query, update, clear } = useLedgerQuery();
 
   useEffect(() => {
     let cancel = false;
@@ -57,19 +59,14 @@ export function AssistLedger({ player }: { player: PlayerId }) {
     };
   }, [player]);
 
-  const filtered = useMemo(() => {
-    if (!rows) return [];
-    const needle = query.trim().toLowerCase();
-    return rows.filter((row) => {
-      if (scope === "top_level" && row.scope !== "top_level") return false;
-      if (competition !== "all" && row.competition !== competition) return false;
-      if (scorer !== "all" && fold(row.scorer) !== fold(scorer)) return false;
-      if (!needle) return true;
-      return fold(`${row.opponent} ${row.competition} ${row.team} ${row.scorer || ""}`).includes(fold(needle));
-    });
-  }, [rows, scope, competition, scorer, query]);
+  const country = PLAYER_META[player].country;
+  const scope = query.scope;
+  const filtered = useMemo(
+    () => filterLedgerRows(rows ?? [], query, { country, kind: "assist" }),
+    [rows, query, country],
+  );
 
-  const resetKey = [player, scope, competition, scorer, query].join("|");
+  const resetKey = [player, serializeLedgerQuery(query)].join("|");
   const pageCount = Math.max(1, Math.ceil(filtered.length / LEDGER_PAGE_SIZE));
   const paging = useLedgerPage(resetKey, pageCount, rows !== null);
   const slice = filtered.slice(paging.start, paging.start + LEDGER_PAGE_SIZE);
@@ -82,19 +79,29 @@ export function AssistLedger({ player }: { player: PlayerId }) {
     }
     return map;
   }, [rows]);
-  const competitions = useMemo(() => [...new Set(rows?.map((row) => row.competition) ?? [])].sort(), [rows]);
+  const scoped = useMemo(
+    () => (rows ?? []).filter((row) => scope === "all" || row.scope === "top_level"),
+    [rows, scope],
+  );
+  const teams = useMemo(() => {
+    const names = unique(scoped.map((row) => row.team));
+    return names.sort((a, b) => (a === country ? -1 : b === country ? 1 : a.localeCompare(b, "en")));
+  }, [scoped, country]);
+  const competitions = useMemo(() => unique(scoped.map((row) => row.competition)), [scoped]);
+  const seasons = useMemo(() => unique(scoped.map((row) => row.season || "")).filter(Boolean), [scoped]);
+  const opponents = useMemo(() => unique(scoped.map((row) => row.opponent)), [scoped]);
   const scorers = useMemo(() => {
     const counts = new Map<string, number>();
-    for (const row of rows ?? []) {
-      if (row.scope === "top_level" && row.scorer) counts.set(row.scorer, (counts.get(row.scorer) ?? 0) + 1);
+    for (const row of scoped) {
+      if (row.scorer) counts.set(row.scorer, (counts.get(row.scorer) ?? 0) + 1);
     }
-    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  }, [rows]);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "en"));
+  }, [scoped]);
   if (error) return <p className="loading">{error}</p>;
   if (!rows) return <p className="loading">Opening the ledger…</p>;
 
   return (
-    <div className="frame page" data-ledger-root>
+    <div className={`frame page tone-${player}`} data-ledger-root>
       <p className="kicker">Assists · {PLAYER_META[player].name}</p>
       <div className="ledger-top">
         <div className="ledger-ident">
@@ -103,10 +110,10 @@ export function AssistLedger({ player }: { player: PlayerId }) {
           <h1 className="ledger-title">Every assist, counted.</h1>
           <p className="lede">The scorer is named when the Transfermarkt match report records it. Data accurate to {RETRIEVED_ON}.</p>
           <p className="toggles" style={{ marginTop: 14 }}>
-            <Link href={path("/assists/ronaldo")} aria-current={player === "ronaldo" ? "page" : undefined}>Ronaldo</Link>
-            <Link href={path("/assists/messi")} aria-current={player === "messi" ? "page" : undefined}>Messi</Link>
-            <button type="button" aria-pressed={scope === "top_level"} onClick={() => setScope("top_level")}>Top-level</button>
-            <button type="button" aria-pressed={scope === "all"} onClick={() => setScope("all")}>All recorded</button>
+            <Link href={path(`/assists/ronaldo/${serializeLedgerQuery(query)}`)} aria-current={player === "ronaldo" ? "page" : undefined}>Ronaldo</Link>
+            <Link href={path(`/assists/messi/${serializeLedgerQuery(query)}`)} aria-current={player === "messi" ? "page" : undefined}>Messi</Link>
+            <button type="button" aria-pressed={scope === "top_level"} onClick={() => update({ scope: "top_level" })}>Top-level</button>
+            <button type="button" aria-pressed={scope === "all"} onClick={() => update({ scope: "all" })}>All recorded</button>
           </p>
           </div>
         </div>
@@ -117,21 +124,25 @@ export function AssistLedger({ player }: { player: PlayerId }) {
         </div>
       </div>
       <VideoCoverage />
-      <div className="filters">
-        <select className="chip" aria-label="Competition" value={competition} onChange={(event) => setCompetition(event.target.value)}>
-          <option value="all">Competition</option>
-          {competitions.map((name) => <option key={name} value={name}>{name}</option>)}
-        </select>
-        <select className="chip" aria-label="Scorer" value={scorer} onChange={(event) => setScorer(event.target.value)}>
-          <option value="all">Scorer</option>
-          {scorers.map(([name, count]) => <option key={name} value={name}>{name} ({count})</option>)}
-        </select>
-        <input className="search" placeholder="Search opponent or scorer" aria-label="Search opponent or scorer" value={query} onChange={(event) => setQuery(event.target.value)} />
-      </div>
+      <LedgerFilters
+        query={query}
+        onChange={update}
+        onClear={clear}
+        competitions={competitions}
+        seasons={seasons}
+        teams={teams}
+        opponents={opponents}
+        people={scorers.map(([name, count]) => ({ value: name, label: `${name} · ${count}` }))}
+        peopleLabel="Scorer"
+        peopleKey="scorer"
+        result={pluralise(filtered.length, "assist")}
+        tone={player}
+      />
       <p className="stat-note">
         {scope === "top_level"
           ? "No. counts top-level assists in order. The full-log index is what All recorded shows."
           : "No. is the place in the full Transfermarkt assist feed, including youth and reserve matches."}
+        {" "}The filters live in the address, so this view can be shared.
       </p>
       <div className="dash-grid two">
         <article className="dash-card">
@@ -221,6 +232,6 @@ function AssistCols() {
   );
 }
 
-function fold(value: string | null | undefined): string {
-  return (value || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+function unique(values: string[]): string[] {
+  return [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, "en"));
 }
