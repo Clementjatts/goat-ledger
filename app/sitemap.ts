@@ -21,6 +21,7 @@ const PATHS = [
   "/head-to-head/",
   "/compare/",
   "/race/",
+  "/milestones/",
   "/honours/",
   "/anatomy/",
   "/hat-tricks/",

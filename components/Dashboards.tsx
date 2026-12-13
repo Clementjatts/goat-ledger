@@ -479,24 +479,60 @@ export function RaceCards() {
     else led.level += 1;
   }
   const at39 = ages.find((point) => point.age === 39);
-  const gap = summary.players.ronaldo.goals_top_level - summary.players.messi.goals_top_level;
+  const ronaldoGoals = summary.players.ronaldo.goals_top_level;
+  const messiGoals = summary.players.messi.goals_top_level;
+  const gap = ronaldoGoals - messiGoals;
+  const leader = gap === 0 ? "level" : gap > 0 ? "ronaldo" : "messi";
+  const leaderName = leader === "ronaldo" ? "Ronaldo" : "Messi";
+  const leaderClass = leader === "ronaldo" ? "name-ronaldo" : "name-messi";
   return (
     <div className="dash-grid three">
       <article className="dash-card">
         <h3>Who led at each age</h3>
-        <b className="name-messi">{led.messi}</b>
-        <span> ages Messi led · Ronaldo {led.ronaldo} · level {led.level}</span>
-        <p className="stat-note">Counted on birthdays 17 to 42 in the race file. Messi is ahead at every age that has both lines, except the ages where the totals are level or Ronaldo is ahead.</p>
+        <div className="led-row">
+          <p>
+            <span className="label">Ronaldo</span>
+            {" "}
+            <b className="name-ronaldo">{led.ronaldo}</b>
+          </p>
+          <p>
+            <span className="label">Level</span>
+            {" "}
+            <b>{led.level}</b>
+          </p>
+          <p>
+            <span className="label">Messi</span>
+            {" "}
+            <b className="name-messi">{led.messi}</b>
+          </p>
+        </div>
+        <p className="stat-note">Birthdays 17 to 42 in the birthday file. Each figure is how many of those birthdays that side was ahead.</p>
       </article>
       <article className="dash-card">
-        <h3>At age 39</h3>
-        <p><span className="name-ronaldo">{at39?.ronaldo_goals ?? "—"}</span> · <span className="name-messi">{at39?.messi_goals ?? "—"}</span></p>
-        <span>Goals before that birthday. No overtake is in this file.</span>
+        <h3>On the 39th birthday</h3>
+        <div className="birthday-pair">
+          <p>
+            <span className="label">Ronaldo</span>
+            {" "}
+            <b className="name-ronaldo">{at39 ? int(at39.ronaldo_goals) : "—"}</b>
+          </p>
+          <p>
+            <span className="label">Messi</span>
+            {" "}
+            <b className="name-messi">{at39 ? int(at39.messi_goals) : "—"}</b>
+          </p>
+        </div>
+        <p className="stat-note">Goals before that birthday, from the birthday file. Not the same-age day count above.</p>
       </article>
-      <article className="dash-card">
+      <article className="dash-card gap-now">
         <h3>Gap now</h3>
-        <b className="name-ronaldo">+{gap}</b>
-        <p>{summary.players.ronaldo.goals_top_level} against {summary.players.messi.goals_top_level} top-level goals.</p>
+        {leader === "level" ? <b>Level</b> : <b className={leaderClass}>{`${leaderName} +${int(Math.abs(gap))}`}</b>}
+        <p className="gap-pair">
+          <span className="name-ronaldo">{`Ronaldo ${int(ronaldoGoals)}`}</span>
+          {" "}
+          <span className="name-messi">{`Messi ${int(messiGoals)}`}</span>
+        </p>
+        <p className="stat-note">Top-level goals.</p>
       </article>
     </div>
   );

@@ -31,6 +31,7 @@ const MORE: [string, string][] = [
   ["/charts", "Charts"],
   ["/sources", "Methodology"],
   ["/cards", "Share cards"],
+  ["/milestones", "Milestones"],
 ];
 
 const BASIS: [GoalBasis, string][] = [["all", "All goals"], ["np", "Non-penalty"]];

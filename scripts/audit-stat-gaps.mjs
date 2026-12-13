@@ -13,6 +13,7 @@ const pages = [
   ["assists-messi", "/assists/messi/"],
   ["compare", "/compare/"],
   ["race", "/race/"],
+  ["milestones", "/milestones/"],
   ["road-to-1000", "/road-to-1000/"],
   ["head-to-head", "/head-to-head/"],
   ["anatomy", "/anatomy/"],
@@ -48,6 +49,9 @@ const SELECTOR = [
   ".opp-record",
   ".opp-row",
   ".opp-hero",
+  ".same-age-readout",
+  ".same-age-lead",
+  ".mirror-card",
 ].join(",");
 
 function audit(selector) {
