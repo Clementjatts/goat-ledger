@@ -675,3 +675,169 @@ h1, h2, h3, .display, .ledger-title, .section-head h2, .player-name, .num, .ledg
   .honour-group:hover, .hero-portrait { transform: none; }
   .data-pill i { box-shadow: none; }
 }
+
+.video-coverage {
+  margin: 16px 0 8px;
+  padding: 14px 16px 12px;
+  border: 1px solid var(--line-2);
+  border-radius: 16px;
+  background: var(--surface-1);
+}
+.video-coverage-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 12px 22px;
+}
+.video-coverage-label,
+.cov-partial {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.video-coverage-players {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px 28px;
+  flex: 1 1 320px;
+}
+.cov-player {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 12px;
+  min-width: 0;
+}
+.cov-name {
+  font-family: var(--font-display), "Barlow Condensed", sans-serif;
+  font-weight: 700;
+  font-size: 1.35rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.cov-ronaldo .cov-name { color: #F6AE00; }
+.cov-messi .cov-name { color: #00D8F6; }
+.cov-figure {
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.tier-bars {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px 28px;
+  margin-top: 14px;
+}
+.tier-row {
+  display: grid;
+  grid-template-columns: 5.4rem minmax(0, 1fr) 2.2rem;
+  gap: 8px;
+  align-items: center;
+  margin-top: 5px;
+}
+.tier-name {
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.tier-track {
+  display: block;
+  height: 4px;
+  border-radius: 99px;
+  background: rgb(255 255 255 / 0.06);
+  overflow: hidden;
+}
+.tier-track i { display: block; height: 100%; border-radius: 99px; }
+.tier-ronaldo .tier-track i { background: #F6AE00; }
+.tier-messi .tier-track i { background: #00D8F6; }
+.tier-count {
+  font-size: 11px;
+  color: var(--text-2);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.video-method { margin: 8px 0 22px; }
+.video-method .prose { margin-top: 8px; }
+.video-source-table th:nth-child(2),
+.video-source-table td:nth-child(2) { color: #F6AE00; }
+.video-source-table th:nth-child(3),
+.video-source-table td:nth-child(3) { color: #00D8F6; }
+.video-source-table td:first-child,
+.video-source-table th:first-child { color: var(--text-2); }
+.ledger-table .col-watch { width: 11.5rem; }
+.ledger-table td:has(.watch-mark) {
+  white-space: normal;
+  overflow: visible;
+  vertical-align: top;
+}
+.watch-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
+  min-height: 3.4rem;
+  max-width: 11.5rem;
+}
+.watch-mark.is-none { justify-content: center; }
+.watch-none {
+  color: var(--text-3);
+  font-family: var(--font-ui), Inter, sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  line-height: 1.35;
+  text-transform: none;
+  cursor: default;
+}
+.source-chip {
+  display: inline-block;
+  max-width: 100%;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-family: var(--font-ui), Inter, sans-serif;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: 1.45;
+  white-space: normal;
+}
+.source-chip.tier-1,
+.source-chip.tier-2 {
+  color: var(--text-1);
+  background: rgb(246 174 0 / 0.14);
+  box-shadow: inset 0 0 0 1px rgb(246 174 0 / 0.55);
+}
+.source-chip.tier-3 {
+  color: var(--text-2);
+  box-shadow: inset 0 0 0 1px var(--line-2);
+}
+.source-chip.tier-4 {
+  color: var(--text-3);
+  background: rgb(255 255 255 / 0.04);
+}
+.watch-label,
+.watch-hint {
+  font-family: var(--font-ui), Inter, sans-serif;
+  font-size: 10px;
+  line-height: 1.3;
+  color: var(--text-3);
+  letter-spacing: 0.01em;
+  text-transform: none;
+  white-space: normal;
+}
+.watch-hint { font-size: 9px; }
+.stack-top .watch-mark {
+  align-items: flex-end;
+  text-align: right;
+  max-width: 58%;
+  min-height: 0;
+}
+@media (max-width: 720px) {
+  .video-coverage-players,
+  .tier-bars { gap: 12px 14px; }
+  .cov-name { font-size: 1.15rem; }
+  .cov-figure { font-size: 13px; }
+  .tier-row { grid-template-columns: 4.6rem minmax(0, 1fr) 1.8rem; gap: 8px; }
+}

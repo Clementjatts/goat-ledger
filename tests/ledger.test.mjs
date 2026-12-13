@@ -21,10 +21,87 @@ test("both players expose the same summary fields", () => {
   assert.deepEqual(ronaldo, messi);
 });
 
-test("watch links are searches, not video ids", () => {
-  const sample = goals.slice(0, 40);
-  assert.ok(sample.every((row) => row.watch.kind === "youtube_search"));
-  assert.ok(sample.every((row) => !String(row.watch.url).includes("watch?v=")));
+const videoLinks = JSON.parse(readFileSync("data/video-links.json", "utf8"));
+const goalLogs = {
+  ronaldo: goals,
+  messi: JSON.parse(readFileSync("data/generated/goals-messi.json", "utf8")),
+};
+const assistLogs = {
+  ronaldo: JSON.parse(readFileSync("data/generated/assists-ronaldo.json", "utf8")),
+  messi: JSON.parse(readFileSync("data/generated/assists-messi.json", "utf8")),
+};
+const multiGames = JSON.parse(readFileSync("data/generated/multi-goal-games.json", "utf8"));
+const hatTricks = JSON.parse(readFileSync("data/generated/hat-tricks.json", "utf8"));
+const ALLOWED_HOSTS = new Set(["www.youtube.com", "www.premierleague.com", "www.dailymotion.com"]);
+
+function allWatchRows() {
+  return [
+    ...goalLogs.ronaldo,
+    ...goalLogs.messi,
+    ...assistLogs.ronaldo,
+    ...assistLogs.messi,
+    ...multiGames,
+    ...hatTricks,
+  ];
+}
+
+test("watch links are verified videos or an explicit no-video state", () => {
+  const rows = allWatchRows();
+  assert.ok(rows.length > 1000);
+  const datesByUrl = new Map();
+  for (const row of rows) {
+    const watch = row.watch;
+    assert.ok(watch.kind === "video" || watch.kind === "none", watch.kind);
+    const url = watch.url == null ? "" : String(watch.url);
+    assert.equal(url.includes("search_query"), false);
+    assert.equal(url.includes("results?search_query"), false);
+    if (watch.kind === "none") {
+      assert.equal(watch.url, null);
+      assert.equal(watch.label, "No verified video");
+      continue;
+    }
+    const parsed = new URL(url);
+    assert.equal(parsed.protocol, "https:");
+    assert.ok(ALLOWED_HOSTS.has(parsed.host), parsed.host);
+    assert.ok(watch.chip);
+    assert.ok(watch.tier);
+    assert.ok(watch.tier_label);
+    const seen = datesByUrl.get(url);
+    if (seen && seen !== row.date) {
+      assert.fail(`${url} is used on ${seen} and ${row.date}`);
+    }
+    datesByUrl.set(url, row.date);
+  }
+  const fieldList = (row) => Object.keys(row.watch).sort();
+  assert.deepEqual(fieldList(goalLogs.ronaldo[0]), fieldList(goalLogs.messi[0]));
+  assert.deepEqual(fieldList(goalLogs.ronaldo[0]), fieldList(assistLogs.ronaldo[0]));
+  assert.deepEqual(fieldList(assistLogs.ronaldo[0]), fieldList(assistLogs.messi[0]));
+});
+
+test("video coverage matches the committed links and stays partial", () => {
+  const coverage = summary.video_coverage;
+  assert.deepEqual(Object.keys(coverage).sort(), ["messi", "ronaldo"]);
+  assert.deepEqual(Object.keys(coverage.ronaldo).sort(), Object.keys(coverage.messi).sort());
+  const expected = { ronaldo: { video: 882, total: 956 }, messi: { video: 935, total: 1014 } };
+  for (const player of ["ronaldo", "messi"]) {
+    const own = videoLinks.links.filter((row) => row.player === player);
+    const videos = own.filter((row) => row.status === "video");
+    const block = coverage[player];
+    assert.equal(block.video, videos.length);
+    assert.equal(block.none, own.length - videos.length);
+    assert.equal(block.total, own.length);
+    assert.equal(block.video, expected[player].video);
+    assert.equal(block.total, expected[player].total);
+    assert.equal(block.partial, true);
+    const share = block.video / block.total;
+    assert.ok(share >= 0.85 && share <= 1, share);
+    for (const row of [...goalLogs[player], ...assistLogs[player]]) {
+      if (row.watch.kind !== "video") continue;
+      assert.ok(videos.some((link) => link.video_url === row.watch.url));
+    }
+  }
+  assert.equal(/youtube search/i.test(summary.definition.watch), false);
+  assert.match(summary.definition.watch, /No verified video/);
 });
 
 test("a count of one uses the singular", () => {

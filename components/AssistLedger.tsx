@@ -11,6 +11,8 @@ import { path, RETRIEVED_ON } from "@/lib/site";
 import { CountUp } from "@/components/CountUp";
 import { LEDGER_PAGE_SIZE, LedgerPager, LedgerStage, PageRail, rowMotionStyle, useLedgerPage } from "@/components/LedgerPager";
 import { Portrait } from "@/components/Portrait";
+import { VideoCoverage } from "@/components/VideoCoverage";
+import { WatchMark, type Watch } from "@/components/WatchMark";
 
 type Assist = {
   id: string;
@@ -26,7 +28,7 @@ type Assist = {
   scorer: string | null;
   scorer_status: string;
   scorer_note?: string;
-  watch: { url: string };
+  watch: Watch;
 };
 
 export function AssistLedger({ player }: { player: PlayerId }) {
@@ -114,6 +116,7 @@ export function AssistLedger({ player }: { player: PlayerId }) {
           <div className="label">Assists logged</div>
         </div>
       </div>
+      <VideoCoverage />
       <div className="filters">
         <select className="chip" aria-label="Competition" value={competition} onChange={(event) => setCompetition(event.target.value)}>
           <option value="all">Competition</option>
@@ -183,7 +186,7 @@ export function AssistLedger({ player }: { player: PlayerId }) {
                       <td>{row.round || "—"}</td>
                       <td>{row.assist_index}/{row.assists_in_match}</td>
                       <td>{row.scorer ? row.scorer : <span title="not recorded by source" aria-label="not recorded by source">—</span>}</td>
-                      <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Search</a></td>
+                      <td><WatchMark watch={row.watch} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -193,7 +196,7 @@ export function AssistLedger({ player }: { player: PlayerId }) {
                   <li key={row.id} style={view.phase === "in" ? rowMotionStyle(index) : undefined}>
                     <div className="stack-top">
                       <span className="stack-no">{scope === "top_level" ? scopeNo.get(row.id) : row.number} · {prettyDate(row.date)}</span>
-                      <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Search</a>
+                      <WatchMark watch={row.watch} />
                     </div>
                     <div className="stack-mid"><span>{teamShort(row.team)}</span><span>{row.competition}</span></div>
                     <div className="stack-bot"><span>{teamShort(row.opponent)} · {row.round || "—"} · {row.assist_index}/{row.assists_in_match}</span>{row.scorer ? <span>{row.scorer}</span> : <span title="not recorded by source" aria-label="not recorded by source">—</span>}</div>

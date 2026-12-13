@@ -40,8 +40,10 @@ name the scorer. The scorer column is therefore null on every row, on purpose.
 `goalsScoredTotalOfficial` and `assistsOfficial` are sparse internal flags
 (La Liga goals are almost all unmarked) and are not used as totals.
 
-Watch links are YouTube search URLs built from the player, opponent,
-competition and date. This script never writes a YouTube video id.
+Watch links come from data/video-links.json. Each goal or assist is
+joined on the player, the match id and whether the row is a goal or an
+assist. This script copies those URLs. It never builds a search URL and
+it never invents a video id.
 """
 
 from __future__ import annotations
@@ -313,18 +315,175 @@ def age_years(dob: str, on: str) -> float:
     return (day - born).days / 365.2425
 
 
-def youtube_search(player_name: str, kind: str, opponent: str, competition: str, iso: str | None) -> dict:
-    bits = [player_name, kind, "vs", opponent or "", competition or ""]
-    if iso:
-        bits.append(human_date(iso))
-    query = " ".join(bit for bit in bits if bit)
-    url = "https://www.youtube.com/results?search_query=" + urllib.parse.quote_plus(query)
+VIDEO_LINKS_PATH = ROOT / "data" / "video-links.json"
+ALLOWED_WATCH_HOSTS = {"www.youtube.com", "www.premierleague.com", "www.dailymotion.com"}
+TIER_LABELS = (
+    "official league/competition",
+    "official club/national team",
+    "broadcaster",
+    "fan upload",
+)
+LINK_TYPES = ("single-goal match", "multi-goal match", "assist match")
+WATCH_DEFINITION = (
+    "Each row links to a specific video when one has been matched to that match. "
+    "The link is never a search. Videos are matched by date, opponent and competition. "
+    "Sources are tried in this order: official league or competition, then official club or national team, "
+    "then a broadcaster, then fan uploads. A video is linked only when it names the opponent and the match date, "
+    "or, for the Premier League archive, when the fixture title carries the season, or when an official upload "
+    "appears on the day of the match or one of the two days after. Anything else is shown as \"No verified video\". "
+    "That is partial coverage. The same rule applies to both players. An assist is labelled \"Match highlights\" "
+    "unless the clip names the scorer. Fan uploads can be removed by their owners. Links are re-checked every week "
+    "and removed after two failed checks in a row."
+)
+_VIDEO_LINKS: dict | None = None
+
+
+def display_watch_label(record: dict) -> str:
+    raw = (record.get("label") or "").strip()
+    clip = (record.get("clip_type") or "").strip().lower()
+    if clip == "full match" or raw.lower() == "full match":
+        return "Full match"
+    if raw.lower().startswith("clip of the goal he set up"):
+        return raw
+    if raw == "Goal clip" or clip == "goal clip":
+        return "Goal"
+    if raw:
+        return raw
+    return "Match highlights"
+
+
+def load_video_links() -> dict:
+    """Read the committed verified-link file once. Every URL comes from that file."""
+    global _VIDEO_LINKS
+    if _VIDEO_LINKS is not None:
+        return _VIDEO_LINKS
+    payload = json.loads(VIDEO_LINKS_PATH.read_text(encoding="utf-8"))
+    by_key: dict[tuple[str, str, str], dict] = {}
+    urls: set[str] = set()
+    counts = {key: {"video": 0, "none": 0, "total": 0} for key in ("ronaldo", "messi")}
+    for record in payload["links"]:
+        kind = record.get("kind")
+        if kind not in {"goal", "assist"}:
+            kind = "assist" if record.get("link_type") == "assist match" else "goal"
+        join = (record["player"], str(record["match_id"]), kind)
+        by_key[join] = record
+        bucket = counts[record["player"]]
+        bucket["total"] += 1
+        if record.get("status") == "video" and record.get("video_url"):
+            bucket["video"] += 1
+            urls.add(record["video_url"])
+        else:
+            bucket["none"] += 1
+    _VIDEO_LINKS = {"by_key": by_key, "urls": urls, "counts": counts, "links": payload["links"]}
+    return _VIDEO_LINKS
+
+
+def empty_watch(label: str = "No verified video") -> dict:
     return {
-        "kind": "youtube_search",
-        "label": "YouTube search — not a specific video",
-        "query": query,
-        "url": url,
+        "kind": "none",
+        "url": None,
+        "label": label,
+        "chip": None,
+        "tier": None,
+        "tier_label": None,
+        "title": None,
+        "evidence": None,
+        "access_note": None,
+        "clip_type": None,
     }
+
+
+def video_for(player_key: str, match_id, kind: str) -> dict:
+    """Look up one committed link. This function does not build a URL."""
+    record = load_video_links()["by_key"].get((player_key, str(match_id or ""), kind))
+    if not record or record.get("status") != "video" or not record.get("video_url"):
+        return empty_watch((record or {}).get("no_video_text") or "No verified video")
+    return {
+        "kind": "video",
+        "url": record["video_url"],
+        "label": display_watch_label(record),
+        "chip": record.get("source_chip"),
+        "tier": record.get("source_tier"),
+        "tier_label": record.get("source_tier_label"),
+        "title": record.get("video_title"),
+        "evidence": record.get("evidence"),
+        "access_note": record.get("access_note"),
+        "clip_type": record.get("clip_type"),
+    }
+
+
+def video_coverage_report() -> dict:
+    catalog = load_video_links()
+    report = {}
+    for player in ("ronaldo", "messi"):
+        own = [row for row in catalog["links"] if row["player"] == player]
+        videos = [row for row in own if row.get("status") == "video"]
+        by_type = {}
+        for link_type in LINK_TYPES:
+            group = [row for row in own if row.get("link_type") == link_type]
+            by_type[link_type] = {
+                "video": sum(1 for row in group if row.get("status") == "video"),
+                "total": len(group),
+            }
+        report[player] = {
+            "video": len(videos),
+            "none": len(own) - len(videos),
+            "total": len(own),
+            "partial": True,
+            "by_type": by_type,
+            "by_tier": {
+                label: sum(1 for row in videos if row.get("source_tier_label") == label)
+                for label in TIER_LABELS
+            },
+        }
+    return report
+
+
+def assert_verified_watches(built: dict) -> None:
+    catalog = load_video_links()
+    by_key = catalog["by_key"]
+    dates_for_url: dict[str, str] = {}
+    for key in PLAYERS:
+        video_keys: set[tuple[str, str, str]] = set()
+        ledger_keys: set[tuple[str, str, str]] = set()
+        for kind, rows in (("goal", built[key]["goals"]), ("assist", built[key]["assists"])):
+            for row in rows:
+                match_id = str(row.get("match_id") or "")
+                join = (key, match_id, kind)
+                ledger_keys.add(join)
+                record = by_key.get(join)
+                if record is None:
+                    raise SystemExit(f"{key} {kind} match {match_id} has no committed video link")
+                watch = row.get("watch") or {}
+                kind_name = watch.get("kind")
+                if kind_name not in {"video", "none"}:
+                    raise SystemExit(f"{key} watch.kind is {kind_name}")
+                url = watch.get("url") or ""
+                if "results?search_query" in url or "search_query" in url:
+                    raise SystemExit("watch link is still a search")
+                if record.get("status") == "video":
+                    if kind_name != "video" or url != record.get("video_url"):
+                        raise SystemExit(f"{key} {match_id} {kind} does not use the committed video")
+                    if not watch.get("chip") or not watch.get("tier"):
+                        raise SystemExit(f"{key} {match_id} video is missing a source")
+                    parsed = urllib.parse.urlparse(url)
+                    if parsed.scheme != "https" or parsed.netloc not in ALLOWED_WATCH_HOSTS:
+                        raise SystemExit(f"watch host is not allowed: {url}")
+                    if url not in catalog["urls"]:
+                        raise SystemExit(f"watch url is not in the committed file: {url}")
+                    previous = dates_for_url.get(url)
+                    if previous and previous != row.get("date"):
+                        raise SystemExit(f"{url} is used on {previous} and {row.get('date')}")
+                    dates_for_url[url] = row.get("date")
+                    video_keys.add(join)
+                elif kind_name != "none" or watch.get("url"):
+                    raise SystemExit(f"{key} {match_id} {kind} should have no video")
+        expected = catalog["counts"][key]
+        if len(video_keys) != expected["video"]:
+            raise SystemExit(f"{key} video count {len(video_keys)} != committed {expected['video']}")
+        file_keys = {item for item in by_key if item[0] == key}
+        if ledger_keys != file_keys or len(ledger_keys) != expected["total"]:
+            raise SystemExit(f"{key} match-link count {len(ledger_keys)} != committed {expected['total']}")
 
 
 YOUTH_SIDE = re.compile(r"\b(u-?\d{2}|under[-\s]?\d{2}|olympic|olympia|youth)\b", re.I)
@@ -674,7 +833,7 @@ def build_player(key: str, competitions: dict, clubs: dict) -> dict:
     for index, row in enumerate(goals, start=1):
         row["number"] = index
         row["id"] = f"{key}-{index}"
-        row["watch"] = youtube_search(player["name"], "goal", row["opponent"], row["competition"], row["date"])
+        row["watch"] = video_for(key, row.get("match_id"), "goal")
 
     assists = []
     appearances = Counter()
@@ -762,10 +921,11 @@ def build_player(key: str, competitions: dict, clubs: dict) -> dict:
             base["top_opposition"] = None
         else:
             base["top_opposition"] = False
+        watch = video_for(key, str(info["gameId"]), "assist")
         for index in range(1, assist_count + 1):
             row = dict(base)
             row["assist_index"] = index
-            row["watch"] = youtube_search(player["name"], "assist", opponent, competition, iso)
+            row["watch"] = watch
             assists.append(row)
     assists.sort(key=lambda row: (row["date"], row["match_id"], row["assist_index"]))
     for index, row in enumerate(assists, start=1):
@@ -1005,7 +1165,7 @@ def player_summary(built: dict) -> dict:
         "html_feed_date_mismatches": built["date_mismatches"],
         "latest_played": built["latest_played"],
         "goals_missing_date": count_where(goals, lambda row: not row["date"]),
-        "goals_missing_watch": count_where(goals, lambda row: not row["watch"]["url"]),
+        "video_coverage": video_coverage_report()[built["key"]],
     }
 
 
@@ -1433,8 +1593,10 @@ def write_csv(path: Path, rows: list[dict], fields: list[str]) -> None:
             flat = dict(row)
             watch = row.get("watch") or {}
             flat["watch_kind"] = watch.get("kind")
-            flat["watch_url"] = watch.get("url")
+            flat["watch_url"] = watch.get("url") or ""
             flat["watch_label"] = watch.get("label")
+            flat["watch_chip"] = watch.get("chip") or ""
+            flat["watch_tier"] = "" if watch.get("tier") is None else watch.get("tier")
             writer.writerow(flat)
 
 
@@ -1511,13 +1673,7 @@ def main() -> None:
     gaps = {key: national_gap(built[key], wiki[key]) for key in PLAYERS}
 
     for key in PLAYERS:
-        goals = built[key]["goals"]
-        assists = built[key]["assists"]
-        if any("watch?v=" in row["watch"]["url"] for row in goals + assists):
-            raise SystemExit("refusing to write a fabricated YouTube video id")
-        if any(row["watch"]["kind"] != "youtube_search" for row in goals + assists):
-            raise SystemExit("watch link is not a search")
-        if any(not row["date"] for row in goals):
+        if any(not row["date"] for row in built[key]["goals"]):
             raise SystemExit(f"{key} has a goal without a date")
 
     qads = [
@@ -1527,6 +1683,9 @@ def main() -> None:
     ]
     if len(qads) != 1:
         raise SystemExit(f"expected the documented 4 December 2026 header, found {len(qads)}")
+
+    assert_verified_watches(built)
+    coverage = {key: summaries[key]["video_coverage"] for key in PLAYERS}
 
     claims = build_claims(summaries, leagues, big, international)
     summary = {
@@ -1540,7 +1699,7 @@ def main() -> None:
             "hat_trick": "A hat-trick on the multi-goal page is exactly three goals in one match. Four or more is separate. The earlier ledger count of 67 for Ronaldo and 62 for Messi was every top-level match with three or more, which is the hat-trick tab plus the four-or-more tab. A brace is exactly two goals in one match, from the same log and the same top-level rule.",
             "assists": "One row per assist credited in Transfermarkt's match feed. The scorer is taken from that match's Transfermarkt report when the report names him. An em dash means the report did not name a scorer. It is not a guess.",
             "assisted_by": "Who set up a goal comes first from Transfermarkt's all-goals page. If that cell is empty and the match report names an assister, the report's name is used. Penalties and direct free kicks are marked as such, because no assist is awarded. A solo run with no name is marked Solo. A blank that is none of those is 'not recorded'. If the goal page and the match report name different players, the goal page is shown and the report is noted.",
-            "watch": "Every row links to a YouTube search for the player, opponent, competition and date. None of the links is a specific video.",
+            "watch": WATCH_DEFINITION,
         },
         "players": {
             key: {
@@ -1590,6 +1749,7 @@ def main() -> None:
         },
         "partners": partners,
         "multi_goal": multi,
+        "video_coverage": coverage,
         "goal_files": {"messi": "/data/goals-messi.json", "ronaldo": "/data/goals-ronaldo.json"},
         "assist_files": {"messi": "/data/assists-messi.json", "ronaldo": "/data/assists-ronaldo.json"},
     }
@@ -1609,12 +1769,12 @@ def main() -> None:
         write_csv(
             OUT / f"goals-{key}.csv",
             built[key]["goals"],
-            ["id", "number", "player", "date", "season", "calendar_year", "team", "opponent", "venue", "competition", "competition_id", "category", "scope", "disputed", "round", "minute", "type", "type_simple", "at_score", "final_score", "assisted_by", "assist_status", "assist_source", "assisted_by_alt", "assist_disagreement", "match_id", "late", "equaliser", "winning_goal", "ucl_knockout", "ucl_final", "final_match", "tournament_knockout", "top_opposition", "opponent_rank", "watch_url", "watch_label", "watch_kind"],
+            ["id", "number", "player", "date", "season", "calendar_year", "team", "opponent", "venue", "competition", "competition_id", "category", "scope", "disputed", "round", "minute", "type", "type_simple", "at_score", "final_score", "assisted_by", "assist_status", "assist_source", "assisted_by_alt", "assist_disagreement", "match_id", "late", "equaliser", "winning_goal", "ucl_knockout", "ucl_final", "final_match", "tournament_knockout", "top_opposition", "opponent_rank", "watch_url", "watch_label", "watch_kind", "watch_chip", "watch_tier"],
         )
         write_csv(
             OUT / f"assists-{key}.csv",
             built[key]["assists"],
-            ["id", "number", "player", "date", "season", "team", "opponent", "venue", "competition", "competition_id", "category", "scope", "round", "assist_index", "assists_in_match", "scorer", "scorer_status", "scorer_source", "match_id", "final_match", "ucl_knockout", "tournament_knockout", "top_opposition", "watch_url", "watch_label", "watch_kind"],
+            ["id", "number", "player", "date", "season", "team", "opponent", "venue", "competition", "competition_id", "category", "scope", "round", "assist_index", "assists_in_match", "scorer", "scorer_status", "scorer_source", "match_id", "final_match", "ucl_knockout", "tournament_knockout", "top_opposition", "watch_url", "watch_label", "watch_kind", "watch_chip", "watch_tier"],
         )
 
     from features import write as write_features
@@ -1637,6 +1797,65 @@ def main() -> None:
     }, indent=2))
     print("hat-tricks 3+", len(tricks))
     print(json.dumps(multi, indent=2))
+
+
+def rewrite_watch_csv(path: Path, rows_by_id: dict) -> None:
+    with path.open(newline="", encoding="utf-8") as handle:
+        reader = csv.DictReader(handle)
+        fields = list(reader.fieldnames or [])
+        records = list(reader)
+    for name in ("watch_chip", "watch_tier"):
+        if name not in fields:
+            fields.append(name)
+    for record in records:
+        watch = rows_by_id[record["id"]]["watch"]
+        record["watch_kind"] = watch.get("kind") or ""
+        record["watch_url"] = watch.get("url") or ""
+        record["watch_label"] = watch.get("label") or ""
+        record["watch_chip"] = watch.get("chip") or ""
+        record["watch_tier"] = "" if watch.get("tier") is None else str(watch.get("tier"))
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(records)
+
+
+def restamp_generated() -> None:
+    """Copy committed video links onto the generated logs. Does not fetch."""
+    def dump(name: str, payload) -> None:
+        text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
+        (OUT / name).write_text(text, encoding="utf-8")
+
+    goal_watch = {}
+    built = {}
+    for key in PLAYERS:
+        goals = json.loads((OUT / f"goals-{key}.json").read_text(encoding="utf-8"))
+        for row in goals:
+            row["watch"] = video_for(key, row.get("match_id"), "goal")
+            goal_watch[(key, str(row.get("match_id")))] = row["watch"]
+        assists = json.loads((OUT / f"assists-{key}.json").read_text(encoding="utf-8"))
+        for row in assists:
+            row["watch"] = video_for(key, row.get("match_id"), "assist")
+        built[key] = {"key": key, "goals": goals, "assists": assists}
+        dump(f"goals-{key}.json", goals)
+        dump(f"assists-{key}.json", assists)
+        rewrite_watch_csv(OUT / f"goals-{key}.csv", {row["id"]: row for row in goals})
+        rewrite_watch_csv(OUT / f"assists-{key}.csv", {row["id"]: row for row in assists})
+    assert_verified_watches(built)
+    for name in ("multi-goal-games.json", "hat-tricks.json"):
+        games = json.loads((OUT / name).read_text(encoding="utf-8"))
+        for row in games:
+            row["watch"] = goal_watch[(row["player"], str(row["match_id"]))]
+        dump(name, games)
+    summary = json.loads((OUT / "summary.json").read_text(encoding="utf-8"))
+    summary["definition"]["watch"] = WATCH_DEFINITION
+    coverage = video_coverage_report()
+    summary["video_coverage"] = coverage
+    for key in PLAYERS:
+        summary["players"][key].pop("goals_missing_watch", None)
+        summary["players"][key]["video_coverage"] = coverage[key]
+    dump("summary.json", summary)
+    print(json.dumps({key: {"video": coverage[key]["video"], "total": coverage[key]["total"]} for key in coverage}))
 
 
 if __name__ == "__main__":

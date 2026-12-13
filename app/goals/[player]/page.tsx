@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ player: s
   const name = PLAYER_META[player].name;
   return {
     title: `${name} goals`,
-    description: `Every sourced goal for ${name}, with date, opponent, type and a YouTube search link.`,
+    description: `Every sourced goal for ${name}, with date, opponent, type and a link to the matched video where one is verified.`,
     alternates: { canonical: `/goals/${player}/` },
     openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/goals/${player}/` },
   };

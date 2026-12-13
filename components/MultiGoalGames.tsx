@@ -8,6 +8,8 @@ import { Portrait } from "@/components/Portrait";
 import { TeamChip } from "@/components/TeamChip";
 import { PLAYER_META, type PlayerId } from "@/lib/data";
 import { noun, pluralise, prettyDate, score, teamShort } from "@/lib/format";
+import { VideoCoverage } from "@/components/VideoCoverage";
+import { WatchMark, type Watch } from "@/components/WatchMark";
 
 type Kind = "brace" | "hat_trick" | "four_plus";
 type Tab = Kind | "all";
@@ -35,7 +37,7 @@ type Game = {
   goals: number;
   strikes: Strike[];
   match_id: string;
-  watch: { url: string; label: string };
+  watch: Watch;
 };
 
 const TABS: { id: Tab; hash: string; label: string }[] = [
@@ -124,6 +126,7 @@ export function MultiGoalGames() {
           <Portrait player="messi" size={96} />
         </div>
       </div>
+      <VideoCoverage />
       <MultiBoard />
       <details className="how-counted"><summary>How this is counted</summary>
       <p className="lede">A brace is exactly two goals in a match. A hat-trick is exactly three. Four or more stands apart. Both players use the same cut.</p>
@@ -184,7 +187,7 @@ export function MultiGoalGames() {
                       <td>{row.season || "—"}</td>
                       <td>{score(row.final_score)}</td>
                       <td><Strikes strikes={row.strikes} /></td>
-                      <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer" title={row.watch.label}>Search</a></td>
+                      <td><WatchMark watch={row.watch} /></td>
                     </tr>
                   ))}
                 </tbody>
@@ -194,7 +197,7 @@ export function MultiGoalGames() {
                   <li key={`${row.player}-${row.match_id}`}>
                     <div className="stack-top">
                       <span className="stack-no">{prettyDate(row.date)} · {score(row.final_score)}</span>
-                      <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer" title={row.watch.label}>Search</a>
+                      <WatchMark watch={row.watch} />
                     </div>
                     <div className="stack-mid"><span>{teamShort(row.team)} · {row.season || "—"}</span><span>{row.competition}</span></div>
                     <div className="stack-bot"><TeamChip name={row.opponent} /></div>
@@ -207,7 +210,7 @@ export function MultiGoalGames() {
         </LedgerStage>
         <LedgerPager noun="Matches" page={paging.page} pageCount={pageCount} total={listed.length} onPage={paging.go} compact />
       </div>
-      <p className="stat-note">{listed.length} {PLAYER_META[player].name} {noun(listed.length, "match")} in this band. Watch opens a YouTube search, not a verified clip.</p>
+      <p className="stat-note">{listed.length} {PLAYER_META[player].name} {noun(listed.length, "match")} in this band. Watch opens the matched video. Partial coverage leaves the rest unverified.</p>
 
       <BunchBoard games={tallyGames} />
     </div>
