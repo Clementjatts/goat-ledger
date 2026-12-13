@@ -6,14 +6,16 @@ import anatomy from "@/data/generated/anatomy.json";
 import { BodyDonut, CategoryBars, InternationalBars, YearChart } from "@/components/Dashboards";
 import { PartnerStars } from "@/components/V6Features";
 import { summary, PLAYER_META, PLAYER_ORDER } from "@/lib/data";
+import { ShareControl } from "@/components/ShareControl";
+import { withCard } from "@/lib/share-meta";
 import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withCard({
   title: "Charts",
   description: "Goals by year, team, type and competition, plus the international tournament split.",
   alternates: { canonical: "/charts/" },
   openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/charts/` },
-};
+}, "charts", "Goals in 2026. Ronaldo and Messi. The GOAT Ledger.");
 
 export default function Page() {
   return (
@@ -21,9 +23,12 @@ export default function Page() {
       <p className="kicker">Charts</p>
       <div className="section-head">
         <h2>The same cuts, both players.</h2>
-        <div className="medal-pair">
-          <Portrait player="ronaldo" size={72} />
-          <Portrait player="messi" size={72} />
+        <div className="section-tools">
+          <ShareControl cardId="charts" pathname="/charts" />
+          <div className="medal-pair">
+            <Portrait player="ronaldo" size={72} />
+            <Portrait player="messi" size={72} />
+          </div>
         </div>
       </div>
       <div className="dash-grid">

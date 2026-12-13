@@ -2,15 +2,17 @@ import type { Metadata } from "next";
 import { MethodNote } from "@/components/MethodNote";
 import { FixtureNote, RoadModule } from "@/components/RoadModule";
 import { SegmentRing } from "@/components/Dashboards";
+import { ShareControl } from "@/components/ShareControl";
 import { road } from "@/lib/data";
+import { withCard } from "@/lib/share-meta";
 import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withCard({
   title: "Road to 1,000",
   description: "How many top-level goals Cristiano Ronaldo and Lionel Messi still need for 1,000, at the rates in the log.",
   alternates: { canonical: "/road-to-1000/" },
   openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/road-to-1000/` },
-};
+}, "road", "Road to 1,000. Ronaldo and Messi. The GOAT Ledger.");
 
 export default function Page() {
   const reached = road.players.ronaldo.reached || road.players.messi.reached;
@@ -19,6 +21,7 @@ export default function Page() {
       <p className="kicker">Compare</p>
       <div className="section-head">
         <h2>{reached ? "The 1,000th goal." : "Road to 1,000."}</h2>
+        <ShareControl cardId="road" pathname="/road-to-1000" />
       </div>
       <p className="lede">How many top-level goals remain, at the rates already in the log.</p>
       <div className="columns">

@@ -1,17 +1,19 @@
 import type { Metadata } from "next";
 import { MethodNote } from "@/components/MethodNote";
 import { Scoreboard, VenueSplit, CategoryBars } from "@/components/Dashboards";
+import { ShareControl } from "@/components/ShareControl";
 import { MeetingWall } from "@/components/V6Features";
 import { headToHead } from "@/lib/data";
 import { int, noun, pluralise, prettyDate } from "@/lib/format";
+import { withCard } from "@/lib/share-meta";
 import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withCard({
   title: "Head to head",
   description: "Senior matches in which Cristiano Ronaldo and Lionel Messi both played, from the two match logs.",
   alternates: { canonical: "/head-to-head/" },
   openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/head-to-head/` },
-};
+}, "head-to-head", "Head to head. Ronaldo and Messi. The GOAT Ledger.");
 
 function resultLabel(winner: string | null) {
   if (winner === "ronaldo") return "Ronaldo";
@@ -25,7 +27,10 @@ export default function Page() {
   return (
     <div className="frame page">
       <p className="kicker">Compare</p>
-      <div className="section-head"><h2>Head to head.</h2></div>
+      <div className="section-head">
+        <h2>Head to head.</h2>
+        <ShareControl cardId="head-to-head" pathname="/head-to-head" />
+      </div>
       <p className="lede">Every senior match in which both played, from the two logs.</p>
       <Scoreboard />
       <div className="dash-grid">

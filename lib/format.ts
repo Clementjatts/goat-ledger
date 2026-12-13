@@ -1,4 +1,5 @@
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const FULL_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 export function prettyDate(iso: string | null | undefined): string {
   if (!iso) return "—";
@@ -49,6 +50,22 @@ export function int(value: number | null | undefined): string {
 export function num(value: number | null | undefined, digits = 2): string {
   if (value === null || value === undefined || Number.isNaN(value)) return "—";
   return value.toLocaleString("en-GB", { minimumFractionDigits: digits, maximumFractionDigits: digits });
+}
+
+/** Calendar date in en-GB long form, taken from the ISO date itself. */
+export function longDate(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const [year, month, day] = iso.split("-").map(Number);
+  if (!year || !month || !day) return iso;
+  return `${day} ${FULL_MONTHS[month - 1]} ${year}`;
+}
+
+/** Same spacing as pluralise, with a leading plus when the change is upward. */
+export function signedPlural(count: number, singular: string): string {
+  const body = pluralise(Math.abs(count), singular);
+  if (count > 0) return `+${body}`;
+  if (count < 0) return `−${body}`;
+  return body;
 }
 
 export function teamShort(name: string | null | undefined): string {

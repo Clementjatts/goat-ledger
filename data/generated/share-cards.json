@@ -1,0 +1,227 @@
+[
+  {
+    "id": "goals",
+    "title": "Top-level career goals",
+    "label": "Goals",
+    "ronaldo": "989",
+    "messi": "937",
+    "ronaldoDetail": null,
+    "messiDetail": null,
+    "source": "Top-level senior matches. Data 13 December 2026.",
+    "note": "Includes the 12 Dec goal.",
+    "pages": [
+      "/",
+      "/goals/ronaldo",
+      "/goals/messi"
+    ],
+    "image": "/og/goals.png",
+    "alt": "Top-level career goals. Ronaldo 989, Messi 937. The GOAT Ledger.",
+    "tweet": "Top-level career goals. Ronaldo 989, Messi 937. The GOAT Ledger."
+  },
+  {
+    "id": "assists",
+    "title": "Top-level assists",
+    "label": "Assists",
+    "ronaldo": "319",
+    "messi": "468",
+    "ronaldoDetail": null,
+    "messiDetail": null,
+    "source": "Transfermarkt match feed. Data 13 December 2026.",
+    "note": null,
+    "pages": [
+      "/assists/ronaldo",
+      "/assists/messi"
+    ],
+    "image": "/og/assists.png",
+    "alt": "Top-level assists. Ronaldo 319, Messi 468. The GOAT Ledger.",
+    "tweet": "Top-level assists. Ronaldo 319, Messi 468. The GOAT Ledger."
+  },
+  {
+    "id": "appearances",
+    "title": "Top-level appearances",
+    "label": "Appearances",
+    "ronaldo": "1,349",
+    "messi": "1,187",
+    "ronaldoDetail": null,
+    "messiDetail": null,
+    "source": "Top-level matches played. Data 13 December 2026.",
+    "note": null,
+    "pages": [
+      "/records"
+    ],
+    "image": "/og/appearances.png",
+    "alt": "Top-level appearances. Ronaldo 1,349, Messi 1,187. The GOAT Ledger.",
+    "tweet": "Top-level appearances. Ronaldo 1,349, Messi 1,187. The GOAT Ledger."
+  },
+  {
+    "id": "trophies",
+    "title": "Senior team trophies",
+    "label": "Trophies",
+    "ronaldo": "35",
+    "messi": "45",
+    "ronaldoDetail": null,
+    "messiDetail": null,
+    "source": "Senior winning seasons. Data 13 December 2026.",
+    "note": "Youth golds are not included.",
+    "pages": [
+      "/trophies"
+    ],
+    "image": "/og/trophies.png",
+    "alt": "Senior team trophies. Ronaldo 35, Messi 45. The GOAT Ledger.",
+    "tweet": "Senior team trophies. Ronaldo 35, Messi 45. The GOAT Ledger."
+  },
+  {
+    "id": "ballons",
+    "title": "Ballons d’Or",
+    "label": "Ballons d’Or",
+    "ronaldo": "5",
+    "messi": "8",
+    "ronaldoDetail": null,
+    "messiDetail": null,
+    "source": "Wikipedia Ballon d’Or lines. Data 13 December 2026.",
+    "note": "Dream Team selections are not included.",
+    "pages": [
+      "/honours"
+    ],
+    "image": "/og/ballons.png",
+    "alt": "Ballons d’Or. Ronaldo 5, Messi 8. The GOAT Ledger.",
+    "tweet": "Ballons d’Or. Ronaldo 5, Messi 8. The GOAT Ledger."
+  },
+  {
+    "id": "hat-tricks",
+    "title": "Hat-tricks",
+    "label": "Hat-tricks",
+    "ronaldo": "56",
+    "messi": "53",
+    "ronaldoDetail": null,
+    "messiDetail": null,
+    "source": "Exactly three in a match. Data 13 December 2026.",
+    "note": null,
+    "pages": [
+      "/multi-goal-games",
+      "/hat-tricks"
+    ],
+    "image": "/og/hat-tricks.png",
+    "alt": "Hat-tricks. Ronaldo 56, Messi 53. The GOAT Ledger.",
+    "tweet": "Hat-tricks. Ronaldo 56, Messi 53. The GOAT Ledger."
+  },
+  {
+    "id": "head-to-head",
+    "title": "Head to head",
+    "label": "Wins, draws, losses",
+    "ronaldo": "11–9–16",
+    "messi": "16–9–11",
+    "ronaldoDetail": "21 goals · 1 assist",
+    "messiDetail": "22 goals · 12 assists",
+    "source": "Senior matches both played. Data 13 December 2026.",
+    "note": null,
+    "pages": [
+      "/head-to-head"
+    ],
+    "image": "/og/head-to-head.png",
+    "alt": "Head to head. Ronaldo 11–9–16, Messi 16–9–11. The GOAT Ledger.",
+    "tweet": "Head to head. Ronaldo 11–9–16, Messi 16–9–11. The GOAT Ledger."
+  },
+  {
+    "id": "big-games",
+    "title": "Champions League goals",
+    "label": "Goals",
+    "ronaldo": "140",
+    "messi": "129",
+    "ronaldoDetail": null,
+    "messiDetail": null,
+    "source": "UEFA Champions League, top-level log. Data 13 December 2026.",
+    "note": null,
+    "pages": [
+      "/big-games"
+    ],
+    "image": "/og/big-games.png",
+    "alt": "Champions League goals. Ronaldo 140, Messi 129. The GOAT Ledger.",
+    "tweet": "Champions League goals. Ronaldo 140, Messi 129. The GOAT Ledger."
+  },
+  {
+    "id": "road",
+    "title": "Road to 1,000",
+    "label": "To 1,000",
+    "ronaldo": "11",
+    "messi": "63",
+    "ronaldoDetail": "11 to 1,000",
+    "messiDetail": "63 to 1,000",
+    "source": "Top-level goals still needed. Data 13 December 2026.",
+    "note": null,
+    "pages": [
+      "/road-to-1000"
+    ],
+    "image": "/og/road.png",
+    "alt": "Road to 1,000. Ronaldo 11, Messi 63. The GOAT Ledger.",
+    "tweet": "Road to 1,000. Ronaldo 11, Messi 63. The GOAT Ledger."
+  },
+  {
+    "id": "race",
+    "title": "The race",
+    "label": "Cumulative goals",
+    "ronaldo": "989",
+    "messi": "937",
+    "ronaldoDetail": null,
+    "messiDetail": null,
+    "source": "Cumulative top-level goals. Data 13 December 2026.",
+    "note": null,
+    "pages": [
+      "/race"
+    ],
+    "image": "/og/race.png",
+    "alt": "The race. Ronaldo 989, Messi 937. The GOAT Ledger.",
+    "tweet": "The race. Ronaldo 989, Messi 937. The GOAT Ledger."
+  },
+  {
+    "id": "anatomy",
+    "title": "Non-penalty goals",
+    "label": "Non-penalty",
+    "ronaldo": "804",
+    "messi": "822",
+    "ronaldoDetail": null,
+    "messiDetail": null,
+    "source": "Goals that are not penalties. Data 13 December 2026.",
+    "note": null,
+    "pages": [
+      "/anatomy"
+    ],
+    "image": "/og/anatomy.png",
+    "alt": "Non-penalty goals. Ronaldo 804, Messi 822. The GOAT Ledger.",
+    "tweet": "Non-penalty goals. Ronaldo 804, Messi 822. The GOAT Ledger."
+  },
+  {
+    "id": "charts",
+    "title": "Goals in 2026",
+    "label": "2026",
+    "ronaldo": "32",
+    "messi": "41",
+    "ronaldoDetail": null,
+    "messiDetail": null,
+    "source": "Calendar year, from the top-level goal log. Data 13 December 2026.",
+    "note": "2026 is a partial year.",
+    "pages": [
+      "/charts"
+    ],
+    "image": "/og/charts.png",
+    "alt": "Goals in 2026. Ronaldo 32, Messi 41. The GOAT Ledger.",
+    "tweet": "Goals in 2026. Ronaldo 32, Messi 41. The GOAT Ledger."
+  },
+  {
+    "id": "compare",
+    "title": "Goals per match",
+    "label": "Per match",
+    "ronaldo": "0.733",
+    "messi": "0.789",
+    "ronaldoDetail": null,
+    "messiDetail": null,
+    "source": "Goals divided by appearances. Data 13 December 2026.",
+    "note": null,
+    "pages": [
+      "/compare"
+    ],
+    "image": "/og/compare.png",
+    "alt": "Goals per match. Ronaldo 0.733, Messi 0.789. The GOAT Ledger.",
+    "tweet": "Goals per match. Ronaldo 0.733, Messi 0.789. The GOAT Ledger."
+  }
+]

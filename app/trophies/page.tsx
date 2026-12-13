@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { TrophyRoom } from "@/components/Dashboards";
+import { ShareControl } from "@/components/ShareControl";
 import { honours, PLAYER_META, PLAYER_ORDER } from "@/lib/data";
+import { withCard } from "@/lib/share-meta";
 import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = withCard({
   title: "Trophies",
   description: "Team titles and individual awards from the Wikipedia honours sections, with the wording left intact.",
   alternates: { canonical: "/trophies/" },
   openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/trophies/` },
-};
+}, "trophies", "Senior team trophies. Ronaldo and Messi. The GOAT Ledger.");
 
 export default function Page() {
   return (
@@ -16,6 +18,7 @@ export default function Page() {
       <p className="kicker">Honours</p>
       <div className="section-head">
         <h2>Trophies</h2>
+        <ShareControl cardId="trophies" pathname="/trophies" />
       </div>
       <p className="lede">{honours.note} The badge counts every year written on a senior team honour. Youth sides stay in the season list.</p>
       <TrophyRoom />
