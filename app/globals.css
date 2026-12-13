@@ -250,6 +250,9 @@ button, select, input { font: inherit; color: inherit; }
   line-height: 1.5;
   text-transform: none;
 }
+.h2h-summary + .stat-note {
+  margin-bottom: 22px;
+}
 
 .chart-block { padding: 8px 0 20px; }
 .chart-head, .section-head, .ledger-head {
@@ -891,6 +894,27 @@ body:has(.hero-stage) .pitch-bloom { display: none; }
   .road-card { grid-template-columns: 88px 1fr; }
   .gauge { width: 88px; height: 88px; }
   .honour-timeline > li { grid-template-columns: 1fr; gap: 6px; }
+}
+@media (max-width: 640px) {
+  .road-board .road-card {
+    grid-template-columns: 1fr;
+    align-items: start;
+    gap: 18px;
+  }
+  .road-board .gauge {
+    width: 120px;
+    height: 120px;
+  }
+  .road-board .table-wrap {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .road-board .ledger-table.loose th,
+  .road-board .ledger-table.loose td {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
 }
 .method-note { margin-top: 36px; max-width: 68ch; }
 .method-note summary {
