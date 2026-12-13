@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AgeChart } from "@/components/AgeChart";
 import { CountUp } from "@/components/CountUp";
-import { Engraving } from "@/components/Engraving";
 import { RoadModule } from "@/components/RoadModule";
+import { BodyDonut, minutesPerGoal } from "@/components/Dashboards";
 import { useStatView } from "@/components/StatView";
 import { summary, viewStats, PLAYER_META, type PlayerId } from "@/lib/data";
 import { int, num } from "@/lib/format";
@@ -47,71 +47,55 @@ export function HomeView() {
   const source = options.find((option) => option.id === sourceId) ?? options[0];
   const { basis, rate } = useStatView();
   const ledgerSource = source.id === "ledger";
+  const gap = source.ronaldo - source.messi;
+  const goalMax = Math.max(source.ronaldo, source.messi, 1);
+
+  useEffect(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) return undefined;
+    const onScroll = () => {
+      const shift = Math.max(-10, Math.min(10, window.scrollY * 0.04));
+      document.querySelectorAll<HTMLElement>(".hero-portrait").forEach((node, index) => {
+        node.style.transform = `translateY(${index ? shift : -shift}px)`;
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <div className="page-home">
       <section className="hero-stage" aria-label="Career goals">
-        <div className="stadium" aria-hidden="true">
-          <img src="/bg/stadium.webp" alt="" width={1920} height={1180} fetchPriority="high" decoding="async" />
+        <div className="hero-board">
+          <HeroCard player="ronaldo" source={source} ledgerSource={ledgerSource} basis={basis} rate={rate} />
+          <div className="vs-ring" aria-label={`Goal gap ${gap}`}>
+            <span>Gap<strong>{gap > 0 ? `+${int(gap)}` : int(gap)}</strong></span>
+          </div>
+          <HeroCard player="messi" source={source} ledgerSource={ledgerSource} basis={basis} rate={rate} />
         </div>
-        <div className="guilloche left" aria-hidden="true"><Engraving /></div>
-        <div className="guilloche right" aria-hidden="true"><Engraving /></div>
-        <div className="hero-split">
+        <div className="pair-bars" aria-hidden="true">
+          <div className="pair-bar">
+            <i className="ron" style={{ width: `${(source.ronaldo / goalMax) * 100}%` }} />
+            <em>Goals</em>
+            <i className="mes" style={{ width: `${(source.messi / goalMax) * 100}%` }} />
+          </div>
+        </div>
+        <div className="dash-grid home-extra">
           {(["ronaldo", "messi"] as PlayerId[]).map((player) => (
-            <article key={player} className={`portrait portrait-${player}`}>
-              <picture>
-                <source
-                  type="image/avif"
-                  srcSet={`/photos/${player}-hero-v3-640.avif 640w, /photos/${player}-hero-v3-1100.avif 1100w`}
-                  sizes="(max-width: 800px) 100vw, 50vw"
-                />
-                <source
-                  type="image/webp"
-                  srcSet={`/photos/${player}-hero-v3-640.webp 640w, /photos/${player}-hero-v3-1100.webp 1100w`}
-                  sizes="(max-width: 800px) 100vw, 50vw"
-                />
-                <img
-                  src={`/photos/${player}-hero-v3-1100.webp`}
-                  alt={PLAYER_META[player].name}
-                  width={1100}
-                  height={player === "ronaldo" ? 1247 : 745}
-                  fetchPriority={player === "ronaldo" ? "high" : "low"}
-                  decoding="async"
-                />
-              </picture>
-              <div className="portrait-copy">
-                <div className="player-name">{PLAYER_META[player].name}</div>
-                <h1 className="display"><CountUp value={source[player]} /></h1>
-                <div className="goal-caption">
-                  <span>Top-level career goals</span>
-                  <span className="caption-rule" aria-hidden="true" />
-                </div>
-                {ledgerSource && basis === "np" ? (
-                  <div className="goal-sub">{int(viewStats.players[player].non_penalty)} non-penalty</div>
-                ) : null}
-                {ledgerSource && rate !== "total" ? (
-                  <div className="goal-sub">{num(careerNumber(player, basis, rate))} {rateLabel(rate)}</div>
-                ) : null}
+            <article key={player} className={`dash-card ${player}`}>
+              <h3>{PLAYER_META[player].short}</h3>
+              <div className="home-tiles">
+                <div><span className="label">Winning goals</span><b>{int(players[player].goals_winning)}</b></div>
+                <div><span className="label">Minutes / goal</span><b>{minutesPerGoal(player)}</b></div>
+                <div><span className="label">Goals + assists</span><b>{int(players[player].goals_top_level + players[player].assists_top_level)}</b></div>
+                <div><span className="label">3+ in a match</span><b>{int(players[player].hat_tricks)}</b></div>
               </div>
+              <BodyDonut player={player} />
             </article>
           ))}
-          <div className="vs-seal" aria-hidden="true">
-            <svg viewBox="0 0 88 88">
-              <circle cx="44" cy="44" r="36" fill="none" stroke="#C9A96E" strokeWidth="0.6" />
-              <circle cx="44" cy="44" r="30" fill="none" stroke="#C9A96E" strokeWidth="0.35" />
-              {Array.from({ length: 7 }, (_, index) => (
-                <ellipse key={index} cx="44" cy="44" rx={8 + index * 3.2} ry={5 + index * 2} fill="none" stroke="#C9A96E" strokeWidth="0.35" />
-              ))}
-              <text x="44" y="50" textAnchor="middle" fill="#C9A96E" fontSize="16" fontFamily="var(--font-display), Didot, serif" fontStyle="italic">vs</text>
-            </svg>
-          </div>
         </div>
         <div className="frame hero-foot">
-          <div className="stat-band">
-            <StatRow player="ronaldo" />
-            <div />
-            <StatRow player="messi" />
-          </div>
           <div className="hero-tools">
             <label>
               <span className="label">Goal source</span>
@@ -121,7 +105,6 @@ export function HomeView() {
                 ))}
               </select>
             </label>
-            <a className="open-ledger" href="#age">Open the ledger →</a>
           </div>
         </div>
       </section>
@@ -141,28 +124,48 @@ export function HomeView() {
   );
 }
 
-function StatRow({ player }: { player: PlayerId }) {
+function HeroCard({ player, source, ledgerSource, basis, rate }: {
+  player: PlayerId;
+  source: GoalOption;
+  ledgerSource: boolean;
+  basis: "all" | "np";
+  rate: "total" | "per90" | "per-match";
+}) {
   const row = players[player];
-  const { rate } = useStatView();
-  const assists = careerNumber(player, "all", rate, "assists");
-  const assistLabel = rate === "per90" ? "Assists / 90" : rate === "per-match" ? "Assists / match" : "Assists";
-  const stats = [
-    ["Appearances", row.appearances_top_level],
-    ["Trophies", player === "ronaldo" ? 35 : 45],
-    ["Ballon d’Or", player === "ronaldo" ? 5 : 8],
-  ] as const;
   return (
-    <div className={`stat-row stat-row-${player}`}>
-      <div className="stat">
-        <div className="label">{assistLabel}</div>
-        <b>{rate === "total" ? <CountUp value={row.assists_top_level} /> : num(assists)}</b>
-      </div>
-      {stats.map(([label, value]) => (
-        <div className="stat" key={label}>
-          <div className="label">{label}</div>
-          <b><CountUp value={value} /></b>
+    <article className={`hero-card ${player}`} onPointerMove={(event) => {
+      const rect = event.currentTarget.getBoundingClientRect();
+      event.currentTarget.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+      event.currentTarget.style.setProperty("--my", `${event.clientY - rect.top}px`);
+    }}>
+      <div className="hero-top">
+        <div className="hero-copy">
+          <p className="kicker">{player === "ronaldo" ? "Portugal" : "Argentina"}</p>
+          <h2>{PLAYER_META[player].short}</h2>
+          <p className="lede">{PLAYER_META[player].name}</p>
         </div>
-      ))}
-    </div>
+        <div className="hero-portrait">
+          <img src={`/players/${player}-cutout-glow.webp`} alt="" width={480} height={640} />
+        </div>
+      </div>
+      <div className="hero-stats">
+        <div className="hero-stat">
+          <b><CountUp value={ledgerSource && basis === "np" ? viewStats.players[player].non_penalty : source[player]} /></b>
+          <span className="label">{ledgerSource && basis === "np" ? "Non-penalty goals" : "Top-level goals"}</span>
+          {ledgerSource && rate !== "total" ? <span className="label">{num(careerNumber(player, basis, rate))} {rateLabel(rate)}</span> : null}
+        </div>
+        <div className="hero-stat">
+          <b><CountUp value={row.assists_top_level} /></b>
+          <span className="label">Assists</span>
+          <span className="label">{int(row.appearances_top_level)} apps</span>
+        </div>
+      </div>
+      <div className="hero-mini">
+        <div><span className="label">Appearances</span><b>{int(row.appearances_top_level)}</b></div>
+        <div><span className="label">Penalties</span><b>{int(row.goals_penalty)}</b></div>
+        <div><span className="label">Minutes</span><b>{int(row.minutes_top_level)}</b></div>
+      </div>
+    </article>
   );
 }
+

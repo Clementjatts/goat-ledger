@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { AgeChart } from "@/components/AgeChart";
 import { ChartFigures } from "@/components/ChartFigures";
 import { Portrait } from "@/components/Portrait";
+import anatomy from "@/data/generated/anatomy.json";
+import { BodyDonut, CategoryBars, InternationalBars, YearChart } from "@/components/Dashboards";
+import { PartnerStars } from "@/components/V6Features";
 import { summary, PLAYER_META, PLAYER_ORDER } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 
@@ -23,6 +26,27 @@ export default function Page() {
           <Portrait player="messi" size={72} />
         </div>
       </div>
+      <div className="dash-grid">
+        <YearChart />
+        <CategoryBars />
+        <article className="dash-card donut-pair">
+          <h3>Body part</h3>
+          <div className="vs-donuts">
+            <BodyDonut player="ronaldo" />
+            <span>VS</span>
+            <BodyDonut player="messi" />
+          </div>
+          <table className="ledger-table loose">
+            <thead><tr><th>Part</th><th>Ronaldo</th><th>Messi</th></tr></thead>
+            <tbody>
+              {(["left", "right", "header", "other", "not_named"] as const).map((key) => (
+                <tr key={key}><td>{key.replace("_", " ")}</td><td>{anatomy.players.ronaldo.body[key]}</td><td>{anatomy.players.messi.body[key]}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </article>
+        <InternationalBars />
+      </div>
       <AgeChart />
       <ChartFigures />
       <h2 className="ledger-title" style={{ fontSize: "2rem", marginTop: 40 }} id="partners">Partners</h2>
@@ -34,6 +58,7 @@ export default function Page() {
           return (
             <section key={player}>
               <h3 className={tone}>{PLAYER_META[player].name}</h3>
+              <PartnerStars player={player} />
               <h4 className="label">Set up his goals</h4>
               <table className="ledger-table loose">
                 <thead><tr><th>Player</th><th>Goals</th></tr></thead>

@@ -26,7 +26,7 @@ export default function Page() {
       <p className="kicker">Claims vs facts</p>
       <div className="section-head"><h2>The claim, then the count.</h2></div>
       {claims.map((claim) => (
-        <article className="panel" key={claim.id} id={claim.id}>
+        <article className="panel dash-card claim-card" key={claim.id} id={claim.id}>
           <div className="label">Claims vs facts</div>
           <blockquote>“{claim.statement}”</blockquote>
           {claim.id === "penalties" ? <PenaltyBars /> : null}
@@ -55,7 +55,7 @@ function Verdict({ name, tone, verdict }: { name: string; tone: string; verdict:
       <div className={`label ${tone}`}>{name}</div>
       <div className="seal" style={{ marginTop: 8 }}>
         <span>Verdict</span>
-        <strong>{VERDICT[verdict] || verdict}</strong>
+        <strong className={`verdict verdict-${verdict.replace(/\s+/g, "-")}`}>{VERDICT[verdict] || verdict}</strong>
       </div>
     </div>
   );
@@ -75,7 +75,7 @@ function PenaltyBars() {
             <div className="meter" aria-hidden="true"><i style={{ width: `${(1 - share) * 100}%` }} /></div>
             <div className="display" style={{ fontSize: "2.4rem" }}>{int(other)} <span className="label">({Math.round((1 - share) * 100)}%)</span></div>
             <div className="label" style={{ marginTop: 8 }}>Penalty goals {int(row.goals_penalty)} ({Math.round(share * 100)}%)</div>
-            <div className="meter" aria-hidden="true"><i style={{ width: `${share * 100}%`, background: "var(--oxblood)" }} /></div>
+            <div className="meter" aria-hidden="true"><i style={{ width: `${share * 100}%`, background: index === 0 ? "#F6AE00" : "#00D8F6" }} /></div>
           </div>
         );
       })}

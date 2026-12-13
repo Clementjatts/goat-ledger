@@ -7,14 +7,13 @@ import { coverageLine } from "@/lib/stats";
 
 export default function Page() {
   const [player, setPlayer] = useState<PlayerId>("ronaldo");
+  const [section, setSection] = useState("all");
   const [query, setQuery] = useState("");
   const pack = records.players[player];
   const items = useMemo(() => {
     const needle = query.trim().toLowerCase();
     return pack.items.filter((item) => !needle || `${item.section} ${item.text}`.toLowerCase().includes(needle));
   }, [pack.items, query]);
-  const sections = [...new Set(items.map((item) => item.section))];
-
   return (
     <div className="frame page">
       <p className="kicker">Records</p>
@@ -26,6 +25,36 @@ export default function Page() {
           ))}
         </div>
       </div>
+      <div className="scoreboard">
+        {PLAYER_ORDER.map((id) => (
+          <article key={id} className={`dash-card ${id}`}>
+            <p className="kicker">{PLAYER_META[id].short}</p>
+            <b>{records.players[id].items.length}</b>
+            <span>Quoted record lines</span>
+          </article>
+        ))}
+      </div>
+      <div className="records-layout">
+        <nav className="cat-rail" aria-label="Record sections">
+          <button type="button" aria-pressed={section === "all"} onClick={() => setSection("all")}>All</button>
+          {[...new Set(pack.items.map((item) => item.section))].map((name) => (
+            <button key={name} type="button" aria-pressed={section === name} onClick={() => setSection(name)}>{name}</button>
+          ))}
+        </nav>
+        <div className="record-grid">
+          {items.filter((item) => section === "all" || item.section === section).map((item) => {
+            const badge = item.text.match(/:\s*([\d,]+(?:\.\d+)?)/)?.[1] || "★";
+            return (
+              <article key={`${item.section}-${item.text}`} className={`record-tile ${player}`}>
+                <h3>{item.text.split(":")[0]}</h3>
+                <b>{badge}</b>
+                <p>{item.text}</p>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+      <details className="how-counted"><summary>How this is counted</summary>
       <p className="lede">{records.note}</p>
       <RecordStrip />
       <p className="stat-note">
@@ -35,19 +64,10 @@ export default function Page() {
         {pack.updated ? `Wikipedia marks this section updated ${pack.updated}. Figures inside it can lag the 13 December 2026 goal log. ` : "This section had no Updated template on the copy retrieved 13 December 2026. "}
         <a className="watch" href={pack.source_url}>Source ▸</a>
       </p>
+      </details>
       <div className="filters">
         <input className="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search records" aria-label="Search records" />
       </div>
-      {sections.map((section) => (
-        <section className="record-section" key={section}>
-          <h2>{section}</h2>
-          <ul>
-            {items.filter((item) => item.section === section).map((item) => (
-              <li key={`${section}-${item.text}`}>{item.text}</li>
-            ))}
-          </ul>
-        </section>
-      ))}
     </div>
   );
 }

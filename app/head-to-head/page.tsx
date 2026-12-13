@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { MethodNote } from "@/components/MethodNote";
+import { Scoreboard, VenueSplit, CategoryBars } from "@/components/Dashboards";
+import { MeetingWall } from "@/components/V6Features";
 import { headToHead } from "@/lib/data";
 import { int, prettyDate } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
@@ -25,6 +27,11 @@ export default function Page() {
       <p className="kicker">Compare</p>
       <div className="section-head"><h2>Head to head.</h2></div>
       <p className="lede">Every senior match in which both played, from the two logs.</p>
+      <Scoreboard />
+      <div className="dash-grid">
+        <CategoryBars />
+        <VenueSplit />
+      </div>
       <div className="h2h-summary">
         <article>
           <p className="kicker">Meetings</p>
@@ -84,6 +91,7 @@ export default function Page() {
         </ol>
       </div>
       <h2 className="ledger-title" style={{ fontSize: "2rem", marginTop: 36 }}>Every meeting</h2>
+      <MeetingWall />
       <div className="table-wrap has-stack">
         <table className="ledger-table">
           <thead>

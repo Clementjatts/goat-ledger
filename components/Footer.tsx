@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { PhotoCredit } from "@/components/PhotoCredit";
-import { PHOTO_CREDITS } from "@/lib/credits";
 import { path, RETRIEVED_ON } from "@/lib/site";
 
 export function Footer() {
@@ -31,14 +29,7 @@ export function Footer() {
         {" · "}
         <Link className="text-link" href={path("/cards")}>Share cards</Link>
       </nav>
-      <p className="photo-credit">
-        {PHOTO_CREDITS.map((credit, index) => (
-          <span key={credit.title}>
-            <PhotoCredit credit={credit} prefix={index > 0 ? " " : ""} />
-          </span>
-        ))}
-        {" Derivatives of CC BY-SA photographs are shared under CC BY-SA."}
-      </p>
+      <p className="photo-credit">Player illustrations are AI-generated artwork. The GOAT Ledger is not affiliated with either player.</p>
     </footer>
   );
 }

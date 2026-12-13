@@ -13,7 +13,7 @@ export function RaceChart() {
   const { basis } = useStatView();
   const [series, setSeries] = useState<Series>("goals");
   const [axis, setAxis] = useState<Axis>("age");
-  const [index, setIndex] = useState(9999);
+  const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [reduced, setReduced] = useState(false);
 
@@ -28,6 +28,24 @@ export function RaceChart() {
   const points = useMemo(() => buildPoints(axis, series, basis), [axis, series, basis]);
   const maxIndex = Math.max(0, points.length - 1);
   const safeIndex = Math.min(index, maxIndex);
+
+  useEffect(() => {
+    if (reduced) {
+      setIndex(9999);
+      return undefined;
+    }
+    setIndex(0);
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 1400);
+      const eased = 1 - (1 - t) ** 3;
+      setIndex(Math.round(maxIndex * eased));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [reduced, maxIndex, axis, series]);
 
   useEffect(() => {
     if (!playing || reduced) return undefined;
@@ -70,13 +88,25 @@ export function RaceChart() {
             <text x="0" y={y(tick) + 4}>{tick}</text>
           </g>
         ))}
-        <path d={pathFor("ronaldo")} fill="none" stroke="#7A1E22" strokeWidth="1.8" />
-        <path d={pathFor("messi")} fill="none" stroke="#4B6A8A" strokeWidth="1.8" />
+        <path d={pathFor("ronaldo")} fill="none" stroke="#F6AE00" strokeWidth="2.5" />
+        <path d={pathFor("messi")} fill="none" stroke="#00D8F6" strokeWidth="2.5" />
+        {points.map((point, index) => {
+          if (axis !== "age" || index > safeIndex) return null;
+          const age = Number(point.label.replace(/\D/g, ""));
+          if (![20, 25, 30, 35, 40].includes(age)) return null;
+          return (
+            <g key={age}>
+              <circle cx={x(index)} cy={y(point.ronaldo)} r="4" fill="#F6AE00" />
+              <circle cx={x(index)} cy={y(point.messi)} r="4" fill="#00D8F6" />
+              <text x={x(index)} y={height - 6} textAnchor="middle" fill="#D8DEE4" fontSize="10">{age}</text>
+            </g>
+          );
+        })}
         {current ? (
           <>
             <line x1={x(safeIndex)} x2={x(safeIndex)} y1={pad.t} y2={height - pad.b} stroke="#C9A96E" strokeOpacity="0.45" />
-            <circle cx={x(safeIndex)} cy={y(current.ronaldo)} r="3.2" fill="#7A1E22" />
-            <circle cx={x(safeIndex)} cy={y(current.messi)} r="3.2" fill="#4B6A8A" />
+            <circle cx={x(safeIndex)} cy={y(current.ronaldo)} r="3.2" fill="#F6AE00" />
+            <circle cx={x(safeIndex)} cy={y(current.messi)} r="3.2" fill="#00D8F6" />
           </>
         ) : null}
       </svg>
@@ -91,7 +121,7 @@ export function RaceChart() {
           onChange={(event) => { setPlaying(false); setIndex(Number(event.target.value)); }}
         />
       </label>
-      <p className="race-readout" aria-live="polite">
+      <p className="race-readout tooltip-card" aria-live="polite">
         {current ? (
           <>
             <span>{current.label}</span>

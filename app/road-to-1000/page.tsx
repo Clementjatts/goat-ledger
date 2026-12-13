@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { MethodNote } from "@/components/MethodNote";
 import { FixtureNote, RoadModule } from "@/components/RoadModule";
+import { SegmentRing } from "@/components/Dashboards";
 import { road } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 
@@ -20,6 +21,10 @@ export default function Page() {
         <h2>{reached ? "The 1,000th goal." : "Road to 1,000."}</h2>
       </div>
       <p className="lede">How many top-level goals remain, at the rates already in the log.</p>
+      <div className="columns">
+        <SegmentRing player="ronaldo" />
+        <SegmentRing player="messi" />
+      </div>
       <RoadModule />
       <div className="columns">
         <section>
