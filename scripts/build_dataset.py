@@ -47,6 +47,7 @@ competition and date. This script never writes a YouTube video id.
 from __future__ import annotations
 
 import csv
+import http.client
 import json
 import re
 import time
@@ -67,7 +68,7 @@ from match_events import fetch_events
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "data" / "cache"
 OUT = ROOT / "data" / "generated"
-RETRIEVED_ON = "2026-12-12"
+RETRIEVED_ON = "2026-12-13"
 UA = "TheGOATLedger/1.0 (career records dataset; local research build)"
 
 PLAYERS = {
@@ -261,7 +262,7 @@ def fetch(url: str, cache_name: str, accept: str = "*/*") -> bytes:
                 data = response.read()
             path.write_bytes(data)
             return data
-        except (urllib.error.URLError, TimeoutError) as exc:
+        except (urllib.error.URLError, TimeoutError, http.client.HTTPException, ConnectionError, OSError) as exc:
             last = exc
             time.sleep(1.5 * (attempt + 1))
     raise RuntimeError(f"Failed to fetch {url}: {last}")

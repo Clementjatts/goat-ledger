@@ -2,7 +2,7 @@
 
 Sourced career records for Cristiano Ronaldo and Lionel Messi. The static site is meant to be served at [https://goat.clementadegbenro.com](https://goat.clementadegbenro.com).
 
-Goal and assist rows come from Transfermarkt, retrieved 12 December 2026. Published totals that use another definition are kept beside them. See `scripts/README.md` to refresh the data.
+Goal and assist rows come from Transfermarkt, retrieved 13 December 2026. Published totals that use another definition are kept beside them. See `scripts/README.md` to refresh the data.
 
 ## Refresh and build
 
