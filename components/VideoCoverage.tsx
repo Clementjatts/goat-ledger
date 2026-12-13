@@ -16,9 +16,16 @@ type Block = {
   by_tier: Record<string, number>;
 };
 
+function percent(block: Block): number {
+  return block.total ? Math.round((block.video / block.total) * 100) : 0;
+}
+
 function figure(block: Block): string {
-  const pct = block.total ? Math.round((block.video / block.total) * 100) : 0;
-  return `${int(block.video)} of ${pluralise(block.total, "match")} (${pct}%)`;
+  return `${int(block.video)} of ${pluralise(block.total, "match")} (${percent(block)}%)`;
+}
+
+function shortFigure(block: Block): string {
+  return `${int(block.video)} of ${int(block.total)} (${percent(block)}%)`;
 }
 
 function TierColumn({ block, player }: { block: Block; player: "ronaldo" | "messi" }) {
@@ -44,27 +51,30 @@ export function VideoCoverage({ detail = false }: { detail?: boolean }) {
   const ronaldo = coverage.ronaldo;
   const messi = coverage.messi;
   return (
-    <section className="video-coverage" aria-label="Video coverage. Partial coverage.">
+    <section className={detail ? "video-coverage is-detail" : "video-coverage is-compact"} aria-label="Video coverage. Partial coverage.">
       <div className="video-coverage-line">
         <span className="video-coverage-label">Video coverage</span>
         <div className="video-coverage-players">
-          <div className="cov-player cov-ronaldo">
+          <p className="cov-player cov-ronaldo">
             <span className="cov-name">Ronaldo</span>
-            <span className="cov-figure">{figure(ronaldo)}</span>
-          </div>
-          <div className="cov-player cov-messi">
+            <span className="cov-figure">{shortFigure(ronaldo)}</span>
+          </p>
+          <p className="cov-player cov-messi">
             <span className="cov-name">Messi</span>
-            <span className="cov-figure">{figure(messi)}</span>
-          </div>
+            <span className="cov-figure">{shortFigure(messi)}</span>
+          </p>
         </div>
         <span className="cov-partial">Partial coverage</span>
       </div>
-      {detail ? <VideoSourceTable /> : (
-        <div className="tier-bars">
-          <TierColumn block={ronaldo} player="ronaldo" />
-          <TierColumn block={messi} player="messi" />
-        </div>
-      )}
+      {detail ? (
+        <>
+          <div className="tier-bars">
+            <TierColumn block={ronaldo} player="ronaldo" />
+            <TierColumn block={messi} player="messi" />
+          </div>
+          <VideoSourceTable />
+        </>
+      ) : null}
     </section>
   );
 }

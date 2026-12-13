@@ -11,6 +11,11 @@ export type Watch = {
   clip_type?: string | null;
 };
 
+function watchTip(watch: Watch, premier: boolean): string {
+  const account = premier ? "A free premierleague.com account may be needed" : "";
+  return [watch.label, watch.title, watch.evidence, account].filter(Boolean).join(" · ");
+}
+
 export function WatchMark({ watch }: { watch: Watch }) {
   if (watch.kind !== "video" || !watch.url) {
     return (
@@ -19,20 +24,16 @@ export function WatchMark({ watch }: { watch: Watch }) {
       </span>
     );
   }
-  const tip = [watch.label, watch.title, watch.evidence].filter(Boolean).join(" · ");
   const premier = watch.url.includes("premierleague.com");
   const tier = watch.tier || 4;
+  const tip = watchTip(watch, premier);
   return (
     <span className="watch-mark">
       <a className="watch" href={watch.url} target="_blank" rel="noopener noreferrer" title={tip || undefined}>
         Watch ▸
       </a>
       {watch.chip ? (
-        <span className={`source-chip tier-${tier}`} title={watch.tier_label || undefined}>{watch.chip}</span>
-      ) : null}
-      {watch.label ? <span className="watch-label">{watch.label}</span> : null}
-      {premier ? (
-        <span className="watch-hint">A free premierleague.com account may be needed</span>
+        <span className={`source-chip tier-${tier}`} title={watch.tier_label || watch.chip}>{watch.chip}</span>
       ) : null}
     </span>
   );

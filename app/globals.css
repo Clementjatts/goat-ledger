@@ -151,6 +151,11 @@ button, select, input { font: inherit; color: inherit; }
   font-size: 1.25rem;
   line-height: 1.45;
 }
+.ledger-ident > div { min-width: 0; }
+.ledger-ident .lede {
+  max-width: 100%;
+  overflow-wrap: break-word;
+}
 
 .hero {
   display: grid;
