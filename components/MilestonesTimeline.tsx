@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { LEDGER_PAGE_SIZE, LedgerPager, useLedgerPage } from "@/components/LedgerPager";
 import { MethodNote } from "@/components/MethodNote";
 import { int, longDate, prettyDate, score, teamShort } from "@/lib/format";
-import { groupSpine } from "@/lib/milestones.mjs";
+import { groupSpine, momentCounts } from "@/lib/milestones.mjs";
 
 type Kind = "all" | "goal" | "trophy" | "ballon" | "debut";
 
@@ -61,15 +61,16 @@ export function MilestonesTimeline({ model }: { model: Model }) {
   const pageCount = Math.max(1, Math.ceil(rows.length / LEDGER_PAGE_SIZE));
   const paging = useLedgerPage(kind, pageCount, true);
   const slice = rows.slice(paging.start, paging.start + LEDGER_PAGE_SIZE);
-  const counts = countKinds(model.events);
+  const counts = useMemo(() => momentCounts(model.events) as Record<Kind, number>, [model.events]);
 
   return (
     <div data-ledger-root>
       <p className="lede">Ronaldo on the left, in gold. Messi on the right, in cyan. One date spine between them.</p>
+      <p className="stat-note">{`${int(model.events.length)} marks share ${int(counts.all)} dates. The filters count dates, and every mark stays on its date.`}</p>
       <div className="toggles same-age-toggles" role="group" aria-label="Which milestones are shown">
         {FILTERS.map(([id, label]) => (
           <button key={id} type="button" aria-pressed={kind === id} onClick={() => setKind(id)}>
-            {`${label} ${int(id === "all" ? model.events.length : counts[id])}`}
+            {`${label} ${int(counts[id])}`}
           </button>
         ))}
       </div>
@@ -159,11 +160,3 @@ function kindLabel(kind: Milestone["kind"]) {
   return "Debut";
 }
 
-function countKinds(events: Milestone[]) {
-  return {
-    goal: events.filter((event) => event.kind === "goal").length,
-    trophy: events.filter((event) => event.kind === "trophy").length,
-    ballon: events.filter((event) => event.kind === "ballon").length,
-    debut: events.filter((event) => event.kind === "debut").length,
-  };
-}

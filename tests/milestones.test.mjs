@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { buildMilestones, groupSpine, seasonMatches } from "../lib/milestones.mjs";
+import { buildMilestones, groupSpine, momentCounts, seasonMatches } from "../lib/milestones.mjs";
 
 const summary = JSON.parse(readFileSync("data/generated/summary.json", "utf8"));
 const goals = {
@@ -100,6 +100,20 @@ test("debuts are the first club match and the first international", () => {
     assert.ok(debuts.every((event) => event.competition));
     assert.ok(debuts.every((event) => event.partial === !event.opponent));
   }
+});
+
+test("each filter count equals the paged spine total, and no mark is dropped", () => {
+  const counts = momentCounts(model.events);
+  for (const kind of ["all", "goal", "trophy", "ballon", "debut"]) {
+    const filtered = kind === "all" ? model.events : model.events.filter((event) => event.kind === kind);
+    const rows = groupSpine(filtered);
+    const shown = rows.flatMap((row) => [...row.ronaldo, ...row.messi]);
+    assert.equal(counts[kind], rows.length, kind);
+    assert.equal(shown.length, filtered.length, kind);
+    assert.deepEqual(shown.map((event) => event.id).sort(), filtered.map((event) => event.id).sort());
+  }
+  assert.equal(counts.all, 103);
+  assert.equal(model.events.length, 119);
 });
 
 test("the spine keeps Ronaldo on the left and Messi on the right", () => {
