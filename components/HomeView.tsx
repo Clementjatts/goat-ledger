@@ -7,7 +7,7 @@ import { RoadModule } from "@/components/RoadModule";
 import { BodyDonut, minutesPerGoal } from "@/components/Dashboards";
 import { useStatView } from "@/components/StatView";
 import { summary, viewStats, PLAYER_META, type PlayerId } from "@/lib/data";
-import { int, num } from "@/lib/format";
+import { int, num, pluralise } from "@/lib/format";
 import { careerNumber, coverageLine, rateLabel } from "@/lib/stats";
 
 type GoalOption = {
@@ -160,7 +160,7 @@ function HeroCard({ player, source, ledgerSource, basis, rate }: {
           {" "}
           <span className="label">Assists</span>
           {" "}
-          <span className="stat-caption">{int(row.appearances_top_level)} apps</span>
+          <span className="stat-caption">{pluralise(row.appearances_top_level, "app")}</span>
         </div>
       </div>
       <div className="hero-mini">

@@ -7,7 +7,7 @@ import { LEDGER_PAGE_SIZE, LedgerPager, LedgerStage, PageRail, useLedgerPage } f
 import { Portrait } from "@/components/Portrait";
 import { TeamChip } from "@/components/TeamChip";
 import { PLAYER_META, type PlayerId } from "@/lib/data";
-import { prettyDate, score, teamShort } from "@/lib/format";
+import { noun, pluralise, prettyDate, score, teamShort } from "@/lib/format";
 
 type Kind = "brace" | "hat_trick" | "four_plus";
 type Tab = Kind | "all";
@@ -207,7 +207,7 @@ export function MultiGoalGames() {
         </LedgerStage>
         <LedgerPager noun="Matches" page={paging.page} pageCount={pageCount} total={listed.length} onPage={paging.go} compact />
       </div>
-      <p className="stat-note">{listed.length} {PLAYER_META[player].name} matches in this band. Watch opens a YouTube search, not a verified clip.</p>
+      <p className="stat-note">{listed.length} {PLAYER_META[player].name} {noun(listed.length, "match")} in this band. Watch opens a YouTube search, not a verified clip.</p>
 
       <BunchBoard games={tallyGames} />
     </div>
@@ -291,7 +291,7 @@ function BunchTile({ game }: { game: Game }) {
         <time dateTime={game.date}>{prettyDate(game.date)}</time>
         <TeamChip name={game.opponent} tone={game.player} />
       </header>
-      <span className="pips" aria-label={`${game.goals} goals`}>
+      <span className="pips" aria-label={pluralise(game.goals, "goal")}>
         {Array.from({ length: Math.min(game.goals, 6) }, (_, index) => <i key={index} />)}
         {game.goals > 6 ? <b>+{game.goals - 6}</b> : null}
       </span>

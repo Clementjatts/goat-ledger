@@ -1,3 +1,4 @@
+import { noun } from "@/lib/format";
 import { viewStats } from "@/lib/data";
 import type { PlayerId } from "@/lib/data";
 
@@ -20,7 +21,7 @@ export function careerNumber(player: PlayerId, basis: GoalBasis, rate: RateMode,
 
 export function coverageLine(player: PlayerId): string {
   const row = viewStats.players[player];
-  return `Minutes known for ${row.minutes_known.toLocaleString("en-GB")} of ${row.matches.toLocaleString("en-GB")} top-level matches.`;
+  return `Minutes known for ${row.minutes_known.toLocaleString("en-GB")} of ${row.matches.toLocaleString("en-GB")} top-level ${noun(row.matches, "match")}.`;
 }
 
 export function rateLabel(rate: RateMode): string {

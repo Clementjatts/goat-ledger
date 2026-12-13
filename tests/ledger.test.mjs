@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 
 const summary = JSON.parse(readFileSync("data/generated/summary.json", "utf8"));
@@ -24,6 +25,25 @@ test("watch links are searches, not video ids", () => {
   const sample = goals.slice(0, 40);
   assert.ok(sample.every((row) => row.watch.kind === "youtube_search"));
   assert.ok(sample.every((row) => !String(row.watch.url).includes("watch?v=")));
+});
+
+test("a count of one uses the singular", () => {
+  const pattern = /\b1 (goals|assists|matches|meetings|apps|appearances|hat-tricks|trophies|wins|draws|penalties)\b/;
+  const hits = [];
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) {
+        walk(path);
+        continue;
+      }
+      if (!/\.(html|txt|js|json|css|mjs)$/.test(name)) continue;
+      const text = readFileSync(path, "utf8");
+      if (pattern.test(text)) hits.push(path);
+    }
+  };
+  walk("out");
+  assert.deepEqual(hits, []);
 });
 
 test("the December goal is in the log", () => {

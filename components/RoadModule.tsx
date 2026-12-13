@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { road, type PlayerId } from "@/lib/data";
-import { int, prettyDate } from "@/lib/format";
+import { int, noun, pluralise, prettyDate } from "@/lib/format";
 import { path } from "@/lib/site";
 
 function Gauge({ value, total, tone }: { value: number; total: number; tone: string }) {
@@ -57,7 +57,7 @@ export function RoadModule({ compact = false }: { compact?: boolean }) {
                 {row.reached
                   ? "The total is already at the milestone. The rates below are the recent scoring record, not a forecast."
                   : low != null && high != null
-                    ? `At the recent rates, that is ${low === high ? `${int(low)} matches` : `${int(low)} to ${int(high)} matches`}.`
+                    ? `At the recent rates, that is ${low === high ? pluralise(low, "match") : `${int(low)} to ${int(high)} ${noun(high, "match")}`}.`
                     : "None of the recent windows has a scoring rate, so there is no match projection."}
                 {" "}
                 {row.fixtures.available && row.fixtures.date_low

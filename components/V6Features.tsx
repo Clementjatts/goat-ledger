@@ -2,34 +2,33 @@
 
 import anatomy from "@/data/generated/anatomy.json";
 import { headToHead, road, summary, type PlayerId } from "@/lib/data";
-import { int, prettyDate } from "@/lib/format";
+import { int, noun, pluralise, prettyDate } from "@/lib/format";
 
 export function MeetingWall() {
   return (
     <div className="meeting-wall" aria-label="All meetings">
       {headToHead.meetings.map((row) => {
-        const tone = (side: "ronaldo" | "messi") => row.winner === side ? "is-win" : row.winner === "draw" ? "is-draw" : "is-quiet";
+        const winner = row.winner || "draw";
+        const result = winner === "draw" ? "Draw" : winner === "ronaldo" ? "Ronaldo" : "Messi";
+        const side = (player: "ronaldo" | "messi") => winner === "draw" || winner === player ? "" : "is-quiet";
         return (
-          <div className="meeting-row" key={`${row.date}-${row.competition_id}`}>
-            <article className={`meeting-tile ronaldo ${tone("ronaldo")}`}>
+          <article className={`meeting-line ${winner}`} key={`${row.date}-${row.competition_id}`}>
+            <span className={`line ronaldo ${side("ronaldo")}`}>
+              {pluralise(row.ronaldo.goals, "goal")} · {pluralise(row.ronaldo.assists, "assist")}
+            </span>
+            {" "}
+            <span className="meeting-mid">
               <span className="label">{prettyDate(row.date)}</span>
               {" "}
-              <strong>Ronaldo</strong>
-              {" "}
-              <span>{row.ronaldo.goals} goals · {row.ronaldo.assists} assists</span>
+              <strong>{result}</strong>
               {" "}
               <span>{row.competition}</span>
-            </article>
-            <article className={`meeting-tile messi ${tone("messi")}`}>
-              <span className="label">{prettyDate(row.date)}</span>
-              {" "}
-              <strong>Messi</strong>
-              {" "}
-              <span>{row.messi.goals} goals · {row.messi.assists} assists</span>
-              {" "}
-              <span>{row.competition}</span>
-            </article>
-          </div>
+            </span>
+            {" "}
+            <span className={`line messi ${side("messi")}`}>
+              {pluralise(row.messi.goals, "goal")} · {pluralise(row.messi.assists, "assist")}
+            </span>
+          </article>
         );
       })}
     </div>
@@ -59,7 +58,7 @@ export function MilestoneRing({ player }: { player: PlayerId }) {
       </svg>
       <figcaption className="stat-note">
         {low != null && high != null
-          ? `At the recent windows, that is ${low === high ? int(low) : `${int(low)}–${int(high)}`} matches. Not a calendar date.`
+          ? `At the recent windows, that is ${low === high ? pluralise(low, "match") : `${int(low)}–${int(high)} ${noun(high, "match")}`}. Not a calendar date.`
           : "No scoring rate in the recent windows, so there is no match range."}
       </figcaption>
     </figure>

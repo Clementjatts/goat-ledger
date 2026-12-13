@@ -3,7 +3,7 @@ import { MethodNote } from "@/components/MethodNote";
 import { Scoreboard, VenueSplit, CategoryBars } from "@/components/Dashboards";
 import { MeetingWall } from "@/components/V6Features";
 import { headToHead } from "@/lib/data";
-import { int, prettyDate } from "@/lib/format";
+import { int, noun, pluralise, prettyDate } from "@/lib/format";
 import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -36,7 +36,7 @@ export default function Page() {
         <article className="name-ronaldo">
           <p className="kicker">Ronaldo</p>
           <b>{summary.ronaldo.wins}–{summary.ronaldo.draws}–{summary.ronaldo.losses}</b>
-          <span>{int(summary.ronaldo.goals)} goals · {int(summary.ronaldo.assists)} assists</span>
+          <span>{pluralise(summary.ronaldo.goals, "goal")} · {pluralise(summary.ronaldo.assists, "assist")}</span>
         </article>
         <article>
           <p className="kicker">Meetings</p>
@@ -45,7 +45,7 @@ export default function Page() {
         <article className="name-messi">
           <p className="kicker">Messi</p>
           <b>{summary.messi.wins}–{summary.messi.draws}–{summary.messi.losses}</b>
-          <span>{int(summary.messi.goals)} goals · {int(summary.messi.assists)} assists</span>
+          <span>{pluralise(summary.messi.goals, "goal")} · {pluralise(summary.messi.assists, "assist")}</span>
         </article>
       </div>
       <p className="stat-note">The record is wins, draws and losses from that player’s side. One player’s win is the other’s loss.</p>
@@ -83,9 +83,9 @@ export default function Page() {
         <ol className="ledger-stack">
           {summary.by_competition.map((row) => (
             <li key={row.id}>
-              <div className="stack-top"><span>{row.name}</span><span>{row.matches} matches</span></div>
-              <div className="stack-mid"><span className="name-ronaldo">Ronaldo</span><span>{row.ronaldo_wins} wins · {row.ronaldo_goals} goals · {row.ronaldo_assists} assists</span></div>
-              <div className="stack-bot"><span className="name-messi">Messi</span><span>{row.messi_wins} wins · {row.messi_goals} goals · {row.messi_assists} assists</span></div>
+              <div className="stack-top"><span>{row.name}</span><span>{pluralise(row.matches, "match")}</span></div>
+              <div className="stack-mid"><span className="name-ronaldo">Ronaldo</span><span>{pluralise(row.ronaldo_wins, "win")} · {pluralise(row.ronaldo_goals, "goal")} · {pluralise(row.ronaldo_assists, "assist")}</span></div>
+              <div className="stack-bot"><span className="name-messi">Messi</span><span>{pluralise(row.messi_wins, "win")} · {pluralise(row.messi_goals, "goal")} · {pluralise(row.messi_assists, "assist")}</span></div>
             </li>
           ))}
         </ol>
@@ -110,8 +110,8 @@ export default function Page() {
                 <td>{prettyDate(row.date)}</td>
                 <td>{row.competition}</td>
                 <td>{row.score ?? "—"}</td>
-                <td>{row.ronaldo.goals} goals, {row.ronaldo.assists} assists</td>
-                <td>{row.messi.goals} goals, {row.messi.assists} assists</td>
+                <td>{pluralise(row.ronaldo.goals, "goal")}, {pluralise(row.ronaldo.assists, "assist")}</td>
+                <td>{pluralise(row.messi.goals, "goal")}, {pluralise(row.messi.assists, "assist")}</td>
                 <td>{resultLabel(row.winner)}</td>
               </tr>
             ))}
@@ -134,8 +134,8 @@ export default function Page() {
             <p>
               <a href={wikipedia.url}>Messi–Ronaldo rivalry</a>
               {wikipedia.updated ? `, summary last updated ${wikipedia.updated}` : ""}.
-              {" "}The summary table counts {wikipedia.summary_matches ?? "—"} matches: Messi {wikipedia.summary_messi_wins ?? "—"} wins, {wikipedia.summary_draws ?? "—"} draws, Ronaldo {wikipedia.summary_ronaldo_wins ?? "—"} wins, and {wikipedia.summary_messi_goals ?? "—"} and {wikipedia.summary_ronaldo_goals ?? "—"} goals.
-              {" "}This ledger has {summary.matches} meetings, Ronaldo {summary.ronaldo.wins}–{summary.ronaldo.draws}–{summary.ronaldo.losses}, Messi {summary.messi.wins}–{summary.messi.draws}–{summary.messi.losses}, goals {summary.ronaldo.goals} and {summary.messi.goals}.
+              {" "}The summary table counts {pluralise(wikipedia.summary_matches, "match")}: Messi {pluralise(wikipedia.summary_messi_wins, "win")}, {pluralise(wikipedia.summary_draws, "draw")}, Ronaldo {pluralise(wikipedia.summary_ronaldo_wins, "win")}, and {pluralise(wikipedia.summary_messi_goals, "goal")} and {pluralise(wikipedia.summary_ronaldo_goals, "goal")}.
+              {" "}This ledger has {pluralise(summary.matches, "meeting")}, Ronaldo {summary.ronaldo.wins}–{summary.ronaldo.draws}–{summary.ronaldo.losses}, Messi {summary.messi.wins}–{summary.messi.draws}–{summary.messi.losses}, {pluralise(summary.ronaldo.goals, "goal")} and {pluralise(summary.messi.goals, "goal")}.
             </p>
             <p>
               Wikipedia’s competition rows: {wikipedia.by_competition.map((row) => `${row.competition} ${row.matches}`).join(", ")}.

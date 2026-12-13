@@ -14,6 +14,33 @@ export function score(value: string | null | undefined): string {
   return `${match[1]}–${match[2]}`;
 }
 
+const PLURALS: Record<string, string> = {
+  goal: "goals",
+  assist: "assists",
+  appearance: "appearances",
+  app: "apps",
+  match: "matches",
+  meeting: "meetings",
+  "hat-trick": "hat-tricks",
+  trophy: "trophies",
+  title: "titles",
+  win: "wins",
+  draw: "draws",
+  minute: "minutes",
+  penalty: "penalties",
+  loss: "losses",
+};
+
+export function noun(count: number | null | undefined, singular: string): string {
+  const plural = PLURALS[singular] ?? `${singular}s`;
+  return Math.abs(Number(count)) === 1 ? singular : plural;
+}
+
+export function pluralise(count: number | null | undefined, singular: string): string {
+  if (count === null || count === undefined || Number.isNaN(Number(count))) return `— ${noun(2, singular)}`;
+  return `${int(count)} ${noun(count, singular)}`;
+}
+
 export function int(value: number | null | undefined): string {
   if (value === null || value === undefined || Number.isNaN(value)) return "—";
   return value.toLocaleString("en-GB");

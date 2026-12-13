@@ -40,6 +40,7 @@ const SELECTOR = [
   ".honour-heroes .dash-card",
   ".record-tile",
   ".meeting-tile",
+  ".meeting-line",
 ].join(",");
 
 function audit(selector) {
@@ -70,8 +71,9 @@ function audit(selector) {
     for (let index = 0; index < kids.length - 1; index += 1) {
       const a = kids[index].getBoundingClientRect();
       const b = kids[index + 1].getBoundingClientRect();
-      const sameLine = Math.abs(a.top - b.top) < 6 && a.bottom > b.top + 4;
-      const gap = sameLine ? b.left - a.right : b.top - a.bottom;
+      const overlap = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+      const beside = overlap > 4;
+      const gap = beside ? b.left - a.right : b.top - a.bottom;
       if (gap < 3) {
         issues.push({
           kind: "gap",

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import compareIndex from "@/data/generated/compare-index.json";
 import { PLAYER_META, type PlayerId } from "@/lib/data";
-import { int, num } from "@/lib/format";
+import { int, noun, num } from "@/lib/format";
 import { useStatView } from "@/components/StatView";
 import { rateLabel } from "@/lib/stats";
 import { MethodNote } from "@/components/MethodNote";
@@ -157,7 +157,7 @@ export function CompareBuilder() {
         <Duel label="Goals per 90" ronaldo={ronaldo.per90} messi={messi.per90} digits />
       </div>
       <p className="stat-note">
-        Minutes known for {int(ronaldo.known)} of {int(ronaldo.matches)} Ronaldo matches and {int(messi.known)} of {int(messi.matches)} Messi matches in this cut.
+        Minutes known for {int(ronaldo.known)} of {int(ronaldo.matches)} Ronaldo {noun(ronaldo.matches, "match")} and {int(messi.known)} of {int(messi.matches)} Messi {noun(messi.matches, "match")} in this cut.
         {filters.place === "all" ? ` Venue known for ${int(ronaldo.venueKnown)} of ${int(ronaldo.matches)} and ${int(messi.venueKnown)} of ${int(messi.matches)}.` : ""}
         {basis === "np" ? " Assists are not split by penalty." : ""}
       </p>

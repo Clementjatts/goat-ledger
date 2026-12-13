@@ -1,7 +1,7 @@
 "use client";
 
 import { summary, viewStats, PLAYER_META, PLAYER_ORDER, type PlayerId } from "@/lib/data";
-import { int, num } from "@/lib/format";
+import { int, noun, num } from "@/lib/format";
 import { useStatView } from "@/components/StatView";
 import { careerNumber, coverageLine, rateLabel } from "@/lib/stats";
 
@@ -71,16 +71,16 @@ export function ChartFigures() {
             return (
               <li key={id}>
                 <div className="stack-top"><span>{ronaldo?.label || messi?.label}</span></div>
-                <div className="stack-mid"><span className="name-ronaldo">Ronaldo</span><span>{show(figure(ronaldo, basis, rate, "goals"), rate)} goals · {show(figure(ronaldo, basis, rate, "assists"), rate)} assists</span></div>
-                <div className="stack-bot"><span className="name-messi">Messi</span><span>{show(figure(messi, basis, rate, "goals"), rate)} goals · {show(figure(messi, basis, rate, "assists"), rate)} assists</span></div>
+                <div className="stack-mid"><span className="name-ronaldo">Ronaldo</span><span>{show(figure(ronaldo, basis, rate, "goals"), rate)} {noun(rate === "total" ? figure(ronaldo, basis, rate, "goals") : 2, "goal")} · {show(figure(ronaldo, basis, rate, "assists"), rate)} {noun(rate === "total" ? figure(ronaldo, basis, rate, "assists") : 2, "assist")}</span></div>
+                <div className="stack-bot"><span className="name-messi">Messi</span><span>{show(figure(messi, basis, rate, "goals"), rate)} {noun(rate === "total" ? figure(messi, basis, rate, "goals") : 2, "goal")} · {show(figure(messi, basis, rate, "assists"), rate)} {noun(rate === "total" ? figure(messi, basis, rate, "assists") : 2, "assist")}</span></div>
               </li>
             );
           })}
         </ol>
       </div>
       <p className="stat-note">
-        Career {rateLabel(rate)}: Ronaldo {show(careerNumber("ronaldo", basis, rate), rate)} goals and {show(careerNumber("ronaldo", basis, rate, "assists"), rate)} assists.
-        Messi {show(careerNumber("messi", basis, rate), rate)} goals and {show(careerNumber("messi", basis, rate, "assists"), rate)} assists.
+        Career {rateLabel(rate)}: Ronaldo {show(careerNumber("ronaldo", basis, rate), rate)} {noun(rate === "total" ? careerNumber("ronaldo", basis, rate) : 2, "goal")} and {show(careerNumber("ronaldo", basis, rate, "assists"), rate)} {noun(rate === "total" ? careerNumber("ronaldo", basis, rate, "assists") : 2, "assist")}.
+        Messi {show(careerNumber("messi", basis, rate), rate)} {noun(rate === "total" ? careerNumber("messi", basis, rate) : 2, "goal")} and {show(careerNumber("messi", basis, rate, "assists"), rate)} {noun(rate === "total" ? careerNumber("messi", basis, rate, "assists") : 2, "assist")}.
       </p>
     </>
   );

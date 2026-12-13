@@ -3,7 +3,7 @@ import { SourceGaps } from "@/components/V6Features";
 import anatomy from "@/data/generated/anatomy.json";
 import honoursTimeline from "@/data/generated/individual-honours.json";
 import { headToHead, road, summary, viewStats } from "@/lib/data";
-import { prettyDate } from "@/lib/format";
+import { pluralise, prettyDate } from "@/lib/format";
 import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -145,10 +145,10 @@ export default function Page() {
         <h2 className="ledger-title" style={{ fontSize: "2rem" }}>Road to 1,000</h2>
         <p>{road.definition} Ronaldo is on {road.players.ronaldo.goals}, so {road.players.ronaldo.remaining} remain. Messi is on {road.players.messi.goals}, so {road.players.messi.remaining} remain. {road.players.ronaldo.fixtures.note} {road.players.messi.fixtures.note}</p>
         <h2 className="ledger-title" style={{ fontSize: "2rem" }}>Head to head</h2>
-        <p>{headToHead.definition} The feeds produce {headToHead.summary.matches} meetings. Ronaldo’s record in them is {headToHead.summary.ronaldo.wins} wins, {headToHead.summary.ronaldo.draws} draws, {headToHead.summary.ronaldo.losses} losses, {headToHead.summary.ronaldo.goals} goals and {headToHead.summary.ronaldo.assists} assists. Messi’s is {headToHead.summary.messi.wins}, {headToHead.summary.messi.draws}, {headToHead.summary.messi.losses}, {headToHead.summary.messi.goals} goals and {headToHead.summary.messi.assists} assists.</p>
+        <p>{headToHead.definition} The feeds produce {pluralise(headToHead.summary.matches, "meeting")}. Ronaldo’s record in them is {pluralise(headToHead.summary.ronaldo.wins, "win")}, {pluralise(headToHead.summary.ronaldo.draws, "draw")}, {pluralise(headToHead.summary.ronaldo.losses, "loss")}, {pluralise(headToHead.summary.ronaldo.goals, "goal")} and {pluralise(headToHead.summary.ronaldo.assists, "assist")}. Messi’s is {pluralise(headToHead.summary.messi.wins, "win")}, {pluralise(headToHead.summary.messi.draws, "draw")}, {pluralise(headToHead.summary.messi.losses, "loss")}, {pluralise(headToHead.summary.messi.goals, "goal")} and {pluralise(headToHead.summary.messi.assists, "assist")}.</p>
         {headToHead.wikipedia.available ? (
           <p>
-            Wikipedia’s rivalry summary{headToHead.wikipedia.updated ? `, last updated ${headToHead.wikipedia.updated}` : ""}, counts {headToHead.wikipedia.summary_matches} matches, with Messi {headToHead.wikipedia.summary_messi_wins} wins, {headToHead.wikipedia.summary_draws} draws and Ronaldo {headToHead.wikipedia.summary_ronaldo_wins} wins, and {headToHead.wikipedia.summary_messi_goals} and {headToHead.wikipedia.summary_ronaldo_goals} goals.
+            Wikipedia’s rivalry summary{headToHead.wikipedia.updated ? `, last updated ${headToHead.wikipedia.updated}` : ""}, counts {pluralise(headToHead.wikipedia.summary_matches, "match")}, with Messi {pluralise(headToHead.wikipedia.summary_messi_wins, "win")}, {pluralise(headToHead.wikipedia.summary_draws, "draw")} and Ronaldo {pluralise(headToHead.wikipedia.summary_ronaldo_wins, "win")}, and {pluralise(headToHead.wikipedia.summary_messi_goals, "goal")} and {pluralise(headToHead.wikipedia.summary_ronaldo_goals, "goal")}.
             {" "}The difference from this ledger is {headToHead.wikipedia.summary_matches == null ? "not stated, because the summary total could not be read" : `${headToHead.wikipedia.summary_matches - headToHead.summary.matches} match${headToHead.wikipedia.summary_matches - headToHead.summary.matches === 1 ? "" : "es"}`}.
             {" "}Wikipedia’s rows include one club friendly. That friendly is not in either performance feed, so it is not given a row or a goal here. {headToHead.wikipedia.note}
             {headToHead.wikipedia.table_dates_one_day_off.length ? ` The row table also lists ${headToHead.wikipedia.table_dates_one_day_off.join(", ")}, one day off a ledger date.` : ""}
@@ -157,7 +157,7 @@ export default function Page() {
           <p>The Wikipedia rivalry article could not be read for this build. The meeting count above is only the two feeds.</p>
         )}
         <h2 className="ledger-title" style={{ fontSize: "2rem" }}>Non-penalty and per 90</h2>
-        <p>{viewStats.definition} Ronaldo: {viewStats.players.ronaldo.non_penalty} non-penalty goals, {viewStats.players.ronaldo.penalties} penalties, minutes known for {viewStats.players.ronaldo.minutes_known} of {viewStats.players.ronaldo.matches} top-level matches ({viewStats.players.ronaldo.minutes.toLocaleString("en-GB")} minutes). Messi: {viewStats.players.messi.non_penalty} non-penalty goals, {viewStats.players.messi.penalties} penalties, minutes known for {viewStats.players.messi.minutes_known} of {viewStats.players.messi.matches} ({viewStats.players.messi.minutes.toLocaleString("en-GB")} minutes).</p>
+        <p>{viewStats.definition} Ronaldo: {pluralise(viewStats.players.ronaldo.non_penalty, "non-penalty goal")}, {pluralise(viewStats.players.ronaldo.penalties, "penalty")}, minutes known for {viewStats.players.ronaldo.minutes_known} of {pluralise(viewStats.players.ronaldo.matches, "match")} ({pluralise(viewStats.players.ronaldo.minutes, "minute")}). Messi: {pluralise(viewStats.players.messi.non_penalty, "non-penalty goal")}, {pluralise(viewStats.players.messi.penalties, "penalty")}, minutes known for {viewStats.players.messi.minutes_known} of {pluralise(viewStats.players.messi.matches, "match")} ({pluralise(viewStats.players.messi.minutes, "minute")}).</p>
         <h2 className="ledger-title" style={{ fontSize: "2rem" }}>Comparison, race and anatomy</h2>
         <p>{anatomy.definition} Body part named: Ronaldo {anatomy.players.ronaldo.body_named} of {anatomy.players.ronaldo.goals}, Messi {anatomy.players.messi.body_named} of {anatomy.players.messi.goals}. Minute missing: {anatomy.players.ronaldo.minutes_missing} and {anatomy.players.messi.minutes_missing}. {anatomy.box.note}</p>
         <p>The comparison page filters the same top-level matches for both players. The race is the cumulative total by birthday and by match number. Neither page adds a goal that is not in the log.</p>

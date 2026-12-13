@@ -9,7 +9,7 @@ import race from "@/data/generated/race.json";
 import multiGames from "@/data/generated/multi-goal-games.json";
 import goalsRonaldo from "@/data/generated/goals-ronaldo.json";
 import { headToHead, road, summary, type PlayerId } from "@/lib/data";
-import { int } from "@/lib/format";
+import { int, noun, pluralise } from "@/lib/format";
 
 const COLOUR = { ronaldo: "#F6AE00", messi: "#00D8F6" };
 
@@ -375,7 +375,7 @@ export function Scoreboard() {
       <article className="dash-card ronaldo">
         <p className="kicker">Ronaldo</p>
         <b>{row.ronaldo.wins}–{row.ronaldo.draws}–{row.ronaldo.losses}</b>
-        <span>{row.ronaldo.goals} goals · {row.ronaldo.assists} assists</span>
+        <span>{pluralise(row.ronaldo.goals, "goal")} · {pluralise(row.ronaldo.assists, "assist")}</span>
       </article>
       <article className="dash-card">
         <p className="kicker">Meetings</p>
@@ -384,7 +384,7 @@ export function Scoreboard() {
       <article className="dash-card messi">
         <p className="kicker">Messi</p>
         <b>{row.messi.wins}–{row.messi.draws}–{row.messi.losses}</b>
-        <span>{row.messi.goals} goals · {row.messi.assists} assists</span>
+        <span>{pluralise(row.messi.goals, "goal")} · {pluralise(row.messi.assists, "assist")}</span>
       </article>
     </div>
   );
@@ -418,7 +418,7 @@ export function SegmentRing({ player }: { player: PlayerId }) {
       </svg>
       <figcaption className="stat-note">
         {goals} segments lit of 1,000.
-        {low != null && high != null ? ` Recent windows: ${low === high ? low : `${low}–${high}`} matches, not a date.` : " No recent scoring rate, so no match range."}
+        {low != null && high != null ? ` Recent windows: ${low === high ? pluralise(low, "match") : `${low}–${high} ${noun(high, "match")}`}, not a date.` : " No recent scoring rate, so no match range."}
       </figcaption>
     </figure>
   );
