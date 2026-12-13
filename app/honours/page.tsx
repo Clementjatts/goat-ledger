@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { HonoursGrid } from "@/components/Dashboards";
 import { HonoursTimeline } from "@/components/HonoursTimeline";
 import { SITE_URL } from "@/lib/site";
 
@@ -14,6 +15,7 @@ export default function Page() {
     <div className="frame page">
       <p className="kicker">Honours</p>
       <div className="section-head"><h2>Individual awards, season by season.</h2></div>
+      <HonoursGrid />
       <HonoursTimeline />
     </div>
   );

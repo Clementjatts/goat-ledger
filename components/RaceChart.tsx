@@ -13,7 +13,7 @@ export function RaceChart() {
   const { basis } = useStatView();
   const [series, setSeries] = useState<Series>("goals");
   const [axis, setAxis] = useState<Axis>("age");
-  const [index, setIndex] = useState(9999);
+  const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [reduced, setReduced] = useState(false);
 
@@ -28,6 +28,24 @@ export function RaceChart() {
   const points = useMemo(() => buildPoints(axis, series, basis), [axis, series, basis]);
   const maxIndex = Math.max(0, points.length - 1);
   const safeIndex = Math.min(index, maxIndex);
+
+  useEffect(() => {
+    if (reduced) {
+      setIndex(9999);
+      return undefined;
+    }
+    setIndex(0);
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / 1400);
+      const eased = 1 - (1 - t) ** 3;
+      setIndex(Math.round(maxIndex * eased));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [reduced, maxIndex, axis, series]);
 
   useEffect(() => {
     if (!playing || reduced) return undefined;

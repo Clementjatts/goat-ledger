@@ -53,8 +53,7 @@ function Preview({ card }: { card: CardSpec }) {
       <div>
         <img
           className="share-mark"
-          src="/brand/gl-mark-112.png"
-          srcSet="/brand/gl-mark-56.png 1x, /brand/gl-mark-112.png 2x"
+          src="/brand/crest-simple.svg"
           alt=""
           width={56}
           height={56}

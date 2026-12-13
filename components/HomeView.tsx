@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AgeChart } from "@/components/AgeChart";
 import { CountUp } from "@/components/CountUp";
 import { RoadModule } from "@/components/RoadModule";
+import { BodyDonut, minutesPerGoal } from "@/components/Dashboards";
 import { useStatView } from "@/components/StatView";
 import { summary, viewStats, PLAYER_META, type PlayerId } from "@/lib/data";
 import { int, num } from "@/lib/format";
@@ -79,6 +80,20 @@ export function HomeView() {
             <em>Goals</em>
             <i className="mes" style={{ width: `${(source.messi / goalMax) * 100}%` }} />
           </div>
+        </div>
+        <div className="dash-grid home-extra">
+          {(["ronaldo", "messi"] as PlayerId[]).map((player) => (
+            <article key={player} className={`dash-card ${player}`}>
+              <h3>{PLAYER_META[player].short}</h3>
+              <div className="home-tiles">
+                <div><span className="label">Winning goals</span><b>{int(players[player].goals_winning)}</b></div>
+                <div><span className="label">Minutes / goal</span><b>{minutesPerGoal(player)}</b></div>
+                <div><span className="label">Goals + assists</span><b>{int(players[player].goals_top_level + players[player].assists_top_level)}</b></div>
+                <div><span className="label">3+ in a match</span><b>{int(players[player].hat_tricks)}</b></div>
+              </div>
+              <BodyDonut player={player} />
+            </article>
+          ))}
         </div>
         <div className="frame hero-foot">
           <div className="hero-tools">

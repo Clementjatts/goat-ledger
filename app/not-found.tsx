@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Off target" };
 export default function NotFound() {
   return (
     <div className="frame page off-target">
-      <img src="/brand/crest-simple.svg" alt="" width={88} height={88} />
+      <img className="off-crest" src="/brand/crest-full.webp" alt="" width={280} height={280} />
       <p className="kicker">404</p>
       <h1>Off target.</h1>
       <p className="lede">That page is not in the ledger.</p>

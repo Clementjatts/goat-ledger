@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
-import { PLAYER_META, type PlayerId } from "@/lib/data";
+import { PLAYER_META, summary, type PlayerId } from "@/lib/data";
 import { prettyDate, teamShort } from "@/lib/format";
+import { TeamChip } from "@/components/TeamChip";
+import { PartnerStars } from "@/components/V6Features";
 import { path, RETRIEVED_ON } from "@/lib/site";
 import { CountUp } from "@/components/CountUp";
 import { LEDGER_PAGE_SIZE, LedgerPager, LedgerStage, PageRail, rowMotionStyle, useLedgerPage } from "@/components/LedgerPager";
@@ -126,6 +128,20 @@ export function AssistLedger({ player }: { player: PlayerId }) {
           ? "No. counts top-level assists in order. The full-log index is what All recorded shows."
           : "No. is the place in the full Transfermarkt assist feed, including youth and reserve matches."}
       </p>
+      <div className="dash-grid two">
+        <article className="dash-card">
+          <h3>Who scored them</h3>
+          <ul className="partner-list">
+            {summary.partners[player].top_scorers.slice(0, 8).map((star) => (
+              <li key={star.name}><b>{star.name.slice(0, 1)}</b><span>{star.name}</span><strong>{star.count}</strong></li>
+            ))}
+          </ul>
+        </article>
+        <article className="dash-card">
+          <h3>Partner map</h3>
+          <PartnerStars player={player} />
+        </article>
+      </div>
       <LedgerPager noun="Assists" page={paging.page} pageCount={pageCount} total={filtered.length} onPage={paging.go} pagerRef={paging.pagerRef} />
       <div className="table-wrap has-stack">
         <PageRail rows={filtered} page={paging.page} pageCount={pageCount} onPage={paging.go} />
@@ -144,9 +160,9 @@ export function AssistLedger({ player }: { player: PlayerId }) {
                     <tr key={row.id} style={view.phase === "in" ? rowMotionStyle(index) : undefined}>
                       <td>{scope === "top_level" ? scopeNo.get(row.id) : row.number}</td>
                       <td>{prettyDate(row.date)}</td>
-                      <td title={row.team}>{teamShort(row.team)}</td>
+                      <td title={row.team}><TeamChip name={row.team} tone={player} /></td>
                       <td title={row.competition}>{row.competition}</td>
-                      <td title={row.opponent}>{teamShort(row.opponent)}</td>
+                      <td title={row.opponent}><TeamChip name={row.opponent} tone={player} /></td>
                       <td>{row.round || "—"}</td>
                       <td>{row.assist_index}/{row.assists_in_match}</td>
                       <td>{row.scorer ? row.scorer : <span title="not recorded by source" aria-label="not recorded by source">—</span>}</td>

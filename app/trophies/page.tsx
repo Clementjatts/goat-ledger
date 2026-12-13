@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TrophyRoom } from "@/components/Dashboards";
 import { honours, PLAYER_META, PLAYER_ORDER } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 
@@ -16,7 +17,10 @@ export default function Page() {
       <div className="section-head">
         <h2>Trophies</h2>
       </div>
-      <p className="lede">{honours.note} Senior winning seasons listed here: Ronaldo 35, Messi 45. Messi’s U-20 World Cup and Olympic gold take the listed total to 47.</p>
+      <p className="lede">{honours.note} The badge counts every year written on a senior team honour. Youth sides stay in the season list.</p>
+      <TrophyRoom />
+      <details className="full-honours">
+        <summary>Every listed honour</summary>
       <div className="columns" style={{ marginTop: 28 }}>
         {PLAYER_ORDER.map((player) => (
           <section key={player}>
@@ -38,6 +42,7 @@ export default function Page() {
           </section>
         ))}
       </div>
+      </details>
     </div>
   );
 }

@@ -5,6 +5,8 @@ import { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { PLAYER_META, type PlayerId } from "@/lib/data";
 import { int, num, prettyDate, score, teamShort } from "@/lib/format";
+import { TeamChip } from "@/components/TeamChip";
+import { FinishDonut } from "@/components/Dashboards";
 import { path, RETRIEVED_ON } from "@/lib/site";
 import { CountUp } from "@/components/CountUp";
 import { LEDGER_PAGE_SIZE, LedgerPager, LedgerStage, PageRail, rowMotionStyle, useLedgerPage } from "@/components/LedgerPager";
@@ -131,7 +133,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
   const typeMax = Math.max(1, ...typeCounts.map((item) => item.value));
 
   return (
-    <div className="frame page" data-ledger-root>
+    <div className={`frame page tone-${player}`} data-ledger-root>
       <p className="kicker">The ledger · {PLAYER_META[player].name}</p>
       <div className="ledger-top">
         <div className="ledger-ident">
@@ -208,11 +210,11 @@ export function GoalLedger({ player }: { player: PlayerId }) {
                       <tr key={row.number} style={view.phase === "in" ? rowMotionStyle(index) : undefined}>
                         <td>{displayNo(row)}</td>
                         <td>{prettyDate(row.date)}</td>
-                        <td title={row.team}>{teamShort(row.team)}</td>
+                        <td title={row.team}><TeamChip name={row.team} tone={player} /></td>
                         <td title={row.competition}>{row.competition}{row.disputed ? " †" : ""}</td>
-                        <td title={row.opponent}>{teamShort(row.opponent)}</td>
+                        <td title={row.opponent}><TeamChip name={row.opponent} tone={player} /></td>
                         <td>{row.minute}</td>
-                        <td>{TYPE_LABEL[row.type_simple] || row.type || "—"}</td>
+                        <td><span className={`type-badge type-${row.type_simple}`}>{TYPE_LABEL[row.type_simple] || row.type || "—"}</span></td>
                         <td>{score(row.at_score)}</td>
                         <td title={row.assist_note || undefined} aria-label={row.assist_status === "not_recorded" ? "not recorded by source" : undefined}>{assistLabel(row)}{row.assist_disagreement ? " †" : ""}</td>
                         <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Search</a></td>
@@ -239,6 +241,10 @@ export function GoalLedger({ player }: { player: PlayerId }) {
           <LedgerPager noun="Goals" page={paging.page} pageCount={pageCount} total={filtered.length} onPage={paging.go} compact />
         </div>
         <aside>
+          <div className="dash-card">
+            <h3>Finish</h3>
+            <FinishDonut player={player} />
+          </div>
           <div className="side-chart">
             <h3>Goals by season</h3>
             <div className="season-bars" style={{ ["--bar" as string]: bar }}>

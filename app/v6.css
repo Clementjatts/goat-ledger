@@ -381,6 +381,81 @@ h1, h2, h3, .display, .ledger-title, .section-head h2, .player-name, .num, .ledg
   .site-header .nav { display: flex; }
   .nav-toggle { display: none; }
 }
+.dash-grid { width: min(var(--max), calc(100% - 32px)); margin: 16px auto; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.dash-grid.two { width: 100%; }
+.dash-card, .trophy-panel, .record-card {
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: rgb(15 24 32 / 0.9);
+  padding: 16px 18px;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  min-width: 0;
+}
+.dash-card h3, .record-card h2, .trophy-panel header b {
+  font-family: var(--font-display), "Barlow Condensed", sans-serif;
+  text-transform: uppercase;
+  margin: 0 0 8px;
+}
+.trophy-room { width: min(var(--max), calc(100% - 32px)); margin: 0 auto 20px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.trophy-panel.ronaldo { border-color: rgb(246 174 0 / 0.7); }
+.trophy-panel.messi { border-color: rgb(0 216 246 / 0.7); }
+.trophy-panel header b { font-size: 4rem; line-height: 0.9; display: block; }
+.trophy-panel.ronaldo header b { color: var(--gold-500); }
+.trophy-panel.messi header b { color: var(--cyan-500); }
+.trophy-panel ul { list-style: none; margin: 12px 0; padding: 0; max-height: 360px; overflow: auto; }
+.trophy-panel li, .record-card li { display: grid; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--line-1); font-size: 14px; }
+.trophy-pip { width: 14px; height: 14px; margin-right: 6px; color: var(--gold-400); vertical-align: -2px; }
+.crown-row { display: flex; flex-wrap: wrap; gap: 4px; }
+.crown-row svg { width: 16px; height: 16px; color: var(--gold-400); }
+.honour-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin: 12px 0 28px; }
+.honour-grid article { border: 1px solid var(--line-2); border-radius: 12px; padding: 10px; background: #10171f; }
+.honour-grid p { margin: 0 0 6px; font-size: 13px; }
+.honour-grid small, .trophy-panel small { display: block; color: var(--text-3); }
+.donut { display: grid; grid-template-columns: 120px 1fr; gap: 8px; align-items: center; }
+.donut figcaption { display: grid; gap: 4px; font-size: 13px; }
+.donut i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; }
+.year-chart, .minute-clock { width: 100%; height: auto; }
+.paired { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; margin: 8px 0; }
+.paired i { grid-column: 1 / -1; height: 8px; border-radius: 999px; display: block; }
+.paired i.ron { background: var(--gold-500); }
+.paired i.mes { background: var(--cyan-500); }
+.intl-bars { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; max-width: 100%; }
+.intl-bars > div { display: grid; justify-items: center; min-width: 72px; }
+.intl-bars i { width: 14px; display: block; border-radius: 4px 4px 0 0; }
+.intl-bars i.ron { background: var(--gold-500); }
+.intl-bars i.mes { background: var(--cyan-500); }
+.home-extra { margin-top: 8px; }
+.home-tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.home-tiles div, .scoreboard .dash-card { border: 1px solid var(--line-2); border-radius: 12px; padding: 8px; }
+.home-tiles b, .scoreboard b { font-family: var(--font-display), "Barlow Condensed", sans-serif; font-size: 1.8rem; }
+.scoreboard { width: min(var(--max), calc(100% - 32px)); margin: 0 auto 16px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.scoreboard .ronaldo b, .dash-card.ronaldo b { color: var(--gold-500); }
+.scoreboard .messi b, .dash-card.messi b { color: var(--cyan-500); }
+.partner-list { list-style: none; margin: 0; padding: 0; }
+.partner-list li { display: grid; grid-template-columns: 28px 1fr auto; gap: 8px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line-1); }
+.partner-list b { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--line-2); }
+.chip-team { max-width: 160px; }
+.chip-team span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chip-team b { color: var(--gold-400); letter-spacing: 0.08em; }
+.type-badge { border: 1px solid var(--line-2); border-radius: 999px; padding: 2px 8px; font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; }
+.type-penalty { color: var(--gold-400); border-color: var(--gold-500); }
+.type-free_kick { color: var(--cyan-400); }
+.type-header { color: var(--text-1); }
+.tone-ronaldo .ledger-table tbody td:first-child { box-shadow: inset 3px 0 0 #F6AE00; }
+.tone-messi .ledger-table tbody td:first-child { box-shadow: inset 3px 0 0 #00D8F6; }
+.verdict { display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 999px; border: 1px solid currentColor; }
+.verdict-true { color: var(--win); }
+.verdict-false { color: var(--alert); }
+.verdict-partly-true, .verdict-depends-on-definition { color: var(--partly); }
+.segment-ring svg { width: min(100%, 320px); display: block; margin: 0 auto; }
+.off-crest { width: min(280px, 70vw); height: auto; filter: drop-shadow(0 0 24px rgb(246 174 0 / 0.35)); }
+.full-honours summary, .trophy-panel summary { cursor: pointer; color: var(--gold-400); margin: 8px 0; }
+.record-card ul { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; }
+@media (max-width: 800px) {
+  .dash-grid, .trophy-room, .scoreboard, .home-tiles { grid-template-columns: 1fr; }
+  .ledger-table.loose th, .ledger-table.loose td { padding-left: 4px; padding-right: 4px; }
+  .frame.page, .table-wrap { overflow-x: auto; }
+}
 @media (prefers-reduced-motion: reduce) {
   .honour-group, .hero-portrait { transition: none; }
   .honour-group:hover, .hero-portrait { transform: none; }

@@ -38,8 +38,9 @@ export default function Page() {
       <div className="filters">
         <input className="search" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search records" aria-label="Search records" />
       </div>
+      <div className="dash-grid">
       {sections.map((section) => (
-        <section className="record-section" key={section}>
+        <section className="dash-card record-card" key={section}>
           <h2>{section}</h2>
           <ul>
             {items.filter((item) => item.section === section).map((item) => (
@@ -48,6 +49,7 @@ export default function Page() {
           </ul>
         </section>
       ))}
+      </div>
     </div>
   );
 }

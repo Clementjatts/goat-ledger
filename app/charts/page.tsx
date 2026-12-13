@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AgeChart } from "@/components/AgeChart";
 import { ChartFigures } from "@/components/ChartFigures";
 import { Portrait } from "@/components/Portrait";
+import { BodyDonut, CategoryBars, InternationalBars, YearChart } from "@/components/Dashboards";
 import { PartnerStars } from "@/components/V6Features";
 import { summary, PLAYER_META, PLAYER_ORDER } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
@@ -23,6 +24,16 @@ export default function Page() {
           <Portrait player="ronaldo" size={72} />
           <Portrait player="messi" size={72} />
         </div>
+      </div>
+      <div className="dash-grid">
+        <YearChart />
+        <CategoryBars />
+        <article className="dash-card donut-pair">
+          <h3>Body part</h3>
+          <BodyDonut player="ronaldo" />
+          <BodyDonut player="messi" />
+        </article>
+        <InternationalBars />
       </div>
       <AgeChart />
       <ChartFigures />

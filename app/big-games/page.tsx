@@ -24,13 +24,28 @@ const ROWS: { key: keyof typeof summary.big_games.ronaldo; label: string; id: st
   { key: "winning_goals", label: "Winning goals", id: "late" },
 ];
 
+function assistsLabel(ronaldo: { goals: number }, messi: { goals: number }) {
+  const left = "assists" in ronaldo ? ronaldo.assists : null;
+  const right = "assists" in messi ? messi.assists : null;
+  if (typeof left !== "number" || typeof right !== "number") return "";
+  return ` · assists ${int(left)} / ${int(right)}`;
+}
+
 export default function Page() {
   return (
     <div className="frame page">
       <p className="kicker">Big games</p>
       <div className="section-head"><h2>Finals, knockouts, late goals.</h2></div>
+      <div className="dash-grid">
+        {ROWS.map((row) => (
+          <article className="dash-card" key={row.key}>
+            <p className="kicker">{row.label}</p>
+            <p><span className="name-ronaldo">{int(summary.big_games.ronaldo[row.key].goals)}</span> · <span className="name-messi">{int(summary.big_games.messi[row.key].goals)}</span></p>
+            <span className="label">Goals{assistsLabel(summary.big_games.ronaldo[row.key], summary.big_games.messi[row.key])}</span>
+          </article>
+        ))}
+      </div>
       <p className="lede">{summary.definition.top_opposition}</p>
-      <p className="prose">{summary.definition.winning_goal}</p>
       <div className="table-wrap">
         <table className="ledger-table loose">
           <thead>

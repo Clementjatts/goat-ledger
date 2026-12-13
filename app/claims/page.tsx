@@ -55,7 +55,7 @@ function Verdict({ name, tone, verdict }: { name: string; tone: string; verdict:
       <div className={`label ${tone}`}>{name}</div>
       <div className="seal" style={{ marginTop: 8 }}>
         <span>Verdict</span>
-        <strong>{VERDICT[verdict] || verdict}</strong>
+        <strong className={`verdict verdict-${verdict.replace(/\s+/g, "-")}`}>{VERDICT[verdict] || verdict}</strong>
       </div>
     </div>
   );
