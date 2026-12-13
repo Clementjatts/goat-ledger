@@ -215,7 +215,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
                         <td>{TYPE_LABEL[row.type_simple] || row.type || "—"}</td>
                         <td>{score(row.at_score)}</td>
                         <td title={row.assist_note || undefined} aria-label={row.assist_status === "not_recorded" ? "not recorded by source" : undefined}>{assistLabel(row)}{row.assist_disagreement ? " †" : ""}</td>
-                        <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a></td>
+                        <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Search</a></td>
                       </tr>
                     ))}
                   </tbody>
@@ -225,7 +225,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
                     <li key={row.number} style={view.phase === "in" ? rowMotionStyle(index) : undefined}>
                       <div className="stack-top">
                         <span className="stack-no">{displayNo(row)} · {prettyDate(row.date)}</span>
-                        <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a>
+                        <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Search</a>
                       </div>
                       <div className="stack-mid"><span>{teamShort(row.team)}</span><span>{row.competition}{row.disputed ? " †" : ""}</span></div>
                       <div className="stack-bot"><span>{teamShort(row.opponent)} · {row.minute} · {TYPE_LABEL[row.type_simple] || "—"} · {score(row.at_score)}</span><span title={row.assist_note || undefined} aria-label={row.assist_status === "not_recorded" ? "not recorded by source" : undefined}>{assistLabel(row)}</span></div>

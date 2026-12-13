@@ -70,13 +70,13 @@ export function RaceChart() {
             <text x="0" y={y(tick) + 4}>{tick}</text>
           </g>
         ))}
-        <path d={pathFor("ronaldo")} fill="none" stroke="#7A1E22" strokeWidth="1.8" />
-        <path d={pathFor("messi")} fill="none" stroke="#4B6A8A" strokeWidth="1.8" />
+        <path d={pathFor("ronaldo")} fill="none" stroke="#F6AE00" strokeWidth="2.5" />
+        <path d={pathFor("messi")} fill="none" stroke="#00D8F6" strokeWidth="2.5" />
         {current ? (
           <>
             <line x1={x(safeIndex)} x2={x(safeIndex)} y1={pad.t} y2={height - pad.b} stroke="#C9A96E" strokeOpacity="0.45" />
-            <circle cx={x(safeIndex)} cy={y(current.ronaldo)} r="3.2" fill="#7A1E22" />
-            <circle cx={x(safeIndex)} cy={y(current.messi)} r="3.2" fill="#4B6A8A" />
+            <circle cx={x(safeIndex)} cy={y(current.ronaldo)} r="3.2" fill="#F6AE00" />
+            <circle cx={x(safeIndex)} cy={y(current.messi)} r="3.2" fill="#00D8F6" />
           </>
         ) : null}
       </svg>

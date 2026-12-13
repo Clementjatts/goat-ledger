@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { path } from "@/lib/site";
+import { path, RETRIEVED_ON } from "@/lib/site";
+import { SearchDialog } from "@/components/SearchDialog";
 import { useStatView } from "@/components/StatView";
 import type { GoalBasis, RateMode } from "@/lib/stats";
 
@@ -43,6 +44,7 @@ export function Header() {
   const pathname = usePathname() || "/";
   const [menu, setMenu] = useState(false);
   const [more, setMore] = useState(false);
+  const [search, setSearch] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const { basis, rate, setBasis, setRate } = useStatView();
   const moreCurrent = MORE.some(([href]) => active(pathname, href));
@@ -72,16 +74,12 @@ export function Header() {
     <header className="frame site-header">
       <div className="brand">
         <Link href={path("/")} className="brand-mark-link" aria-label="The GOAT Ledger, home">
-          <img
-            className="brand-mark"
-            src="/brand/gl-mark-112.png"
-            srcSet="/brand/gl-mark-56.png 1x, /brand/gl-mark-112.png 2x"
-            alt=""
-            width={56}
-            height={56}
-          />
+          <img className="brand-mark" src="/brand/crest-simple.svg" alt="" width={32} height={32} />
         </Link>
-        <Link href={path("/")} className="wordmark">The GOAT Ledger</Link>
+        <Link href={path("/")}>
+          <span className="wordmark">The GOAT Ledger</span>
+          <span className="brand-tag">Ronaldo vs Messi · the career ledger</span>
+        </Link>
       </div>
       <button
         className="nav-toggle"
@@ -118,6 +116,9 @@ export function Header() {
           ))}
         </div>
       </nav>
+      <button className="search-btn" type="button" onClick={() => setSearch(true)}>Search the ledger</button>
+      <span className="data-pill"><i aria-hidden="true" /><span>Data · {RETRIEVED_ON}</span></span>
+      <SearchDialog open={search} onClose={() => setSearch(false)} />
       <div className="view-toggle" role="group" aria-label="How goals are shown">
         <span className="label">Show</span>
         {BASIS.map(([id, label]) => (

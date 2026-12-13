@@ -75,7 +75,7 @@ function PenaltyBars() {
             <div className="meter" aria-hidden="true"><i style={{ width: `${(1 - share) * 100}%` }} /></div>
             <div className="display" style={{ fontSize: "2.4rem" }}>{int(other)} <span className="label">({Math.round((1 - share) * 100)}%)</span></div>
             <div className="label" style={{ marginTop: 8 }}>Penalty goals {int(row.goals_penalty)} ({Math.round(share * 100)}%)</div>
-            <div className="meter" aria-hidden="true"><i style={{ width: `${share * 100}%`, background: "var(--oxblood)" }} /></div>
+            <div className="meter" aria-hidden="true"><i style={{ width: `${share * 100}%`, background: index === 0 ? "#F6AE00" : "#00D8F6" }} /></div>
           </div>
         );
       })}

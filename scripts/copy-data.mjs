@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readdirSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,3 +9,64 @@ mkdirSync(target, { recursive: true });
 for (const name of readdirSync(source)) {
   if (name.endsWith(".json")) cpSync(join(source, name), join(target, name));
 }
+
+const read = (name) => JSON.parse(readFileSync(join(source, name), "utf8"));
+const hits = [
+  ["The ledger", "Home", "/"],
+  ["Goals, Cristiano Ronaldo", "Goal log", "/goals/ronaldo/"],
+  ["Goals, Lionel Messi", "Goal log", "/goals/messi/"],
+  ["Assists, Cristiano Ronaldo", "Assist log", "/assists/ronaldo/"],
+  ["Assists, Lionel Messi", "Assist log", "/assists/messi/"],
+  ["Compare", "Same cut, both players", "/compare/"],
+  ["Race", "How the totals grew", "/race/"],
+  ["Road to 1,000", "Projection in matches", "/road-to-1000/"],
+  ["Head to head", "Meetings", "/head-to-head/"],
+  ["Anatomy", "How the goals were scored", "/anatomy/"],
+  ["Big games", "Finals and knockouts", "/big-games/"],
+  ["Multi-goal games", "Braces and hat-tricks", "/multi-goal-games/"],
+  ["Charts", "By age, year and competition", "/charts/"],
+  ["Trophies", "Team honours", "/trophies/"],
+  ["Records", "Wikipedia record lines", "/records/"],
+  ["Honours", "Individual awards", "/honours/"],
+  ["Claims vs facts", "Verdicts", "/claims/"],
+  ["Share cards", "Cards with a source line", "/cards/"],
+  ["Methodology", "Sources", "/sources/"],
+].map(([label, hint, href]) => ({ label, hint, href }));
+
+function pageOf(rows, index) {
+  const top = rows.filter((row) => row.scope === "top_level");
+  const at = top.findIndex((row) => row.id === rows[index].id);
+  if (at < 0) return 1;
+  return Math.floor(at / 50) + 1;
+}
+
+for (const player of ["ronaldo", "messi"]) {
+  const goals = read(`goals-${player}.json`);
+  goals.forEach((row, index) => {
+    if (row.scope !== "top_level") return;
+    hits.push({
+      label: `${player === "ronaldo" ? "Ronaldo" : "Messi"} goal vs ${row.opponent}`,
+      hint: `${row.date} · ${row.minute} · ${row.competition}`,
+      href: `/goals/${player}/?page=${pageOf(goals, index)}`,
+    });
+  });
+  const assists = read(`assists-${player}.json`);
+  assists.forEach((row) => {
+    if (row.scope !== "top_level") return;
+    hits.push({
+      label: `${player === "ronaldo" ? "Ronaldo" : "Messi"} assist vs ${row.opponent}`,
+      hint: `${row.date} · ${row.scorer || "scorer not named"} · ${row.competition}`,
+      href: `/assists/${player}/`,
+    });
+  });
+}
+
+const records = read("records.json");
+for (const [player, pack] of Object.entries(records.players || {})) {
+  for (const item of pack.items || []) {
+    if (!item.text) continue;
+    hits.push({ label: String(item.text).slice(0, 160), hint: `Record · ${player} · ${item.section || ""}`, href: "/records/" });
+  }
+}
+
+writeFileSync(join(target, "search-index.json"), JSON.stringify(hits));

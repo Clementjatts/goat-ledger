@@ -150,7 +150,7 @@ export function AssistLedger({ player }: { player: PlayerId }) {
                       <td>{row.round || "—"}</td>
                       <td>{row.assist_index}/{row.assists_in_match}</td>
                       <td>{row.scorer ? row.scorer : <span title="not recorded by source" aria-label="not recorded by source">—</span>}</td>
-                      <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a></td>
+                      <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Search</a></td>
                     </tr>
                   ))}
                 </tbody>
@@ -160,7 +160,7 @@ export function AssistLedger({ player }: { player: PlayerId }) {
                   <li key={row.id} style={view.phase === "in" ? rowMotionStyle(index) : undefined}>
                     <div className="stack-top">
                       <span className="stack-no">{scope === "top_level" ? scopeNo.get(row.id) : row.number} · {prettyDate(row.date)}</span>
-                      <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Watch ▸</a>
+                      <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer">Search</a>
                     </div>
                     <div className="stack-mid"><span>{teamShort(row.team)}</span><span>{row.competition}</span></div>
                     <div className="stack-bot"><span>{teamShort(row.opponent)} · {row.round || "—"} · {row.assist_index}/{row.assists_in_match}</span>{row.scorer ? <span>{row.scorer}</span> : <span title="not recorded by source" aria-label="not recorded by source">—</span>}</div>

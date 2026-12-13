@@ -63,22 +63,19 @@ export function AgeChart() {
           <span><i className="swatch messi" /> Lionel Messi</span>
         </div>
       </div>
-      <svg className="age-chart" viewBox={`0 0 ${width} ${height}`} role="img">
-        <title>
-          {shape === "cumulative" ? "Cumulative top-level totals before each birthday" : "Top-level totals scored during each year of age"}
-        </title>
+      <svg className="age-chart" viewBox={`0 0 ${width} ${height}`} role="img" aria-label={shape === "cumulative" ? "Cumulative top-level totals before each birthday" : "Top-level totals scored during each year of age"}>
         {ticks.map((tick) => (
           <g key={tick}>
             <line x1={pad.l} x2={width - pad.r} y1={y(tick)} y2={y(tick)} stroke="#C9A96E" strokeOpacity="0.35" />
             <text x={0} y={y(tick) + 3}>{tick}</text>
           </g>
         ))}
-        <path d={pathFor("ronaldo")} fill="none" stroke="#7A1E22" strokeWidth="1.6" />
-        <path d={pathFor("messi")} fill="none" stroke="#4B6A8A" strokeWidth="1.6" />
+        <path d={pathFor("ronaldo")} fill="none" stroke="#F6AE00" strokeWidth="2.4" />
+        <path d={pathFor("messi")} fill="none" stroke="#00D8F6" strokeWidth="2.4" />
         {series.map((point, index) => (
           <g key={point.age}>
-            <circle cx={x(index)} cy={y(point.ronaldo)} r="2.2" fill="#7A1E22" />
-            <circle cx={x(index)} cy={y(point.messi)} r="2.2" fill="#4B6A8A" />
+            <circle cx={x(index)} cy={y(point.ronaldo)} r="2.2" fill="#F6AE00" />
+            <circle cx={x(index)} cy={y(point.messi)} r="2.2" fill="#00D8F6" />
             {point.age % 2 === 1 ? <text x={x(index)} y={height - 6} textAnchor="middle">{point.age}</text> : null}
           </g>
         ))}

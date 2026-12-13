@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { PhotoCredit } from "@/components/PhotoCredit";
-import { PHOTO_CREDITS } from "@/lib/credits";
+import { SourceGaps } from "@/components/V6Features";
 import anatomy from "@/data/generated/anatomy.json";
 import honoursTimeline from "@/data/generated/individual-honours.json";
 import { headToHead, road, summary, viewStats } from "@/lib/data";
@@ -170,14 +169,9 @@ export default function Page() {
         {[...summary.published.goals, ...summary.published.assists].map((source) => (
           <p key={source.id}><strong style={{ color: "var(--ivory)", fontWeight: 500 }}>{source.label}.</strong> {source.note}</p>
         ))}
-        <h2 className="ledger-title" style={{ fontSize: "2rem" }}>Photo credits</h2>
-        <p>The portraits are freely licensed Wikimedia Commons photographs. Each one was cropped and given a light tint: oxblood for Ronaldo, slate for Messi. No other photograph is used.</p>
-        {PHOTO_CREDITS.map((credit) => (
-          <p key={credit.title}>
-            <PhotoCredit credit={credit} prefix={`${credit.player}: `} />
-          </p>
-        ))}
-        <p>Derivatives of CC BY-SA photographs are shared under CC BY-SA. Both portraits are derivatives of CC BY-SA 4.0 photographs, so the cropped and tinted files are shared under that same licence.</p>
+        <h2 className="ledger-title" style={{ fontSize: "2rem" }}>Illustrations</h2>
+        <p>Player illustrations are AI-generated artwork, painted for this ledger. They are not match photographs, and they carry no photo credit.</p>
+        <SourceGaps />
         <p>The site is not affiliated with either player, their clubs, Transfermarkt, Wikipedia, RSSSF, or the other publishers named above.</p>
       </div>
     </div>

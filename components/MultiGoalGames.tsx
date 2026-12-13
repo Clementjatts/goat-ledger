@@ -170,7 +170,7 @@ export function MultiGoalGames() {
                 <td>{row.season || "—"}</td>
                 <td>{score(row.final_score)}</td>
                 <td><Strikes strikes={row.strikes} /></td>
-                <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer" title={row.watch.label}>Watch ▸</a></td>
+                <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer" title={row.watch.label}>Search</a></td>
               </tr>
             ))}
           </tbody>
@@ -180,7 +180,7 @@ export function MultiGoalGames() {
             <li key={`${row.player}-${row.match_id}`}>
               <div className="stack-top">
                 <span className="stack-no">{prettyDate(row.date)} · {score(row.final_score)}</span>
-                <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer" title={row.watch.label}>Watch ▸</a>
+                <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer" title={row.watch.label}>Search</a>
               </div>
               <div className="stack-mid"><span>{teamShort(row.team)} · {row.season || "—"}</span><span>{row.competition}</span></div>
               <div className="stack-bot"><span>{teamShort(row.opponent)}</span></div>

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { MethodNote } from "@/components/MethodNote";
+import { MeetingWall } from "@/components/V6Features";
 import { headToHead } from "@/lib/data";
 import { int, prettyDate } from "@/lib/format";
 import { SITE_URL } from "@/lib/site";
@@ -84,6 +85,7 @@ export default function Page() {
         </ol>
       </div>
       <h2 className="ledger-title" style={{ fontSize: "2rem", marginTop: 36 }}>Every meeting</h2>
+      <MeetingWall />
       <div className="table-wrap has-stack">
         <table className="ledger-table">
           <thead>

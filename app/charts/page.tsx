@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AgeChart } from "@/components/AgeChart";
 import { ChartFigures } from "@/components/ChartFigures";
 import { Portrait } from "@/components/Portrait";
+import { PartnerStars } from "@/components/V6Features";
 import { summary, PLAYER_META, PLAYER_ORDER } from "@/lib/data";
 import { SITE_URL } from "@/lib/site";
 
@@ -34,6 +35,7 @@ export default function Page() {
           return (
             <section key={player}>
               <h3 className={tone}>{PLAYER_META[player].name}</h3>
+              <PartnerStars player={player} />
               <h4 className="label">Set up his goals</h4>
               <table className="ledger-table loose">
                 <thead><tr><th>Player</th><th>Goals</th></tr></thead>
