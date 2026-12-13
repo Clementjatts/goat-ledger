@@ -26,7 +26,7 @@ export default function Page() {
       <p className="kicker">Claims vs facts</p>
       <div className="section-head"><h2>The claim, then the count.</h2></div>
       {claims.map((claim) => (
-        <article className="panel" key={claim.id} id={claim.id}>
+        <article className="panel dash-card claim-card" key={claim.id} id={claim.id}>
           <div className="label">Claims vs facts</div>
           <blockquote>“{claim.statement}”</blockquote>
           {claim.id === "penalties" ? <PenaltyBars /> : null}

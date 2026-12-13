@@ -2,6 +2,9 @@ import anatomy from "@/data/generated/anatomy.json";
 import honoursJson from "@/data/generated/honours.json";
 import awards from "@/data/generated/individual-honours.json";
 import viewStats from "@/data/generated/view-stats.json";
+import race from "@/data/generated/race.json";
+import multiGames from "@/data/generated/multi-goal-games.json";
+import goalsRonaldo from "@/data/generated/goals-ronaldo.json";
 import { headToHead, road, summary, type PlayerId } from "@/lib/data";
 import { int } from "@/lib/format";
 
@@ -78,6 +81,26 @@ export function BodyDonut({ player }: { player: PlayerId }) {
   );
 }
 
+function trophyBucket(competition: string, team: string): string {
+  const name = competition.toLowerCase();
+  if (/portugal|argentina/i.test(team) && !/u-?\d|olympic/i.test(team)) return "Country";
+  if (/premier league|la liga|serie a|ligue 1|saudi pro league|mls cup|supporters/.test(name)) return "Domestic league";
+  if (/champions league|uefa super cup|club world cup|arab club/.test(name)) return "Continental club";
+  return "Domestic cup";
+}
+
+function groupTrophies(rows: { team: string; competition: string; count: number }[]) {
+  const grouped = new Map<string, { team: string; bucket: string; count: number }>();
+  for (const row of rows) {
+    const bucket = trophyBucket(row.competition, row.team);
+    const key = `${row.team}|${bucket}`;
+    const current = grouped.get(key) || { team: row.team, bucket, count: 0 };
+    current.count += row.count;
+    grouped.set(key, current);
+  }
+  return [...grouped.values()].sort((a, b) => b.count - a.count);
+}
+
 function yearCount(detail: string | null | undefined): number {
   const years = (detail || "").match(/\d{4}/g);
   return years && years.length ? years.length : 1;
@@ -111,10 +134,10 @@ export function TrophyRoom() {
               <span>Senior winning seasons</span>
             </header>
             <ul>
-              {rows.filter((row) => !row.youth).map((row) => (
-                <li key={`${row.team}-${row.competition}`}>
+              {groupTrophies(rows.filter((row) => !row.youth)).map((row) => (
+                <li key={`${row.team}-${row.bucket}`}>
                   <svg className="trophy-pip" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M5 1h6v2a3 3 0 0 1-6 0V1zM4 2H2v2a3 3 0 0 0 2.2 2.9A4.5 4.5 0 0 0 7 9.4V12H5v2h6v-2H9V9.4a4.5 4.5 0 0 0 2.8-2.5A3 3 0 0 0 14 4V2h-2v1a4 4 0 0 1-8 0V2z" /></svg>
-                  <span>{row.count}× {row.competition}</span>
+                  <span>{row.count}× {row.bucket}</span>
                   <small>{row.team}</small>
                 </li>
               ))}
@@ -149,23 +172,52 @@ export function TrophyRoom() {
 }
 
 export function HonoursGrid() {
+  const families = ["ballon", "boot", "fifa_best", "selection", "other"] as const;
+  const label: Record<string, string> = { ballon: "Ballon d’Or", boot: "Boots", fifa_best: "FIFA Best", selection: "Selections", other: "Other" };
+  const count = (player: string, family: string) => awards.events.filter((event) => event.player === player && event.family === family).length;
   const seasons = [...new Set(awards.events.map((event) => event.sort))].sort((a, b) => a - b);
+  const maxFamily = Math.max(...families.map((family) => Math.max(count("ronaldo", family), count("messi", family))), 1);
   return (
-    <div className="honour-grid">
-      {seasons.map((season) => {
-        const rows = awards.events.filter((event) => event.sort === season);
-        return (
-          <article key={season}>
-            <p className="kicker">{season}</p>
-            {rows.map((event) => (
-              <p key={`${event.player}-${event.award}-${event.season}`} className={event.player === "ronaldo" ? "name-ronaldo" : "name-messi"}>
-                {event.award}
-                <small>{event.player === "ronaldo" ? "Ronaldo" : "Messi"} · {event.season}</small>
-              </p>
-            ))}
+    <div className="honours-board">
+      <div className="scoreboard">
+        {(["ronaldo", "messi"] as PlayerId[]).map((player) => (
+          <article key={player} className={`dash-card ${player}`}>
+            <p className="kicker">{player === "ronaldo" ? "Ronaldo" : "Messi"}</p>
+            <b>{awards.events.filter((event) => event.player === player).length}</b>
+            <span>Award marks with a year</span>
           </article>
-        );
-      })}
+        ))}
+        <article className="dash-card"><p className="kicker">Unparsed</p><b>{awards.unparsed.length}</b><span>Lines with no year</span></article>
+      </div>
+      <div className="season-scroll" aria-label="Awards by season">
+        {seasons.map((season) => (
+          <div key={season}>
+            <span>{season}</span>
+            <div>
+              {awards.events.filter((event) => event.sort === season && event.player === "ronaldo").map((event) => (
+                <i key={event.award} className="hex ron" title={event.award} />
+              ))}
+            </div>
+            <div>
+              {awards.events.filter((event) => event.sort === season && event.player === "messi").map((event) => (
+                <i key={event.award} className="hex mes" title={event.award} />
+              ))}
+            </div>
+          </div>
+        ))}
+      </div>
+      <article className="dash-card">
+        <h3>Families</h3>
+        {families.map((family) => (
+          <div className="paired" key={family}>
+            <span>{label[family]}</span>
+            <i className="ron" style={{ width: `${(count("ronaldo", family) / maxFamily) * 100}%` }} />
+            <b className="name-ronaldo">{count("ronaldo", family)}</b>
+            <i className="mes" style={{ width: `${(count("messi", family) / maxFamily) * 100}%` }} />
+            <b className="name-messi">{count("messi", family)}</b>
+          </div>
+        ))}
+      </article>
     </div>
   );
 }
@@ -303,6 +355,159 @@ export function SegmentRing({ player }: { player: PlayerId }) {
         {low != null && high != null ? ` Recent windows: ${low === high ? low : `${low}–${high}`} matches, not a date.` : " No recent scoring rate, so no match range."}
       </figcaption>
     </figure>
+  );
+}
+
+export function CompareRadar() {
+  const metrics = [
+    ["Goals", summary.players.ronaldo.goals_top_level, summary.players.messi.goals_top_level],
+    ["Assists", summary.players.ronaldo.assists_top_level, summary.players.messi.assists_top_level],
+    ["Non-penalty", summary.players.ronaldo.goals_top_level - summary.players.ronaldo.goals_penalty, summary.players.messi.goals_top_level - summary.players.messi.goals_penalty],
+    ["G+A / 90", summary.players.ronaldo.involvements_per_90_top_level, summary.players.messi.involvements_per_90_top_level],
+    ["Winning goals", summary.players.ronaldo.goals_winning, summary.players.messi.goals_winning],
+    ["Ballons d’Or", awards.events.filter((event) => event.player === "ronaldo" && event.family === "ballon").length, awards.events.filter((event) => event.player === "messi" && event.family === "ballon").length],
+  ] as const;
+  const point = (index: number, ratio: number) => {
+    const angle = -Math.PI / 2 + (index / metrics.length) * Math.PI * 2;
+    return [160 + Math.cos(angle) * 90 * ratio, 120 + Math.sin(angle) * 90 * ratio];
+  };
+  const polygon = (side: 1 | 2) => metrics.map((metric, index) => {
+    const max = Math.max(metric[1], metric[2], 0.001);
+    return point(index, metric[side] / max).join(",");
+  }).join(" ");
+  return (
+    <article className="dash-card radar-card">
+      <h3>Normalised radar</h3>
+      <svg viewBox="0 0 320 240" role="img" aria-label="Both players normalised to the higher figure on each axis">
+        {[0.25, 0.5, 0.75, 1].map((ring) => (
+          <polygon key={ring} points={metrics.map((_, index) => point(index, ring).join(",")).join(" ")} fill="none" stroke="rgb(255 255 255 / .12)" />
+        ))}
+        <polygon points={polygon(1)} fill="rgb(246 174 0 / .25)" stroke="#F6AE00" />
+        <polygon points={polygon(2)} fill="rgb(0 216 246 / .2)" stroke="#00D8F6" />
+        {metrics.map((metric, index) => {
+          const [x, y] = point(index, 1.18);
+          return <text key={metric[0]} x={x} y={y} textAnchor="middle" fill="#D8DEE4" fontSize="10">{metric[0]}</text>;
+        })}
+      </svg>
+      <p className="stat-note">Each axis is that player’s figure divided by the higher of the two. A full point means he leads that measure. It is not a percentage of a career.</p>
+    </article>
+  );
+}
+
+export function RaceCards() {
+  const ages = race.age.filter((point) => point.age >= 17 && point.age <= 42);
+  const led = { ronaldo: 0, messi: 0, level: 0 };
+  for (const point of ages) {
+    if (point.ronaldo_goals > point.messi_goals) led.ronaldo += 1;
+    else if (point.messi_goals > point.ronaldo_goals) led.messi += 1;
+    else led.level += 1;
+  }
+  const at39 = ages.find((point) => point.age === 39);
+  const gap = summary.players.ronaldo.goals_top_level - summary.players.messi.goals_top_level;
+  return (
+    <div className="dash-grid three">
+      <article className="dash-card">
+        <h3>Who led at each age</h3>
+        <b className="name-messi">{led.messi}</b>
+        <span>ages Messi led · Ronaldo {led.ronaldo} · level {led.level}</span>
+        <p className="stat-note">Counted on birthdays 17 to 42 in the race file. Messi is ahead at every age that has both lines, except the ages where the totals are level or Ronaldo is ahead.</p>
+      </article>
+      <article className="dash-card">
+        <h3>At age 39</h3>
+        <p><span className="name-ronaldo">{at39?.ronaldo_goals ?? "—"}</span> · <span className="name-messi">{at39?.messi_goals ?? "—"}</span></p>
+        <span>Goals before that birthday. No overtake is in this file.</span>
+      </article>
+      <article className="dash-card">
+        <h3>Gap now</h3>
+        <b className="name-ronaldo">+{gap}</b>
+        <span>{summary.players.ronaldo.goals_top_level} against {summary.players.messi.goals_top_level} top-level goals.</span>
+      </article>
+    </div>
+  );
+}
+
+export function MultiBoard() {
+  const top = multiGames.filter((game) => game.scope === "top_level");
+  const tally = (player: string, kind: string) => top.filter((game) => game.player === player && game.kind === kind).length;
+  const most = (player: string) => Math.max(...top.filter((game) => game.player === player).map((game) => game.goals));
+  const years = [...new Set(top.map((game) => (game.season || game.date).slice(0, 4)))].sort();
+  const heat = (player: string, year: string) => top.filter((game) => game.player === player && (game.season || game.date).startsWith(year)).length;
+  const maxHeat = Math.max(1, ...years.flatMap((year) => [heat("ronaldo", year), heat("messi", year)]));
+  const opponents = (player: string) => {
+    const counts = new Map<string, number>();
+    for (const game of top.filter((row) => row.player === player)) counts.set(game.opponent, (counts.get(game.opponent) || 0) + 1);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  };
+  const comps = [...new Set(top.filter((game) => game.kind === "hat_trick").map((game) => game.competition))];
+  const compCount = (player: string, competition: string) => top.filter((game) => game.player === player && game.kind === "hat_trick" && game.competition === competition).length;
+  return (
+    <div className="dash-grid">
+      {(["ronaldo", "messi"] as PlayerId[]).map((player) => (
+        <article key={player} className={`dash-card ${player}`}>
+          <h3>{player === "ronaldo" ? "Ronaldo" : "Messi"}</h3>
+          <div className="home-tiles">
+            <div><span className="label">Braces</span><b>{tally(player, "brace")}</b></div>
+            <div><span className="label">Hat-tricks</span><b>{tally(player, "hat_trick")}</b></div>
+            <div><span className="label">Four or more</span><b>{tally(player, "four_plus")}</b></div>
+            <div><span className="label">Most in a game</span><b>{most(player)}</b></div>
+          </div>
+        </article>
+      ))}
+      <article className="dash-card">
+        <h3>Multi-goal matches by season</h3>
+        <div className="heat">
+          {years.map((year) => (
+            <div key={year} title={`${year}: Ronaldo ${heat("ronaldo", year)}, Messi ${heat("messi", year)}`}>
+              <i className="ron" style={{ opacity: 0.25 + (heat("ronaldo", year) / maxHeat) * 0.75 }} />
+              <i className="mes" style={{ opacity: 0.25 + (heat("messi", year) / maxHeat) * 0.75 }} />
+              <small>{year.slice(2)}</small>
+            </div>
+          ))}
+        </div>
+      </article>
+      <article className="dash-card">
+        <h3>Most often</h3>
+        {(["ronaldo", "messi"] as PlayerId[]).map((player) => (
+          <p key={player} className={player === "ronaldo" ? "name-ronaldo" : "name-messi"}>
+            {opponents(player).map(([name, count]) => `${count}× ${name}`).join(" · ")}
+          </p>
+        ))}
+        <h3>Hat-tricks by competition</h3>
+        {comps.slice(0, 6).map((competition) => (
+          <div className="paired" key={competition}>
+            <span>{competition}</span>
+            <i className="ron" style={{ width: `${compCount("ronaldo", competition) * 12}px` }} />
+            <b className="name-ronaldo">{compCount("ronaldo", competition)}</b>
+            <i className="mes" style={{ width: `${compCount("messi", competition) * 12}px` }} />
+            <b className="name-messi">{compCount("messi", competition)}</b>
+          </div>
+        ))}
+      </article>
+    </div>
+  );
+}
+
+export function VenueSplit() {
+  const counts = { H: 0, A: 0, unmarked: 0 };
+  for (const meeting of headToHead.meetings) {
+    const goal = goalsRonaldo.find((row) => row.date === meeting.date && row.scope === "top_level");
+    if (goal?.venue === "H") counts.H += 1;
+    else if (goal?.venue === "A") counts.A += 1;
+    else counts.unmarked += 1;
+  }
+  const max = Math.max(counts.H, counts.A, counts.unmarked, 1);
+  return (
+    <article className="dash-card">
+      <h3>Ronaldo’s venue that day</h3>
+      {([["Home", counts.H], ["Away", counts.A], ["No Ronaldo goal that day", counts.unmarked]] as const).map(([label, value]) => (
+        <div className="paired" key={label}>
+          <span>{label}</span>
+          <i className="ron" style={{ width: `${(value / max) * 100}%` }} />
+          <b>{value}</b>
+        </div>
+      ))}
+      <p className="stat-note">Meetings do not store a ground. This uses the venue on Ronaldo’s top-level goal that date. A goalless meeting stays unmarked.</p>
+    </article>
   );
 }
 

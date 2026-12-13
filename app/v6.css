@@ -451,6 +451,45 @@ h1, h2, h3, .display, .ledger-title, .section-head h2, .player-name, .num, .ledg
 .off-crest { width: min(280px, 70vw); height: auto; filter: drop-shadow(0 0 24px rgb(246 174 0 / 0.35)); }
 .full-honours summary, .trophy-panel summary { cursor: pointer; color: var(--gold-400); margin: 8px 0; }
 .record-card ul { list-style: none; margin: 0; padding: 0; max-height: 320px; overflow: auto; }
+.record-line { display: grid; grid-template-columns: auto 1fr; gap: 8px; align-items: start; }
+.record-line b { font-family: var(--font-display), "Barlow Condensed", sans-serif; font-size: 1.4rem; color: var(--gold-400); }
+.sources-board { width: min(var(--max), calc(100% - 32px)); margin: 0 auto 16px; display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 16px; }
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill-row span, .ledger-row td { border: 1px solid var(--line-2); border-radius: 999px; padding: 4px 8px; }
+.ledger-row { background: rgb(246 174 0 / 0.08); }
+.how-counted { width: min(var(--max), calc(100% - 32px)); margin: 16px auto; }
+.how-counted summary { color: var(--gold-400); cursor: pointer; }
+.share-grid { width: min(var(--max), calc(100% - 32px)); margin: 0 auto 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.heat { display: flex; gap: 3px; width: 100%; max-width: 100%; overflow-x: auto; }
+.share-preview, .share-grid { max-width: 100%; }
+.share-preview { overflow: hidden; width: 100%; }
+.heat div { display: grid; gap: 3px; justify-items: center; }
+.heat i { width: 14px; height: 14px; border-radius: 3px; display: block; }
+.heat i.ron { background: #F6AE00; }
+.heat i.mes { background: #00D8F6; }
+.goal-net { width: min(520px, 100%); height: auto; }
+.off-target h1 { font-size: clamp(5rem, 14vw, 8rem); color: var(--gold-400); text-shadow: 0 0 24px rgb(246 174 0 / 0.45); }
+.dash-card::before, .trophy-panel::before, .claim-card::before {
+  content: "";
+  position: absolute;
+  left: 18%; right: 18%; top: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, #fff, transparent);
+  pointer-events: none;
+}
+.dash-card, .trophy-panel, .claim-card { position: relative; overflow: hidden; }
+.dash-card::after, .trophy-panel::after, .claim-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.08), transparent 65%);
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+.dash-card:hover::after, .trophy-panel:hover::after, .claim-card:hover::after { transform: translateX(130%); transition: transform 0.7s ease; }
+.dash-grid.three { grid-template-columns: 1fr 1fr 1fr; }
+@media (max-width: 800px) {
+  .sources-board, .share-grid, .dash-grid.three { grid-template-columns: 1fr; }
+}
 @media (max-width: 800px) {
   .dash-grid, .trophy-room, .scoreboard, .home-tiles { grid-template-columns: 1fr; }
   .ledger-table.loose th, .ledger-table.loose td { padding-left: 4px; padding-right: 4px; }

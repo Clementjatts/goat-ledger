@@ -43,9 +43,15 @@ export default function Page() {
         <section className="dash-card record-card" key={section}>
           <h2>{section}</h2>
           <ul>
-            {items.filter((item) => item.section === section).map((item) => (
-              <li key={`${section}-${item.text}`}>{item.text}</li>
-            ))}
+            {items.filter((item) => item.section === section).map((item) => {
+              const badge = item.text.match(/:\s*([\d,]+(?:\.\d+)?)/)?.[1] || null;
+              return (
+                <li key={`${section}-${item.text}`} className="record-line">
+                  {badge ? <b>{badge}</b> : null}
+                  <span>{item.text}</span>
+                </li>
+              );
+            })}
           </ul>
         </section>
       ))}

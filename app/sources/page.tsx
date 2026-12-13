@@ -78,6 +78,44 @@ export default function Page() {
     <div className="frame page">
       <p className="kicker">Methodology</p>
       <div className="section-head"><h2>What is being counted.</h2></div>
+      <div className="sources-board">
+        <article className="dash-card">
+          <h3>Definitions</h3>
+          <div className="pill-row">
+            <span>Top-level senior</span>
+            <span>Youth out</span>
+            <span>MLS playoffs in</span>
+            <span>Arab Cup flagged</span>
+          </div>
+          <p className="stat-note">Same rule for both players. Retrieved {summary.retrieved_on}.</p>
+        </article>
+        <article className="dash-card">
+          <h3>Disputed</h3>
+          <b className="name-ronaldo">{summary.players.ronaldo.goals_disputed_arab}</b>
+          <span>Arab Club Champions Cup goals in Ronaldo’s top-level total. Messi: {summary.players.messi.goals_disputed_arab}.</span>
+        </article>
+        <article className="dash-card">
+          <h3>Gap</h3>
+          <SourceGaps />
+        </article>
+      </div>
+      <article className="dash-card">
+        <h3>Youth friendlies moved out</h3>
+        <div className="table-wrap">
+          <table className="ledger-table loose">
+            <thead><tr><th>Date</th><th>Team</th><th>Opponent</th><th>Min</th></tr></thead>
+            <tbody>
+              {summary.players.ronaldo.youth_selection_goals.concat(summary.players.messi.youth_selection_goals).map((goal) => (
+                <tr key={`${goal.date}-${goal.team}-${goal.minute}`}>
+                  <td>{prettyDate(goal.date)}</td><td>{goal.team}</td><td>{goal.opponent}</td><td>{goal.minute}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </article>
+      <details className="how-counted">
+        <summary>How this is counted</summary>
       <div className="prose">
         <p>The event log was retrieved from Transfermarkt on {summary.retrieved_on}. Ronaldo’s latest played match in that feed is {prettyDate(summary.players.ronaldo.latest_played)}. Messi’s is {prettyDate(summary.players.messi.latest_played)}. Nothing in the log was typed in by hand. Where a total could not be tied to a row, this page says so.</p>
         <p>{summary.definition.top_level}</p>
@@ -125,12 +163,13 @@ export default function Page() {
         <p>The comparison page filters the same top-level matches for both players. The race is the cumulative total by birthday and by match number. Neither page adds a goal that is not in the log.</p>
         <p>{honoursTimeline.note} {honoursTimeline.events.length} award marks are on the timeline. {honoursTimeline.unparsed.length} individual lines had no year the parser could read.</p>
       </div>
+      </details>
       <h2 className="ledger-title" style={{ fontSize: "2rem", marginTop: 28 }}>Published goal totals</h2>
       <div className="table-wrap">
         <table className="ledger-table loose">
           <thead><tr><th>Source</th><th>As of</th><th>Ronaldo</th><th>Messi</th></tr></thead>
           <tbody>
-            <tr>
+            <tr className="ledger-row">
               <td>This ledger, top-level</td><td>{summary.retrieved_on}</td>
               <td>{summary.players.ronaldo.goals_top_level}</td><td>{summary.players.messi.goals_top_level}</td>
             </tr>

@@ -30,6 +30,9 @@ export default function Page() {
     <div className="frame page">
       <p className="kicker">Share cards</p>
       <div className="section-head"><h2>A card with the source still on it.</h2></div>
+      <div className="share-grid">
+        {cards.slice(0, 4).map((item) => <Preview key={item.id} card={item} />)}
+      </div>
       <div className="share-stage">
         <div>
           <div className="filters" style={{ flexDirection: "column" }}>

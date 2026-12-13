@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { RaceCards } from "@/components/Dashboards";
 import { RaceChart } from "@/components/RaceChart";
 import { SITE_URL } from "@/lib/site";
 
@@ -15,6 +16,7 @@ export default function Page() {
       <p className="kicker">Compare</p>
       <div className="section-head"><h2>How the totals grew.</h2></div>
       <RaceChart />
+      <RaceCards />
     </div>
   );
 }

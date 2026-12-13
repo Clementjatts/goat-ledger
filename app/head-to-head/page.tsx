@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { MethodNote } from "@/components/MethodNote";
-import { Scoreboard } from "@/components/Dashboards";
+import { Scoreboard, VenueSplit, CategoryBars } from "@/components/Dashboards";
 import { MeetingWall } from "@/components/V6Features";
 import { headToHead } from "@/lib/data";
 import { int, prettyDate } from "@/lib/format";
@@ -28,6 +28,10 @@ export default function Page() {
       <div className="section-head"><h2>Head to head.</h2></div>
       <p className="lede">Every senior match in which both played, from the two logs.</p>
       <Scoreboard />
+      <div className="dash-grid">
+        <CategoryBars />
+        <VenueSplit />
+      </div>
       <div className="h2h-summary">
         <article>
           <p className="kicker">Meetings</p>

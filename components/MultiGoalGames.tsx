@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import games from "@/data/generated/multi-goal-games.json";
+import { MultiBoard } from "@/components/Dashboards";
 import { Portrait } from "@/components/Portrait";
 import { PLAYER_META, type PlayerId } from "@/lib/data";
 import { prettyDate, score, teamShort } from "@/lib/format";
@@ -118,7 +119,10 @@ export function MultiGoalGames() {
           <Portrait player="messi" size={96} />
         </div>
       </div>
+      <MultiBoard />
+      <details className="how-counted"><summary>How this is counted</summary>
       <p className="lede">A brace is exactly two goals in a match. A hat-trick is exactly three. Four or more stands apart. Both players use the same cut.</p>
+      </details>
 
       <div className="toggles" style={{ margin: "18px 0" }}>
         <button type="button" aria-pressed={scope === "top_level"} onClick={() => setScope("top_level")}>Top-level</button>
