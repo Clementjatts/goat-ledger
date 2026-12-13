@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { PLAYER_META, summary, type PlayerId } from "@/lib/data";
+import viewStats from "@/data/generated/view-stats.json";
 import { prettyDate, teamShort } from "@/lib/format";
 import { TeamChip } from "@/components/TeamChip";
 import { PartnerStars } from "@/components/V6Features";
@@ -140,6 +141,21 @@ export function AssistLedger({ player }: { player: PlayerId }) {
         <article className="dash-card">
           <h3>Partner map</h3>
           <PartnerStars player={player} />
+        </article>
+        <article className="dash-card span-2">
+          <h3>Assists by competition</h3>
+          <div className="rank-cols">
+            {viewStats.by_competition[player].slice(0, 8).map((row) => {
+              const maxAssists = Math.max(1, ...viewStats.by_competition[player].slice(0, 8).map((item) => item.assists));
+              return (
+                <div className="paired" key={row.key}>
+                  <span>{row.label}</span>
+                  <i className={player === "ronaldo" ? "ron" : "mes"} style={{ width: `${(row.assists / maxAssists) * 100}%` }} />
+                  <b>{row.assists}</b>
+                </div>
+              );
+            })}
+          </div>
         </article>
       </div>
       <LedgerPager noun="Assists" page={paging.page} pageCount={pageCount} total={filtered.length} onPage={paging.go} pagerRef={paging.pagerRef} />

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AgeChart } from "@/components/AgeChart";
 import { ChartFigures } from "@/components/ChartFigures";
 import { Portrait } from "@/components/Portrait";
+import anatomy from "@/data/generated/anatomy.json";
 import { BodyDonut, CategoryBars, InternationalBars, YearChart } from "@/components/Dashboards";
 import { PartnerStars } from "@/components/V6Features";
 import { summary, PLAYER_META, PLAYER_ORDER } from "@/lib/data";
@@ -30,8 +31,19 @@ export default function Page() {
         <CategoryBars />
         <article className="dash-card donut-pair">
           <h3>Body part</h3>
-          <BodyDonut player="ronaldo" />
-          <BodyDonut player="messi" />
+          <div className="vs-donuts">
+            <BodyDonut player="ronaldo" />
+            <span>VS</span>
+            <BodyDonut player="messi" />
+          </div>
+          <table className="ledger-table loose">
+            <thead><tr><th>Part</th><th>Ronaldo</th><th>Messi</th></tr></thead>
+            <tbody>
+              {(["left", "right", "header", "other", "not_named"] as const).map((key) => (
+                <tr key={key}><td>{key.replace("_", " ")}</td><td>{anatomy.players.ronaldo.body[key]}</td><td>{anatomy.players.messi.body[key]}</td></tr>
+              ))}
+            </tbody>
+          </table>
         </article>
         <InternationalBars />
       </div>

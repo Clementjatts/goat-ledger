@@ -16,7 +16,7 @@ export default function Page() {
       <p className="kicker">Honours</p>
       <div className="section-head"><h2>Individual awards, season by season.</h2></div>
       <HonoursGrid />
-      <HonoursTimeline />
+      <details className="how-counted"><summary>Full timeline</summary><HonoursTimeline /></details>
     </div>
   );
 }

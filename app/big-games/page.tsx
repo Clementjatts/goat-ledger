@@ -11,6 +11,12 @@ export const metadata: Metadata = {
   openGraph: { url: `${SITE_URL}/big-games/` },
 };
 
+const GROUPS: { title: string; keys: (keyof typeof summary.big_games.ronaldo)[] }[] = [
+  { title: "Major finals and UCL knockouts", keys: ["ucl", "ucl_knockout", "ucl_final", "finals", "world_cup"] },
+  { title: "Late and winning goals", keys: ["late", "equalisers", "winning_goals"] },
+  { title: "Top opposition", keys: ["top_opposition", "world_cup_knockout"] },
+];
+
 const ROWS: { key: keyof typeof summary.big_games.ronaldo; label: string; id: string }[] = [
   { key: "ucl", label: "Champions League", id: "ucl" },
   { key: "ucl_knockout", label: "Champions League knockout", id: "knockout" },
@@ -24,28 +30,39 @@ const ROWS: { key: keyof typeof summary.big_games.ronaldo; label: string; id: st
   { key: "winning_goals", label: "Winning goals", id: "late" },
 ];
 
-function assistsLabel(ronaldo: { goals: number }, messi: { goals: number }) {
-  const left = "assists" in ronaldo ? ronaldo.assists : null;
-  const right = "assists" in messi ? messi.assists : null;
-  if (typeof left !== "number" || typeof right !== "number") return "";
-  return ` · assists ${int(left)} / ${int(right)}`;
-}
-
 export default function Page() {
   return (
     <div className="frame page">
       <p className="kicker">Big games</p>
       <div className="section-head"><h2>Finals, knockouts, late goals.</h2></div>
-      <div className="dash-grid">
-        {ROWS.map((row) => (
-          <article className="dash-card" key={row.key}>
-            <p className="kicker">{row.label}</p>
-            <p><span className="name-ronaldo">{int(summary.big_games.ronaldo[row.key].goals)}</span> · <span className="name-messi">{int(summary.big_games.messi[row.key].goals)}</span></p>
-            <span className="label">Goals{assistsLabel(summary.big_games.ronaldo[row.key], summary.big_games.messi[row.key])}</span>
-          </article>
+      <div className="big-panel">
+        {GROUPS.map((group) => (
+          <section key={group.title} className="dash-card">
+            <h3>{group.title}</h3>
+            <div className="big-group">
+              {group.keys.map((key) => {
+                const label = ROWS.find((row) => row.key === key)?.label || key;
+                const left = summary.big_games.ronaldo[key].goals;
+                const right = summary.big_games.messi[key].goals;
+                const max = Math.max(left, right, 1);
+                return (
+                  <div className="big-tile" key={key}>
+                    <span className="label">{label}</span>
+                    <div className="big-nums"><b className="name-ronaldo">{int(left)}</b><b className="name-messi">{int(right)}</b></div>
+                    <div className="mini-compare" aria-hidden="true">
+                      <i className="ron" style={{ width: `${(left / max) * 100}%` }} />
+                      <i className="mes" style={{ width: `${(right / max) * 100}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </section>
         ))}
       </div>
+      <details className="how-counted"><summary>How this is counted</summary>
       <p className="lede">{summary.definition.top_opposition}</p>
+      </details>
       <div className="table-wrap">
         <table className="ledger-table loose">
           <thead>

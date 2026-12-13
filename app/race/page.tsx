@@ -15,8 +15,8 @@ export default function Page() {
     <div className="frame page">
       <p className="kicker">Compare</p>
       <div className="section-head"><h2>How the totals grew.</h2></div>
-      <RaceChart />
       <RaceCards />
+      <RaceChart />
     </div>
   );
 }
