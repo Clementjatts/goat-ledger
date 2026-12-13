@@ -5,6 +5,7 @@ import games from "@/data/generated/multi-goal-games.json";
 import { MultiBoard } from "@/components/Dashboards";
 import { LEDGER_PAGE_SIZE, LedgerPager, LedgerStage, PageRail, useLedgerPage } from "@/components/LedgerPager";
 import { Portrait } from "@/components/Portrait";
+import { ShareControl } from "@/components/ShareControl";
 import { TeamChip } from "@/components/TeamChip";
 import { PLAYER_META, type PlayerId } from "@/lib/data";
 import { noun, pluralise, prettyDate, score, teamShort } from "@/lib/format";
@@ -121,9 +122,12 @@ export function MultiGoalGames() {
       <p className="kicker">Multi-goal games</p>
       <div className="section-head">
         <h2>Two, three, and more.</h2>
-        <div className="medal-pair">
-          <Portrait player="ronaldo" size={96} />
-          <Portrait player="messi" size={96} />
+        <div className="section-tools">
+          <ShareControl cardId="hat-tricks" pathname="/multi-goal-games" />
+          <div className="medal-pair">
+            <Portrait player="ronaldo" size={96} />
+            <Portrait player="messi" size={96} />
+          </div>
         </div>
       </div>
       <VideoCoverage />
