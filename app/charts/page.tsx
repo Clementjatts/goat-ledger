@@ -6,13 +6,13 @@ import anatomy from "@/data/generated/anatomy.json";
 import { BodyDonut, CategoryBars, InternationalBars, YearChart } from "@/components/Dashboards";
 import { PartnerStars } from "@/components/V6Features";
 import { summary, PLAYER_META, PLAYER_ORDER } from "@/lib/data";
-import { SITE_URL } from "@/lib/site";
+import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Charts",
   description: "Goals by year, team, type and competition, plus the international tournament split.",
   alternates: { canonical: "/charts/" },
-  openGraph: { url: `${SITE_URL}/charts/` },
+  openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/charts/` },
 };
 
 export default function Page() {

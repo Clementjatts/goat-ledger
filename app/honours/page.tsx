@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { HonoursGrid } from "@/components/Dashboards";
 import { HonoursTimeline } from "@/components/HonoursTimeline";
-import { SITE_URL } from "@/lib/site";
+import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Individual honours",
   description: "Ballons d’Or, Golden Boots, FIFA Best and the other individual awards Wikipedia lists for both players.",
   alternates: { canonical: "/honours/" },
-  openGraph: { url: `${SITE_URL}/honours/` },
+  openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/honours/` },
 };
 
 export default function Page() {

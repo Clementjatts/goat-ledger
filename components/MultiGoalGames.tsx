@@ -3,7 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import games from "@/data/generated/multi-goal-games.json";
 import { MultiBoard } from "@/components/Dashboards";
+import { LEDGER_PAGE_SIZE, LedgerPager, LedgerStage, PageRail, useLedgerPage } from "@/components/LedgerPager";
 import { Portrait } from "@/components/Portrait";
+import { TeamChip } from "@/components/TeamChip";
 import { PLAYER_META, type PlayerId } from "@/lib/data";
 import { prettyDate, score, teamShort } from "@/lib/format";
 
@@ -108,6 +110,9 @@ export function MultiGoalGames() {
   }, [inScope, player, tab, query]);
 
   const tallyGames = inScope.filter((row) => tab === "all" || row.kind === tab);
+  const pageCount = Math.max(1, Math.ceil(listed.length / LEDGER_PAGE_SIZE));
+  const paging = useLedgerPage(`${player}|${scope}|${tab}|${query}`, pageCount, true);
+  const slice = listed.slice(paging.start, paging.start + LEDGER_PAGE_SIZE);
 
   return (
     <div className="frame page">
@@ -155,61 +160,54 @@ export function MultiGoalGames() {
         <button type="button" className="chip" aria-pressed={player === "messi"} onClick={() => setPlayer("messi")}>Messi</button>
         <input className="search" placeholder="Search opponent, club, competition" aria-label="Search matches" value={query} onChange={(event) => setQuery(event.target.value)} />
       </div>
+      <div data-ledger-root="">
+        <LedgerPager noun="Matches" page={paging.page} pageCount={pageCount} total={listed.length} onPage={paging.go} pagerRef={paging.pagerRef} />
+        <PageRail rows={listed} page={paging.page} pageCount={pageCount} onPage={paging.go} />
+        <LedgerStage page={paging.page} rows={slice} rowKey={(row) => `${row.player}-${row.match_id}`}>
+          {({ rows }) => (
+            <div className="table-wrap has-stack">
+              <table className="ledger-table loose">
+                <thead>
+                  <tr>
+                    <th>Date</th><th>Team</th><th>Opponent</th><th>Competition</th><th>Season</th><th>Score</th><th>Goals</th><th>Watch</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr key={`${row.player}-${row.match_id}`}>
+                      <td>{prettyDate(row.date)}</td>
+                      <td><TeamChip name={row.team} tone={player} /></td>
+                      <td><TeamChip name={row.opponent} /></td>
+                      <td>{row.competition}</td>
+                      <td>{row.season || "—"}</td>
+                      <td>{score(row.final_score)}</td>
+                      <td><Strikes strikes={row.strikes} /></td>
+                      <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer" title={row.watch.label}>Search</a></td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              <ol className="ledger-stack">
+                {rows.map((row) => (
+                  <li key={`${row.player}-${row.match_id}`}>
+                    <div className="stack-top">
+                      <span className="stack-no">{prettyDate(row.date)} · {score(row.final_score)}</span>
+                      <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer" title={row.watch.label}>Search</a>
+                    </div>
+                    <div className="stack-mid"><span>{teamShort(row.team)} · {row.season || "—"}</span><span>{row.competition}</span></div>
+                    <div className="stack-bot"><TeamChip name={row.opponent} /></div>
+                    <div className="stack-bot"><Strikes strikes={row.strikes} /></div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )}
+        </LedgerStage>
+        <LedgerPager noun="Matches" page={paging.page} pageCount={pageCount} total={listed.length} onPage={paging.go} compact />
+      </div>
       <p className="stat-note">{listed.length} {PLAYER_META[player].name} matches in this band. Watch opens a YouTube search, not a verified clip.</p>
 
-      <div className="table-wrap has-stack">
-        <table className="ledger-table loose">
-          <thead>
-            <tr>
-              <th>Date</th><th>Team</th><th>Opponent</th><th>Competition</th><th>Season</th><th>Score</th><th>Goals</th><th>Watch</th>
-            </tr>
-          </thead>
-          <tbody>
-            {listed.map((row) => (
-              <tr key={`${row.player}-${row.match_id}`}>
-                <td>{prettyDate(row.date)}</td>
-                <td>{teamShort(row.team)}</td>
-                <td>{teamShort(row.opponent)}</td>
-                <td>{row.competition}</td>
-                <td>{row.season || "—"}</td>
-                <td>{score(row.final_score)}</td>
-                <td><Strikes strikes={row.strikes} /></td>
-                <td><a className="watch" href={row.watch.url} target="_blank" rel="noreferrer" title={row.watch.label}>Search</a></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-        <ol className="ledger-stack">
-          {listed.map((row) => (
-            <li key={`${row.player}-${row.match_id}`}>
-              <div className="stack-top">
-                <span className="stack-no">{prettyDate(row.date)} · {score(row.final_score)}</span>
-                <a className="watch" href={row.watch.url} target="_blank" rel="noreferrer" title={row.watch.label}>Search</a>
-              </div>
-              <div className="stack-mid"><span>{teamShort(row.team)} · {row.season || "—"}</span><span>{row.competition}</span></div>
-              <div className="stack-bot"><span>{teamShort(row.opponent)}</span></div>
-              <div className="stack-bot"><Strikes strikes={row.strikes} /></div>
-            </li>
-          ))}
-        </ol>
-      </div>
-
-      <h2 className="ledger-title" style={{ fontSize: "2rem", marginTop: 48 }}>Where they come in bunches</h2>
-      <div className="columns">
-        {(["ronaldo", "messi"] as PlayerId[]).map((who) => {
-          const rows = tallyGames.filter((row) => row.player === who);
-          return (
-            <section key={who}>
-              <h3 className={who === "ronaldo" ? "name-ronaldo" : "name-messi"}>{PLAYER_META[who].name}</h3>
-              <Tally title="By opponent" rows={top(rows, (row) => row.opponent)} />
-              <Tally title="By competition" rows={top(rows, (row) => row.competition)} />
-              <Tally title="By club" rows={top(rows, (row) => row.team)} />
-              <Tally title="By season" rows={top(rows, (row) => row.season || "—")} />
-              <Tally title="By age" rows={top(rows, (row) => row.age_years == null ? "—" : String(Math.floor(row.age_years)))} />
-            </section>
-          );
-        })}
-      </div>
+      <BunchBoard games={tallyGames} />
     </div>
   );
 }
@@ -237,23 +235,65 @@ function AssistBit({ strike }: { strike: Strike }) {
   return <span title="not recorded by source" aria-label="not recorded by source">—</span>;
 }
 
-function top(rows: Game[], key: (row: Game) => string) {
-  const counts = new Map<string, number>();
-  for (const row of rows) counts.set(key(row), (counts.get(key(row)) ?? 0) + 1);
-  return [...counts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).slice(0, 8).map(([name, count]) => ({ name, count }));
+function BunchBoard({ games: rows }: { games: Game[] }) {
+  const seasons = useMemo(() => [...new Set(rows.map((row) => row.season || row.date.slice(0, 4)))].sort(), [rows]);
+  const [season, setSeason] = useState("all");
+  const filtered = season === "all" ? rows : rows.filter((row) => (row.season || row.date.slice(0, 4)) === season);
+  return (
+    <section className="bunches">
+      <div className="section-head">
+        <h2>Where they come in bunches</h2>
+        <label className="chip">
+          Season
+          <select aria-label="Season" value={season} onChange={(event) => setSeason(event.target.value)}>
+            <option value="all">All seasons</option>
+            {seasons.map((name) => <option key={name} value={name}>{name}</option>)}
+          </select>
+        </label>
+      </div>
+      <p className="stat-note">Each pip is a goal in that match. Two pips are a brace, three a hat-trick, and four or more a haul.</p>
+      <div className="bunch-board">
+        <BunchColumn player="ronaldo" rows={filtered.filter((row) => row.player === "ronaldo")} />
+        <BunchColumn player="messi" rows={filtered.filter((row) => row.player === "messi")} />
+      </div>
+    </section>
+  );
 }
 
-function Tally({ title, rows }: { title: string; rows: { name: string; count: number }[] }) {
+function BunchColumn({ player, rows }: { player: PlayerId; rows: Game[] }) {
+  const ordered = useMemo(() => [...rows].sort((a, b) => a.date.localeCompare(b.date)), [rows]);
+  const pageCount = Math.max(1, Math.ceil(ordered.length / LEDGER_PAGE_SIZE));
+  const paging = useLedgerPage(`${player}|${ordered.length}|${ordered[0]?.date || ""}`, pageCount, true, player === "ronaldo" ? "ron" : "mes");
+  const slice = ordered.slice(paging.start, paging.start + LEDGER_PAGE_SIZE);
   return (
-    <div className="tally">
-      <h4 className="label">{title}</h4>
-      <table className="ledger-table loose">
-        <tbody>
-          {rows.map((row) => (
-            <tr key={row.name}><td>{teamShort(row.name)}</td><td>{row.count}</td></tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+    <section className={`bunch-col ${player}`} data-ledger-root="">
+      <h3 className={player === "ronaldo" ? "name-ronaldo" : "name-messi"}>{PLAYER_META[player].name}</h3>
+      {pageCount > 1 ? <LedgerPager noun="Matches" page={paging.page} pageCount={pageCount} total={ordered.length} onPage={paging.go} pagerRef={paging.pagerRef} /> : null}
+      {pageCount > 1 ? <PageRail rows={ordered} page={paging.page} pageCount={pageCount} onPage={paging.go} /> : null}
+      <LedgerStage page={paging.page} rows={slice} rowKey={(row) => row.match_id}>
+        {({ rows: shown }) => (
+          <div className="bunch-grid">
+            {shown.map((game) => <BunchTile key={game.match_id} game={game} />)}
+          </div>
+        )}
+      </LedgerStage>
+    </section>
+  );
+}
+
+function BunchTile({ game }: { game: Game }) {
+  const haul = game.goals >= 4;
+  return (
+    <article className={`bunch-tile ${game.player} ${haul ? "haul" : game.kind}`}>
+      <header>
+        <time dateTime={game.date}>{prettyDate(game.date)}</time>
+        <TeamChip name={game.opponent} tone={game.player} />
+      </header>
+      <span className="pips" aria-label={`${game.goals} goals`}>
+        {Array.from({ length: Math.min(game.goals, 6) }, (_, index) => <i key={index} />)}
+        {game.goals > 6 ? <b>+{game.goals - 6}</b> : null}
+      </span>
+      <p>{game.competition}{game.season ? ` · ${game.season}` : ""}</p>
+    </article>
   );
 }

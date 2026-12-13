@@ -6,17 +6,17 @@ export const LEDGER_PAGE_SIZE = 50;
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
-type Dated = { date: string; season?: string | null };
+type Dated = { date?: string | null; season?: string | null };
 
-export function useLedgerPage(resetKey: string, pageCount: number, loaded: boolean) {
+export function useLedgerPage(resetKey: string, pageCount: number, loaded: boolean, queryKey = "page") {
   const [page, setPage] = useState(1);
   const pagerRef = useRef<HTMLDivElement>(null);
   const boot = useRef(true);
 
   useIsoLayoutEffect(() => {
-    const raw = Number(new URLSearchParams(window.location.search).get("page"));
+    const raw = Number(new URLSearchParams(window.location.search).get(queryKey));
     if (Number.isFinite(raw) && raw > 1) setPage(Math.floor(raw));
-  }, []);
+  }, [queryKey]);
 
   useEffect(() => {
     if (boot.current) {
@@ -24,21 +24,21 @@ export function useLedgerPage(resetKey: string, pageCount: number, loaded: boole
       return;
     }
     setPage(1);
-    writePage(1);
+    writePage(1, queryKey);
     settlePager(pagerRef.current);
-  }, [resetKey]);
+  }, [resetKey, queryKey]);
 
   useEffect(() => {
     if (!loaded || page <= pageCount) return;
     setPage(pageCount);
-    writePage(pageCount);
-  }, [loaded, page, pageCount]);
+    writePage(pageCount, queryKey);
+  }, [loaded, page, pageCount, queryKey]);
 
   function go(next: number) {
     const clamped = Math.min(Math.max(1, pageCount), Math.max(1, Math.floor(next)));
     if (clamped === page) return;
     setPage(clamped);
-    writePage(clamped);
+    writePage(clamped, queryKey);
     settlePager(pagerRef.current);
   }
 
@@ -49,6 +49,18 @@ export function useLedgerPage(resetKey: string, pageCount: number, loaded: boole
       if (event.altKey || event.metaKey || event.ctrlKey) return;
       const target = event.target;
       if (target instanceof Element && target.closest("input, textarea, select, [contenteditable='true']")) return;
+      const mine = pagerRef.current;
+      if (!mine) return;
+      const pagers = [...document.querySelectorAll<HTMLElement>("[data-ledger-pager='top']")];
+      if (mine && pagers.length > 1) {
+        const mid = window.innerHeight / 2;
+        const nearest = pagers.reduce((best, el) => {
+          const rect = el.getBoundingClientRect();
+          const dist = Math.abs(rect.top + rect.height / 2 - mid);
+          return dist < best.dist ? { el, dist } : best;
+        }, { el: pagers[0], dist: Infinity });
+        if (nearest.el !== mine) return;
+      }
       event.preventDefault();
       go(page + (event.key === "ArrowRight" ? 1 : -1));
     };
@@ -70,7 +82,7 @@ export function LedgerPager({
   pagerRef,
   compact = false,
 }: {
-  noun: "Goals" | "Assists";
+  noun: string;
   page: number;
   pageCount: number;
   total: number;
@@ -301,10 +313,10 @@ export function LedgerStage<T>({
   );
 }
 
-function writePage(page: number) {
+function writePage(page: number, queryKey = "page") {
   const url = new URL(window.location.href);
-  if (page <= 1) url.searchParams.delete("page");
-  else url.searchParams.set("page", String(page));
+  if (page <= 1) url.searchParams.delete(queryKey);
+  else url.searchParams.set(queryKey, String(page));
   const next = `${url.pathname}${url.search}${url.hash}`;
   const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
   if (next !== current) history.replaceState(window.history.state, "", next);
@@ -328,7 +340,7 @@ function formatInt(value: number): string {
   return new Intl.NumberFormat("en-GB").format(value);
 }
 
-function yearOf(date: string | undefined): number {
+function yearOf(date: string | null | undefined): number {
   const year = Number((date || "").slice(0, 4));
   return Number.isFinite(year) ? year : 0;
 }
@@ -341,7 +353,7 @@ function seasonOf<T extends Dated>(rows: T[], page: number): string {
     const [start, end] = season.split("/");
     return `${start}–${end.length > 2 ? end.slice(-2) : end}`;
   }
-  return row.date.slice(0, 4);
+  return (row.date || "").slice(0, 4);
 }
 
 function yearMarks<T extends Dated>(rows: T[], pageCount: number): { year: number; page: number }[] {

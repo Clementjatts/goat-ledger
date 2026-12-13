@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { TrophyRoom } from "@/components/Dashboards";
 import { honours, PLAYER_META, PLAYER_ORDER } from "@/lib/data";
-import { SITE_URL } from "@/lib/site";
+import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Trophies",
   description: "Team titles and individual awards from the Wikipedia honours sections, with the wording left intact.",
   alternates: { canonical: "/trophies/" },
-  openGraph: { url: `${SITE_URL}/trophies/` },
+  openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/trophies/` },
 };
 
 export default function Page() {

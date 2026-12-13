@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 
 type Hit = { label: string; hint: string; href: string };
 
@@ -32,8 +33,8 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
     return hits.filter((hit) => `${hit.label} ${hit.hint}`.toLowerCase().includes(needle)).slice(0, 12);
   }, [hits, query]);
 
-  if (!open) return null;
-  return (
+  if (!open || typeof document === "undefined") return null;
+  return createPortal(
     <div className="search-dialog" role="dialog" aria-modal="true" aria-label="Search the ledger" onClick={onClose}>
       <div className="search-panel" onClick={(event) => event.stopPropagation()}>
         <input autoFocus value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search goals, assists, records, pages" aria-label="Search the ledger" />
@@ -45,6 +46,7 @@ export function SearchDialog({ open, onClose }: { open: boolean; onClose: () => 
         ))}
         {query.trim().length >= 2 && shown.length === 0 ? <p className="stat-note">Nothing in the ledger matches that.</p> : null}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
