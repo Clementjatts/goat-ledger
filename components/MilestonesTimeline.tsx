@@ -22,11 +22,15 @@ export type Milestone = {
   finalScore: string | null;
   note: string | null;
   partial: boolean;
+  seasonLabel?: string | null;
+  youth?: boolean;
 };
+
+type TrophyCoverage = { senior: number; youth: number; dated: number; total: number };
 
 type Model = {
   events: Milestone[];
-  omitted: number;
+  coverage: { ronaldo: TrophyCoverage; messi: TrophyCoverage };
   definition: string;
 };
 
@@ -34,6 +38,7 @@ type SpineRow = {
   sort: string;
   date: string | null;
   awardYear: number | null;
+  seasonLabel: string | null;
   ronaldo: Milestone[];
   messi: Milestone[];
 };
@@ -82,14 +87,24 @@ export function MilestonesTimeline({ model }: { model: Model }) {
       ) : <p className="stat-note">Nothing in this cut is in the ledger.</p>}
       <LedgerPager noun="Moments" page={paging.page} pageCount={pageCount} total={rows.length} onPage={paging.go} compact />
       <p className="coverage-note">
-        {`${int(model.omitted)} team titles in the Wikipedia honours list are not on this timeline. The list gives a season, not the final's date, and a trophy is shown only when the goal log has a top-level final in that competition and season. League titles, youth titles, and cup wins with no goal in the final are left out.`}
+        {`Trophies here: Ronaldo ${int(model.coverage.ronaldo.total)}, Messi ${int(model.coverage.messi.total)}. The trophies page counts senior seasons only, Ronaldo ${int(model.coverage.ronaldo.senior)} and Messi ${int(model.coverage.messi.senior)}. Messi's ${int(model.coverage.messi.youth)} youth titles, the U-20 World Cup and the Olympic gold, are on this timeline as well. ${int(model.coverage.ronaldo.dated + model.coverage.messi.dated)} keep a match date from a final in the goal log. The rest are season-dated, at the end of that season, with no invented day.`}
       </p>
       <MethodNote>{model.definition}</MethodNote>
     </div>
   );
 }
 
-function Spine({ row }: { row: { date: string | null; awardYear: number | null } }) {
+function Spine({ row }: { row: SpineRow }) {
+  if (!row.date && row.seasonLabel) {
+    const end = row.seasonLabel.includes("/") ? row.seasonLabel.split("/")[0].slice(0, 2) + row.seasonLabel.split("/")[1] : row.seasonLabel;
+    return (
+      <div className="mirror-spine">
+        <span className="spine-year">{end}</span>
+        <i className="spine-dot" aria-hidden="true" />
+        <span className="spine-day">Season</span>
+      </div>
+    );
+  }
   if (!row.date) {
     return (
       <div className="mirror-spine">
@@ -119,7 +134,7 @@ function MilestoneCard({ event }: { event: Milestone }) {
       {" "}
       <h3>{event.title}</h3>
       {" "}
-      <p>{event.date ? longDate(event.date) : `Award year ${event.awardYear}`}</p>
+      <p>{event.date ? longDate(event.date) : event.seasonLabel ? `Season ${event.seasonLabel}` : `Award year ${event.awardYear}`}</p>
       {" "}
       <p>{itemLine(event)}</p>
       {event.partial ? <>{" "}<p className="partial-tag">Partial</p></> : null}

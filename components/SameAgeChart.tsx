@@ -67,7 +67,6 @@ export function SameAgeChart({ model }: { model: Model }) {
   const rText = reads.ronaldo.value == null ? "not at this age" : pluralise(reads.ronaldo.value, unit);
   const mText = reads.messi.value == null ? "not at this age" : pluralise(reads.messi.value, unit);
   const line = readoutLine(label, rText, mText);
-  const lead = leadSentence(label, reads.ronaldo.value, reads.messi.value, unit);
   const rawMax = Math.max(
     1,
     ...(["ronaldo", "messi"] as const).map((player) => {
@@ -119,6 +118,7 @@ export function SameAgeChart({ model }: { model: Model }) {
       </div>
       <svg
         className="age-chart same-age-chart"
+        preserveAspectRatio="none"
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
         aria-label={line}
@@ -217,7 +217,7 @@ export function SameAgeChart({ model }: { model: Model }) {
         <span className="name-ronaldo">{`Ronaldo ${rText}`}</span>
         <span className="name-messi">{`Messi ${mText}`}</span>
       </p>
-      <p className="stat-note same-age-lead">{lead}</p>
+      <LeadLine label={label} ronaldo={reads.ronaldo.value} messi={reads.messi.value} unit={unit} />
       <p className="coverage-note">
         {`Top-level matches only. Youth and reserve games are not in these lines. A dashed stroke holds the total after the last recorded match. Today is ${longDate(asOf)}, Europe/London. The band under the chart marks who leads at each age: gold Ronaldo, cyan Messi, grey level.`}
         {basis === "np" && series === "goals" ? " Non-penalty is on, so penalties are left out of the goal line." : ""}
@@ -263,12 +263,38 @@ function areaPath(curve: Point[], asOf: string, key: "goals" | "nonPenalty" | "a
   return `${line} L${x(end.index).toFixed(1)} ${baseline.toFixed(1)} L${x(drawn[0].index).toFixed(1)} ${baseline.toFixed(1)} Z`;
 }
 
-function leadSentence(label: string, ronaldo: number | null, messi: number | null, unit: "goal" | "assist" | "appearance") {
-  if (ronaldo == null && messi == null) return `Neither player has reached ${label}.`;
-  if (ronaldo == null) return `Ronaldo has not reached ${label}. Messi has ${pluralise(messi, unit)}.`;
-  if (messi == null) return `Messi has not reached ${label}. Ronaldo has ${pluralise(ronaldo, unit)}.`;
-  if (ronaldo === messi) return `Level at ${label}, ${pluralise(ronaldo, unit)} each.`;
-  if (ronaldo > messi) return `Ronaldo leads at ${label} by ${pluralise(ronaldo - messi, unit)}.`;
-  return `Messi leads at ${label} by ${pluralise(messi - ronaldo, unit)}.`;
+function LeadLine({ label, ronaldo, messi, unit }: { label: string; ronaldo: number | null; messi: number | null; unit: "goal" | "assist" | "appearance" }) {
+  if (ronaldo == null && messi == null) return <p className="stat-note same-age-lead">{`Neither player has reached ${label}.`}</p>;
+  if (ronaldo == null) {
+    return (
+      <p className="stat-note same-age-lead">
+        <span>{`Ronaldo has not reached ${label}.`}</span>
+        {" "}
+        <span className="name-messi">{`Messi ${pluralise(messi, unit)}`}</span>
+      </p>
+    );
+  }
+  if (messi == null) {
+    return (
+      <p className="stat-note same-age-lead">
+        <span>{`Messi has not reached ${label}.`}</span>
+        {" "}
+        <span className="name-ronaldo">{`Ronaldo ${pluralise(ronaldo, unit)}`}</span>
+      </p>
+    );
+  }
+  if (ronaldo === messi) return <p className="stat-note same-age-lead">{`Level at ${label}, ${pluralise(ronaldo, unit)} each.`}</p>;
+  const leader = ronaldo > messi ? "ronaldo" : "messi";
+  const name = leader === "ronaldo" ? "Ronaldo" : "Messi";
+  const tone = leader === "ronaldo" ? "name-ronaldo" : "name-messi";
+  return (
+    <p className="stat-note same-age-lead">
+      <span className={tone}>{name}</span>
+      {" "}
+      <span>{`leads at ${label} by`}</span>
+      {" "}
+      <span className={tone}>{pluralise(Math.abs(ronaldo - messi), unit)}</span>
+    </p>
+  );
 }
 

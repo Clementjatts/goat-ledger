@@ -49,22 +49,35 @@ test("goal milestones are the first goal and every 100th top-level goal", () => 
   }
 });
 
-test("a trophy is included only when a listed final is in the goal log", () => {
+test("every team honour is on the timeline, with a final date only when the log has one", () => {
   const trophies = model.events.filter((event) => event.kind === "trophy");
-  assert.ok(trophies.length > 0);
+  assert.equal(trophies.filter((event) => event.player === "ronaldo").length, 35);
+  assert.equal(trophies.filter((event) => event.player === "messi" && !event.youth).length, 45);
+  assert.equal(trophies.filter((event) => event.player === "messi" && event.youth).length, 2);
+  assert.equal(model.coverage.ronaldo.senior, 35);
+  assert.equal(model.coverage.messi.senior, 45);
   const ronaldoCup = trophies.find((event) => event.player === "ronaldo" && event.date === "2011-04-20");
   assert.equal(ronaldoCup.title, "Copa del Rey");
   assert.equal(ronaldoCup.opponent, "FC Barcelona");
+  assert.equal(ronaldoCup.partial, false);
   assert.equal(trophies.some((event) => event.date === "2013-05-17"), false);
   const messiFinal = trophies.find((event) => event.player === "messi" && event.date === "2022-12-18");
   assert.equal(messiFinal.title, "FIFA World Cup");
   assert.equal(messiFinal.opponent, "France");
+  const league = trophies.find((event) => event.player === "ronaldo" && event.title === "Premier League" && event.seasonLabel === "2007/08");
+  assert.equal(league.date, null);
+  assert.equal(league.partial, true);
+  assert.equal(league.sort, "2008-06-32");
+  assert.match(league.note, /Season-dated/);
   for (const event of trophies) {
-    const source = goals[event.player].find((goal) => goal.date === event.date && goal.final_match && goal.scope === "top_level" && goal.opponent === event.opponent);
-    assert.ok(source, event.id);
+    if (event.date) {
+      const source = goals[event.player].find((goal) => goal.date === event.date && goal.final_match && goal.scope === "top_level" && goal.opponent === event.opponent);
+      assert.ok(source, event.id);
+    } else {
+      assert.ok(event.seasonLabel, event.id);
+      assert.equal(event.partial, true);
+    }
   }
-  assert.equal(trophies.some((event) => /Premier League|La Liga|Serie A|Ligue 1/.test(event.title)), false);
-  assert.ok(model.omitted > 0);
 });
 
 test("Ballons d'Or use the honours year and no invented ceremony date", () => {
