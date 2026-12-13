@@ -1,10 +1,18 @@
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 export function prettyDate(iso: string | null | undefined): string {
   if (!iso) return "—";
   const [year, month, day] = iso.split("-").map(Number);
   if (!year || !month || !day) return iso;
   return `${day} ${MONTHS[month - 1]} ${year}`;
+}
+
+export function longDate(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const [year, month, day] = iso.split("-").map(Number);
+  if (!year || !month || !day) return iso;
+  return `${day} ${MONTHS_LONG[month - 1]} ${year}`;
 }
 
 export function score(value: string | null | undefined): string {

@@ -19,6 +19,8 @@ const hits = [
   ["Assists, Lionel Messi", "Assist log", "/assists/messi/"],
   ["Compare", "Same cut, both players", "/compare/"],
   ["Race", "How the totals grew", "/race/"],
+  ["Same-age race", "Goals by age in years and days", "/race/#same-age"],
+  ["Milestones", "Goals, trophies, Ballons d'Or and debuts", "/milestones/"],
   ["Road to 1,000", "Projection in matches", "/road-to-1000/"],
   ["Head to head", "Meetings", "/head-to-head/"],
   ["Anatomy", "How the goals were scored", "/anatomy/"],
