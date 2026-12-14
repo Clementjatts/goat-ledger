@@ -8,6 +8,7 @@ import { BodyDonut, minutesPerGoal } from "@/components/Dashboards";
 import { ShareControl } from "@/components/ShareControl";
 import { ThisWeek } from "@/components/ThisWeek";
 import { useStatView } from "@/components/StatView";
+import { ViewControls } from "@/components/ViewControls";
 import { summary, viewStats, PLAYER_META, type PlayerId } from "@/lib/data";
 import { int, num, pluralise } from "@/lib/format";
 import { careerNumber, coverageLine, rateLabel } from "@/lib/stats";
@@ -68,6 +69,7 @@ export function HomeView() {
 
   return (
     <div className="page-home">
+      <ViewControls />
       <section className="hero-stage" aria-label="Career goals">
         <div className="hero-board">
           <HeroCard player="ronaldo" source={source} ledgerSource={ledgerSource} basis={basis} rate={rate} />

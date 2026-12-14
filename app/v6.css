@@ -325,13 +325,22 @@ h1, h2, h3, .display, .ledger-title, .section-head h2, .player-name, .num, .ledg
   border: 1px solid rgb(var(--p) / 0.35);
   background: #16212a;
   border-radius: 12px;
-  padding: 8px;
+  padding: 10px 8px 8px;
+  min-width: 0;
+}
+.hero-mini .label {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  margin-bottom: 4px;
 }
 .hero-mini b {
   display: block;
   font-family: var(--font-display), "Barlow Condensed", sans-serif;
-  font-size: 1.6rem;
+  font-size: clamp(1.15rem, 4.6vw, 1.6rem);
   color: var(--text-1);
+  line-height: 1;
 }
 .vs-ring {
   align-self: center;
@@ -930,8 +939,10 @@ h1, h2, h3, .display, .ledger-title, .section-head h2, .player-name, .num, .ledg
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(88px, 0.8fr) minmax(0, 1fr);
   gap: 8px 12px;
-  align-items: center;
+  align-items: start;
 }
+.opp-hero-name { align-self: center; }
+.opp-slot { visibility: hidden; }
 .opp-legend { margin: 8px 4px; color: var(--text-3); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; }
 .opp-legend span:nth-child(2), .opp-name { text-align: center; }
 .opp-legend .is-ronaldo, .opp-hero-side.is-ronaldo .kicker { color: #F6AE00; text-align: right; }
@@ -1237,4 +1248,130 @@ h1, h2, h3, .display, .ledger-title, .section-head h2, .player-name, .num, .ledg
   .phone-rows td:first-child::before { content: none; }
   .phone-rows td.name-ronaldo { color: #F6AE00; }
   .phone-rows td.name-messi { color: #00D8F6; }
+
+  .page { padding-top: 12px; }
+  .ledger-top { gap: 10px; align-items: start; }
+  .ledger-ident { gap: 12px; }
+  .ledger-count { margin-top: 4px; }
+  .page-rail-label { font-size: 10px; }
+}
+
+.search-icon {
+  display: none;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--text-1);
+  cursor: pointer;
+}
+.view-bar { display: none; }
+.scope-switch { display: grid; gap: 8px; margin-top: 12px; }
+.segment {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border: 1px solid var(--line-2);
+  border-radius: 999px;
+  overflow: hidden;
+  background: #10171f;
+}
+.segment a,
+.segment button {
+  min-height: 42px;
+  margin: 0;
+  padding: 8px 4px;
+  border: 0;
+  background: transparent;
+  color: var(--text-2);
+  font: inherit;
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+.segment a[aria-current="page"],
+.segment button[aria-pressed="true"] {
+  background: #1c2832;
+  color: var(--text-1);
+  box-shadow: inset 0 -2px 0 #F6AE00;
+}
+.segment a[href*="/messi/"][aria-current="page"] {
+  color: #00D8F6;
+  box-shadow: inset 0 -2px 0 #00D8F6;
+}
+.segment a[href*="/ronaldo/"][aria-current="page"] { color: #F6AE00; }
+
+@media (max-width: 900px) {
+  .site-header {
+    position: sticky;
+    top: 8px;
+    z-index: var(--z-header);
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr) 44px 44px;
+    grid-template-areas: "mark word search menu";
+    align-items: center;
+    gap: 4px;
+    width: min(var(--max), calc(100% - 16px));
+    margin: 8px auto 0;
+    padding: 4px 6px 4px 10px;
+  }
+  .site-header .brand { display: contents; }
+  .brand-mark-link { grid-area: mark; }
+  .brand-name { grid-area: word; min-width: 0; }
+  .search-icon { grid-area: search; display: grid; }
+  .nav-toggle { grid-area: menu; }
+  .wordmark { white-space: nowrap; }
+  .nav.open .more-panel {
+    position: static;
+    width: auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    margin: 0;
+    padding: 0 0 8px 8px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .opp-hero .opp-links { flex-wrap: nowrap; gap: 12px; }
+  .site-header .search-btn,
+  .site-header .data-pill,
+  .site-header .view-toggle,
+  .brand-tag { display: none; }
+  .wordmark { text-align: left; font-size: 13px; letter-spacing: 0.08em; }
+  .view-bar {
+    display: block;
+    width: min(var(--max), calc(100% - 32px));
+    margin: 12px auto 0;
+  }
+  .view-bar-toggle {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--line-2);
+    border-radius: 999px;
+    background: #10171f;
+    color: var(--text-1);
+    font: inherit;
+    cursor: pointer;
+  }
+  .view-bar-toggle span:first-child {
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    font-size: 11px;
+    color: var(--text-3);
+  }
+  .view-bar-toggle span:last-child { font-size: 13px; }
+  .view-bar-panel { display: grid; gap: 8px; margin-top: 8px; }
+  .nav.open { background: #0b121a; }
+  .nav.open > a, .nav.open .nav-more { min-height: 48px; }
 }

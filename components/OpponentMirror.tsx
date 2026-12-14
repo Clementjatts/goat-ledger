@@ -12,12 +12,8 @@ export function SideLine({ side }: { side: SideRecord }) {
       <span>{pluralise(side.appearances, "app")}</span>
       {" "}
       <span className="opp-record">{side.wins}–{side.draws}–{side.losses} W–D–L</span>
-      {side.unknown > 0 ? (
-        <>
-          {" "}
-          <span>{pluralise(side.unknown, "unrecorded")}</span>
-        </>
-      ) : null}
+      {" "}
+      <span className={side.unknown > 0 ? undefined : "opp-slot"}>{pluralise(side.unknown, "unrecorded")}</span>
     </div>
   );
 }

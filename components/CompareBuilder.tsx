@@ -5,6 +5,7 @@ import compareIndex from "@/data/generated/compare-index.json";
 import { PLAYER_META, type PlayerId } from "@/lib/data";
 import { int, noun, num } from "@/lib/format";
 import { useStatView } from "@/components/StatView";
+import { ViewControls } from "@/components/ViewControls";
 import { rateLabel } from "@/lib/stats";
 import { MethodNote } from "@/components/MethodNote";
 
@@ -103,7 +104,8 @@ export function CompareBuilder() {
 
   return (
     <>
-      <p className="lede">The same cut, applied to both careers. The headline follows the switch above.</p>
+      <ViewControls />
+      <p className="lede">The same cut, applied to both careers. The headline follows the view control.</p>
       <form className="compare-filters" onSubmit={(event) => event.preventDefault()}>
         <label>Metric
           <select value={filters.metric} onChange={(event) => update({ metric: event.target.value })}>

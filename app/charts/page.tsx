@@ -7,6 +7,7 @@ import { BodyDonut, CategoryBars, InternationalBars, YearChart } from "@/compone
 import { PartnerStars } from "@/components/V6Features";
 import { summary, PLAYER_META, PLAYER_ORDER } from "@/lib/data";
 import { ShareControl } from "@/components/ShareControl";
+import { ViewControls } from "@/components/ViewControls";
 import { withCard } from "@/lib/share-meta";
 import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 
@@ -20,6 +21,7 @@ export const metadata: Metadata = withCard({
 export default function Page() {
   return (
     <div className="frame page">
+      <ViewControls />
       <p className="kicker">Charts</p>
       <div className="section-head">
         <h2>The same cuts, both players.</h2>
