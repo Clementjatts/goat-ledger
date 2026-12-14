@@ -9,7 +9,7 @@ const goals = JSON.parse(readFileSync("data/generated/goals-ronaldo.json", "utf8
 test("headline totals stay on the committed log", () => {
   assert.equal(summary.players.ronaldo.goals_top_level, 989);
   assert.equal(summary.players.messi.goals_top_level, 937);
-  assert.equal(summary.players.ronaldo.assists_top_level, 319);
+  assert.equal(summary.players.ronaldo.assists_top_level, 320);
   assert.equal(summary.players.messi.assists_top_level, 468);
   assert.equal(summary.players.ronaldo.appearances_top_level, 1349);
   assert.equal(summary.players.messi.appearances_top_level, 1187);
@@ -82,7 +82,7 @@ test("video coverage matches the committed links and stays partial", () => {
   const coverage = summary.video_coverage;
   assert.deepEqual(Object.keys(coverage).sort(), ["messi", "ronaldo"]);
   assert.deepEqual(Object.keys(coverage.ronaldo).sort(), Object.keys(coverage.messi).sort());
-  const expected = { ronaldo: { video: 838, total: 956 }, messi: { video: 821, total: 1014 } };
+  const expected = { ronaldo: { video: 838, total: 957 }, messi: { video: 821, total: 1014 } };
   for (const player of ["ronaldo", "messi"]) {
     const own = videoLinks.links.filter((row) => row.player === player);
     const videos = own.filter((row) => row.status === "video");

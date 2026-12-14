@@ -7,7 +7,7 @@
     "messi": "937",
     "ronaldoDetail": null,
     "messiDetail": null,
-    "source": "Top-level senior matches. Data 13 December 2026.",
+    "source": "Top-level senior matches. Data 14 December 2026.",
     "note": "Includes the 12 Dec goal.",
     "pages": [
       "/",
@@ -22,19 +22,19 @@
     "id": "assists",
     "title": "Top-level assists",
     "label": "Assists",
-    "ronaldo": "319",
+    "ronaldo": "320",
     "messi": "468",
     "ronaldoDetail": null,
     "messiDetail": null,
-    "source": "Transfermarkt match feed. Data 13 December 2026.",
+    "source": "Transfermarkt match feed. Data 14 December 2026.",
     "note": null,
     "pages": [
       "/assists/ronaldo",
       "/assists/messi"
     ],
     "image": "/og/assists.png",
-    "alt": "Top-level assists. Ronaldo 319, Messi 468. The GOAT Ledger.",
-    "tweet": "Top-level assists. Ronaldo 319, Messi 468. The GOAT Ledger."
+    "alt": "Top-level assists. Ronaldo 320, Messi 468. The GOAT Ledger.",
+    "tweet": "Top-level assists. Ronaldo 320, Messi 468. The GOAT Ledger."
   },
   {
     "id": "appearances",
@@ -44,7 +44,7 @@
     "messi": "1,187",
     "ronaldoDetail": null,
     "messiDetail": null,
-    "source": "Top-level matches played. Data 13 December 2026.",
+    "source": "Top-level matches played. Data 14 December 2026.",
     "note": null,
     "pages": [
       "/records"
@@ -61,7 +61,7 @@
     "messi": "45",
     "ronaldoDetail": null,
     "messiDetail": null,
-    "source": "Senior winning seasons. Data 13 December 2026.",
+    "source": "Senior winning seasons. Data 14 December 2026.",
     "note": "Youth golds are not included.",
     "pages": [
       "/trophies"
@@ -78,7 +78,7 @@
     "messi": "8",
     "ronaldoDetail": null,
     "messiDetail": null,
-    "source": "Wikipedia Ballon d’Or lines. Data 13 December 2026.",
+    "source": "Wikipedia Ballon d’Or lines. Data 14 December 2026.",
     "note": "Dream Team selections are not included.",
     "pages": [
       "/honours"
@@ -95,7 +95,7 @@
     "messi": "53",
     "ronaldoDetail": null,
     "messiDetail": null,
-    "source": "Exactly three in a match. Data 13 December 2026.",
+    "source": "Exactly three in a match. Data 14 December 2026.",
     "note": null,
     "pages": [
       "/multi-goal-games",
@@ -113,7 +113,7 @@
     "messi": "16–9–11",
     "ronaldoDetail": "21 goals · 1 assist",
     "messiDetail": "22 goals · 12 assists",
-    "source": "Senior matches both played. Data 13 December 2026.",
+    "source": "Senior matches both played. Data 14 December 2026.",
     "note": null,
     "pages": [
       "/head-to-head"
@@ -130,7 +130,7 @@
     "messi": "129",
     "ronaldoDetail": null,
     "messiDetail": null,
-    "source": "UEFA Champions League, top-level log. Data 13 December 2026.",
+    "source": "UEFA Champions League, top-level log. Data 14 December 2026.",
     "note": null,
     "pages": [
       "/big-games"
@@ -147,7 +147,7 @@
     "messi": "63",
     "ronaldoDetail": "11 to 1,000",
     "messiDetail": "63 to 1,000",
-    "source": "Top-level goals still needed. Data 13 December 2026.",
+    "source": "Top-level goals still needed. Data 14 December 2026.",
     "note": null,
     "pages": [
       "/road-to-1000"
@@ -164,7 +164,7 @@
     "messi": "937",
     "ronaldoDetail": null,
     "messiDetail": null,
-    "source": "Cumulative top-level goals. Data 13 December 2026.",
+    "source": "Cumulative top-level goals. Data 14 December 2026.",
     "note": null,
     "pages": [
       "/race"
@@ -181,7 +181,7 @@
     "messi": "822",
     "ronaldoDetail": null,
     "messiDetail": null,
-    "source": "Goals that are not penalties. Data 13 December 2026.",
+    "source": "Goals that are not penalties. Data 14 December 2026.",
     "note": null,
     "pages": [
       "/anatomy"
@@ -198,7 +198,7 @@
     "messi": "41",
     "ronaldoDetail": null,
     "messiDetail": null,
-    "source": "Calendar year, from the top-level goal log. Data 13 December 2026.",
+    "source": "Calendar year, from the top-level goal log. Data 14 December 2026.",
     "note": "2026 is a partial year.",
     "pages": [
       "/charts"
@@ -215,7 +215,7 @@
     "messi": "0.789",
     "ronaldoDetail": null,
     "messiDetail": null,
-    "source": "Goals divided by appearances. Data 13 December 2026.",
+    "source": "Goals divided by appearances. Data 14 December 2026.",
     "note": null,
     "pages": [
       "/compare"
