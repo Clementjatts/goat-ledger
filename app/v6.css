@@ -321,22 +321,25 @@ h1, h2, h3, .display, .ledger-title, .section-head h2, .player-name, .num, .ledg
 .hero-card.ronaldo .hero-stat b { color: var(--gold-500); text-shadow: 0 0 18px rgb(246 174 0 / 0.4); }
 .hero-card.messi .hero-stat b { color: var(--cyan-500); text-shadow: 0 0 18px rgb(0 216 246 / 0.4); }
 .hero-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-.hero-mini div {
+.hero-card .hero-mini > .stat {
   border: 1px solid rgb(var(--p) / 0.35);
   background: #16212a;
   border-radius: 12px;
-  padding: 10px 8px 8px;
+  padding: 12px;
   min-width: 0;
+  overflow: hidden;
 }
-.hero-mini .label {
+.hero-card .hero-mini > .stat .label {
   display: block;
+  max-width: 100%;
   font-size: 9px;
   letter-spacing: 0.04em;
-  line-height: 1.25;
-  margin-bottom: 4px;
+  line-height: 1.2;
+  margin: 0 0 6px;
 }
-.hero-mini b {
+.hero-card .hero-mini > .stat .stat-value {
   display: block;
+  max-width: 100%;
   font-family: var(--font-display), "Barlow Condensed", sans-serif;
   font-size: clamp(1.15rem, 4.6vw, 1.6rem);
   color: var(--text-1);
@@ -955,6 +958,7 @@ h1, h2, h3, .display, .ledger-title, .section-head h2, .player-name, .num, .ledg
   border-radius: 16px;
   background: rgb(15 24 32 / 0.88);
 }
+.opp-hero { padding: 16px 16px 14px; }
 .opp-row.is-shared, .opp-hero.is-shared { box-shadow: inset 0 2px 0 #F6AE00, inset 0 -2px 0 #00D8F6; }
 .opp-stat { display: block; min-width: 0; font-size: 13px; }
 .opp-stat > span { display: block; }
@@ -969,8 +973,9 @@ h1, h2, h3, .display, .ledger-title, .section-head h2, .player-name, .num, .ledg
 .opp-both.is-quiet { color: var(--text-3); }
 .opp-hero-side.is-ronaldo { text-align: right; }
 .opp-hero-side.is-messi { text-align: left; }
-.opp-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 0; }
+.opp-links { display: flex; flex-wrap: wrap; gap: 10px; margin: 10px 0 0; width: 100%; }
 .opp-hero-side.is-ronaldo .opp-links { justify-content: flex-end; }
+.opp-hero-side.is-messi .opp-links { justify-content: flex-start; }
 .opp-links a { color: var(--text-2); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
 .opp-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 18px; }
 .opp-column { min-width: 0; }
@@ -1338,7 +1343,13 @@ h1, h2, h3, .display, .ledger-title, .section-head h2, .player-name, .num, .ledg
     background: transparent;
     box-shadow: none;
   }
-  .opp-hero .opp-links { flex-wrap: nowrap; gap: 12px; }
+  .hero-card .hero-mini > .stat .label { font-size: 8px; letter-spacing: 0.04em; }
+  .hero-card .hero-mini > .stat .stat-value { font-size: clamp(0.95rem, 3.4vw, 1.2rem); }
+  .opp-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(64px, 0.65fr) minmax(0, 1fr);
+  }
+  .opp-hero .opp-links { flex-wrap: nowrap; gap: 8px; }
+  .opp-hero .opp-links a { font-size: 10px; letter-spacing: 0.04em; }
   .site-header .search-btn,
   .site-header .data-pill,
   .site-header .view-toggle,
@@ -1346,6 +1357,10 @@ h1, h2, h3, .display, .ledger-title, .section-head h2, .player-name, .num, .ledg
   .wordmark { text-align: left; font-size: 13px; letter-spacing: 0.08em; }
   .view-bar {
     display: block;
+    width: 100%;
+    margin: 12px 0 4px;
+  }
+  .page-home > .view-bar {
     width: min(var(--max), calc(100% - 32px));
     margin: 12px auto 0;
   }
