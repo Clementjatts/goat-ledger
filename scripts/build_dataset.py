@@ -70,7 +70,7 @@ from match_events import fetch_events
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "data" / "cache"
 OUT = ROOT / "data" / "generated"
-RETRIEVED_ON = "2026-12-13"
+RETRIEVED_ON = "2026-12-14"
 UA = "TheGOATLedger/1.0 (career records dataset; local research build)"
 
 PLAYERS = {
@@ -1402,10 +1402,13 @@ def build_claims(summaries, leagues, big, international) -> list[dict]:
         goals = block["finals"]["goals"]
         assists = block["finals"]["assists"]
         fin_verdicts[key] = "false" if goals + assists > 0 else "true"
+        def counted(count: int, singular: str, plural: str) -> str:
+            return f"{count} {singular if count == 1 else plural}"
+
         fin_bits.append(
-            f"{PLAYERS[key]['name'].split()[-1]}: {goals} goals and {assists} assists in matches Transfermarkt codes as a final (Champions League, domestic cups, Club World Cup, continental super cups, and national-team finals). "
-            f"Champions League final: {block['ucl_final']['goals']} goals and {block['ucl_final']['assists']} assists. "
-            f"Champions League knockout: {block['ucl_knockout']['goals']} goals and {block['ucl_knockout']['assists']} assists, out of {block['ucl']['goals']} Champions League goals in {block['ucl']['appearances']} appearances."
+            f"{PLAYERS[key]['name'].split()[-1]}: {counted(goals, 'goal', 'goals')} and {counted(assists, 'assist', 'assists')} in matches Transfermarkt codes as a final (Champions League, domestic cups, Club World Cup, continental super cups, and national-team finals). "
+            f"Champions League final: {counted(block['ucl_final']['goals'], 'goal', 'goals')} and {counted(block['ucl_final']['assists'], 'assist', 'assists')}. "
+            f"Champions League knockout: {counted(block['ucl_knockout']['goals'], 'goal', 'goals')} and {counted(block['ucl_knockout']['assists'], 'assist', 'assists')}, out of {block['ucl']['goals']} Champions League goals in {block['ucl']['appearances']} appearances."
         )
     claims.append(claim(
         "finals",
@@ -1587,7 +1590,7 @@ def national_gap(built: dict, wiki_dates: list[str] | None) -> dict:
 
 def write_csv(path: Path, rows: list[dict], fields: list[str]) -> None:
     with path.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore")
+        writer = csv.DictWriter(handle, fieldnames=fields, extrasaction="ignore", lineterminator="\n")
         writer.writeheader()
         for row in rows:
             flat = dict(row)

@@ -25,11 +25,11 @@ test("the week window follows the snapshot, not the clock", () => {
   assert.equal(milestonePhrase(63, 1000), "63 to 1,000");
 });
 
-test("this week uses the 13 December snapshot", () => {
+test("this week uses the 14 December snapshot", () => {
   const week = buildThisWeek(loadWeekSources());
-  assert.equal(week.snapshot, "2026-12-13");
-  assert.equal(week.stamp, "Data as of 13 December 2026");
-  assert.equal(week.windowStart, "2026-12-07");
+  assert.equal(week.snapshot, "2026-12-14");
+  assert.equal(week.stamp, "Data as of 14 December 2026");
+  assert.equal(week.windowStart, "2026-12-08");
   assert.deepEqual(Object.keys(week.players), ["ronaldo", "messi"]);
 
   const ronaldo = week.players.ronaldo;
@@ -96,7 +96,7 @@ test("share cards use the ledger figures and keep Ronaldo first", () => {
   assert.deepEqual(cards.map((card) => card.id), ids);
   assert.equal(byId.goals.ronaldo, "989");
   assert.equal(byId.goals.messi, "937");
-  assert.equal(byId.assists.ronaldo, "319");
+  assert.equal(byId.assists.ronaldo, "320");
   assert.equal(byId.assists.messi, "468");
   assert.equal(byId.appearances.ronaldo, "1,349");
   assert.equal(byId.appearances.messi, "1,187");

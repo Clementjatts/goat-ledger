@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: SITE_NAME,
     description:
-      "Sourced career ledgers for Cristiano Ronaldo and Lionel Messi. Data retrieved 13 December 2026.",
+      "Sourced career ledgers for Cristiano Ronaldo and Lionel Messi. Data retrieved 14 December 2026.",
   },
   icons: {
     icon: [

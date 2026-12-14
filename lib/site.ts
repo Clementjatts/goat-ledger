@@ -1,6 +1,6 @@
 export const SITE_URL = "https://goat.clementadegbenro.com";
 export const SITE_NAME = "The GOAT Ledger";
-export const RETRIEVED_ON = "13 December 2026";
+export const RETRIEVED_ON = "14 December 2026";
 
 export const OG_DEFAULTS = {
   type: "website" as const,
