@@ -22,50 +22,50 @@ function pct(part: number, whole: number): string {
 function PartnerCoverage() {
   return (
     <div className="table-wrap">
-      <table className="ledger-table loose">
+      <table className="ledger-table loose phone-rows">
         <thead>
           <tr><th>Field</th><th>Ronaldo</th><th>Messi</th></tr>
         </thead>
         <tbody>
           <tr>
             <td>Assister named</td>
-            <td>{summary.partners.ronaldo.assister_named} of {summary.partners.ronaldo.goals} ({pct(summary.partners.ronaldo.assister_named, summary.partners.ronaldo.goals)})</td>
-            <td>{summary.partners.messi.assister_named} of {summary.partners.messi.goals} ({pct(summary.partners.messi.assister_named, summary.partners.messi.goals)})</td>
+            <td data-label="Ronaldo">{summary.partners.ronaldo.assister_named} of {summary.partners.ronaldo.goals} ({pct(summary.partners.ronaldo.assister_named, summary.partners.ronaldo.goals)})</td>
+            <td data-label="Messi">{summary.partners.messi.assister_named} of {summary.partners.messi.goals} ({pct(summary.partners.messi.assister_named, summary.partners.messi.goals)})</td>
           </tr>
           <tr>
             <td>Penalty, no assist</td>
-            <td>{summary.partners.ronaldo.penalty}</td>
-            <td>{summary.partners.messi.penalty}</td>
+            <td data-label="Ronaldo">{summary.partners.ronaldo.penalty}</td>
+            <td data-label="Messi">{summary.partners.messi.penalty}</td>
           </tr>
           <tr>
             <td>Direct free kick, no assist</td>
-            <td>{summary.partners.ronaldo.free_kick}</td>
-            <td>{summary.partners.messi.free_kick}</td>
+            <td data-label="Ronaldo">{summary.partners.ronaldo.free_kick}</td>
+            <td data-label="Messi">{summary.partners.messi.free_kick}</td>
           </tr>
           <tr>
             <td>Solo run, no name</td>
-            <td>{summary.partners.ronaldo.solo}</td>
-            <td>{summary.partners.messi.solo}</td>
+            <td data-label="Ronaldo">{summary.partners.ronaldo.solo}</td>
+            <td data-label="Messi">{summary.partners.messi.solo}</td>
           </tr>
           <tr>
             <td>Assister not recorded</td>
-            <td>{summary.partners.ronaldo.assister_not_recorded} ({pct(summary.partners.ronaldo.assister_not_recorded, summary.partners.ronaldo.goals)})</td>
-            <td>{summary.partners.messi.assister_not_recorded} ({pct(summary.partners.messi.assister_not_recorded, summary.partners.messi.goals)})</td>
+            <td data-label="Ronaldo">{summary.partners.ronaldo.assister_not_recorded} ({pct(summary.partners.ronaldo.assister_not_recorded, summary.partners.ronaldo.goals)})</td>
+            <td data-label="Messi">{summary.partners.messi.assister_not_recorded} ({pct(summary.partners.messi.assister_not_recorded, summary.partners.messi.goals)})</td>
           </tr>
           <tr>
             <td>Goal page and match report disagree</td>
-            <td>{summary.partners.ronaldo.assist_disagreements}</td>
-            <td>{summary.partners.messi.assist_disagreements}</td>
+            <td data-label="Ronaldo">{summary.partners.ronaldo.assist_disagreements}</td>
+            <td data-label="Messi">{summary.partners.messi.assist_disagreements}</td>
           </tr>
           <tr>
             <td>Scorer named on an assist</td>
-            <td>{summary.partners.ronaldo.scorer_named} of {summary.partners.ronaldo.assists} ({pct(summary.partners.ronaldo.scorer_named, summary.partners.ronaldo.assists)})</td>
-            <td>{summary.partners.messi.scorer_named} of {summary.partners.messi.assists} ({pct(summary.partners.messi.scorer_named, summary.partners.messi.assists)})</td>
+            <td data-label="Ronaldo">{summary.partners.ronaldo.scorer_named} of {summary.partners.ronaldo.assists} ({pct(summary.partners.ronaldo.scorer_named, summary.partners.ronaldo.assists)})</td>
+            <td data-label="Messi">{summary.partners.messi.scorer_named} of {summary.partners.messi.assists} ({pct(summary.partners.messi.scorer_named, summary.partners.messi.assists)})</td>
           </tr>
           <tr>
             <td>Scorer not recorded</td>
-            <td>{summary.partners.ronaldo.scorer_not_recorded}</td>
-            <td>{summary.partners.messi.scorer_not_recorded}</td>
+            <td data-label="Ronaldo">{summary.partners.ronaldo.scorer_not_recorded}</td>
+            <td data-label="Messi">{summary.partners.messi.scorer_not_recorded}</td>
           </tr>
         </tbody>
       </table>
@@ -92,8 +92,8 @@ export default function Page() {
         </article>
         <article className="dash-card">
           <h3>Disputed</h3>
-          <b className="name-ronaldo">{summary.players.ronaldo.goals_disputed_arab}</b>
-          <span>Arab Club Champions Cup goals in Ronaldo’s top-level total. Messi: {summary.players.messi.goals_disputed_arab}.</span>
+          <b className="name-ronaldo dispute-count">{summary.players.ronaldo.goals_disputed_arab}</b>
+          <span className="dispute-copy">Arab Club Champions Cup goals in Ronaldo’s top-level total. Messi: {summary.players.messi.goals_disputed_arab}.</span>
         </article>
         <article className="dash-card">
           <h3>Gap</h3>
@@ -112,12 +112,12 @@ export default function Page() {
       <article className="dash-card">
         <h3>Youth friendlies moved out</h3>
         <div className="table-wrap">
-          <table className="ledger-table loose">
+          <table className="ledger-table loose phone-rows">
             <thead><tr><th>Date</th><th>Team</th><th>Opponent</th><th>Min</th></tr></thead>
             <tbody>
               {summary.players.ronaldo.youth_selection_goals.concat(summary.players.messi.youth_selection_goals).map((goal) => (
                 <tr key={`${goal.date}-${goal.team}-${goal.minute}`}>
-                  <td>{prettyDate(goal.date)}</td><td>{goal.team}</td><td>{goal.opponent}</td><td>{goal.minute}</td>
+                  <td>{prettyDate(goal.date)}</td><td data-label="Team">{goal.team}</td><td data-label="Opponent">{goal.opponent}</td><td data-label="Minute">{goal.minute}</td>
                 </tr>
               ))}
             </tbody>
@@ -176,19 +176,19 @@ export default function Page() {
       </details>
       <h2 className="ledger-title" style={{ fontSize: "2rem", marginTop: 28 }}>Published goal totals</h2>
       <div className="table-wrap">
-        <table className="ledger-table loose">
+        <table className="ledger-table loose phone-rows">
           <thead><tr><th>Source</th><th>As of</th><th>Ronaldo</th><th>Messi</th></tr></thead>
           <tbody>
             <tr className="ledger-row">
-              <td>This ledger, top-level</td><td>{summary.retrieved_on}</td>
-              <td>{summary.players.ronaldo.goals_top_level}</td><td>{summary.players.messi.goals_top_level}</td>
+              <td>This ledger, top-level</td><td data-label="As of">{summary.retrieved_on}</td>
+              <td data-label="Ronaldo">{summary.players.ronaldo.goals_top_level}</td><td data-label="Messi">{summary.players.messi.goals_top_level}</td>
             </tr>
             {summary.published.goals.map((source) => (
               <tr key={source.id}>
                 <td><a className="watch" href={source.url}>{source.label}</a></td>
-                <td>{source.as_of}</td>
-                <td>{source.ronaldo ?? "—"}</td>
-                <td>{source.messi ?? "—"}</td>
+                <td data-label="As of">{source.as_of}</td>
+                <td data-label="Ronaldo">{source.ronaldo ?? "—"}</td>
+                <td data-label="Messi">{source.messi ?? "—"}</td>
               </tr>
             ))}
           </tbody>
@@ -196,19 +196,19 @@ export default function Page() {
       </div>
       <h2 className="ledger-title" style={{ fontSize: "2rem", marginTop: 36 }}>Published assist totals</h2>
       <div className="table-wrap">
-        <table className="ledger-table loose">
+        <table className="ledger-table loose phone-rows">
           <thead><tr><th>Source</th><th>As of</th><th>Ronaldo</th><th>Messi</th></tr></thead>
           <tbody>
             <tr>
-              <td>This ledger, top-level feed</td><td>{summary.retrieved_on}</td>
-              <td>{summary.players.ronaldo.assists_top_level}</td><td>{summary.players.messi.assists_top_level}</td>
+              <td>This ledger, top-level feed</td><td data-label="As of">{summary.retrieved_on}</td>
+              <td data-label="Ronaldo">{summary.players.ronaldo.assists_top_level}</td><td data-label="Messi">{summary.players.messi.assists_top_level}</td>
             </tr>
             {summary.published.assists.map((source) => (
               <tr key={source.id}>
                 <td><a className="watch" href={source.url}>{source.label}</a></td>
-                <td>{source.as_of}</td>
-                <td>{source.ronaldo ?? "—"}</td>
-                <td>{source.messi ?? "—"}</td>
+                <td data-label="As of">{source.as_of}</td>
+                <td data-label="Ronaldo">{source.ronaldo ?? "—"}</td>
+                <td data-label="Messi">{source.messi ?? "—"}</td>
               </tr>
             ))}
           </tbody>

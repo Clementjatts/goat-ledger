@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { PLAYER_META, summary, type PlayerId } from "@/lib/data";
 import viewStats from "@/data/generated/view-stats.json";
@@ -10,10 +9,11 @@ import { LedgerFilters } from "@/components/LedgerFilters";
 import { useLedgerQuery } from "@/components/useLedgerQuery";
 import { PartnerStars } from "@/components/V6Features";
 import { filterLedgerRows, serializeLedgerQuery } from "@/lib/ledger-query.mjs";
-import { path, RETRIEVED_ON } from "@/lib/site";
+import { RETRIEVED_ON } from "@/lib/site";
 import { CountUp } from "@/components/CountUp";
 import { LEDGER_PAGE_SIZE, LedgerPager, LedgerStage, PageRail, rowMotionStyle, useLedgerPage } from "@/components/LedgerPager";
 import { Portrait } from "@/components/Portrait";
+import { LedgerScope } from "@/components/LedgerScope";
 import { VideoCoverage } from "@/components/VideoCoverage";
 import { WatchMark, type Watch } from "@/components/WatchMark";
 
@@ -109,12 +109,7 @@ export function AssistLedger({ player }: { player: PlayerId }) {
           <div>
           <h1 className="ledger-title">Every assist, counted.</h1>
           <p className="lede">The scorer is named when the Transfermarkt match report records it. Data accurate to {RETRIEVED_ON}.</p>
-          <p className="toggles" style={{ marginTop: 14 }}>
-            <Link href={path(`/assists/ronaldo/${serializeLedgerQuery(query)}`)} aria-current={player === "ronaldo" ? "page" : undefined}>Ronaldo</Link>
-            <Link href={path(`/assists/messi/${serializeLedgerQuery(query)}`)} aria-current={player === "messi" ? "page" : undefined}>Messi</Link>
-            <button type="button" aria-pressed={scope === "top_level"} onClick={() => update({ scope: "top_level" })}>Top-level</button>
-            <button type="button" aria-pressed={scope === "all"} onClick={() => update({ scope: "all" })}>All recorded</button>
-          </p>
+          <LedgerScope player={player} kind="assists" query={serializeLedgerQuery(query)} scope={scope} onScope={(next) => update({ scope: next })} />
           </div>
         </div>
         <div className="ledger-count">

@@ -128,11 +128,17 @@ export function Header() {
         <Link href={path("/")} className="brand-mark-link" aria-label="The GOAT Ledger, home">
           <img className="brand-mark" src="/brand/crest-simple.svg" alt="" width={32} height={32} />
         </Link>
-        <Link href={path("/")}>
+        <Link href={path("/")} className="brand-name">
           <span className="wordmark">The GOAT Ledger</span>
           <span className="brand-tag">Ronaldo vs Messi · the career ledger</span>
         </Link>
       </div>
+      <button className="search-icon" type="button" aria-label="Search the ledger" onClick={() => setSearch(true)}>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" strokeWidth="1.6" />
+          <path d="M15.5 15.5 L20 20" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+      </button>
       <button
         className="nav-toggle"
         type="button"

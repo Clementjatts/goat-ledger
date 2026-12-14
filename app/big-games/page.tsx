@@ -70,7 +70,7 @@ export default function Page() {
       <p className="lede">{summary.definition.top_opposition}</p>
       </details>
       <div className="table-wrap">
-        <table className="ledger-table loose">
+        <table className="ledger-table loose phone-rows">
           <thead>
             <tr><th>Cut</th><th>Ronaldo goals</th><th>Ronaldo assists</th><th>Messi goals</th><th>Messi assists</th></tr>
           </thead>
@@ -92,17 +92,17 @@ export default function Page() {
         {PLAYER_ORDER.map((player) => (
           <section key={player}>
             <h3 className={player === "ronaldo" ? "name-ronaldo" : "name-messi"}>{PLAYER_META[player].name}</h3>
-            <table className="ledger-table loose">
+            <table className="ledger-table loose phone-rows">
               <thead><tr><th>League</th><th>Apps</th><th>Goals</th><th>Assists</th><th>Per game</th><th>G+A/90</th></tr></thead>
               <tbody>
                 {summary.leagues[player].map((league) => (
                   <tr key={league.id}>
                     <td>{league.name}</td>
-                    <td>{int(league.appearances)}</td>
-                    <td>{int(league.goals)}</td>
-                    <td>{int(league.assists)}</td>
-                    <td>{num(league.goals_per_game)}</td>
-                    <td>{num(league.goals_assists_per_90)}</td>
+                    <td data-label="Apps">{int(league.appearances)}</td>
+                    <td data-label="Goals">{int(league.goals)}</td>
+                    <td data-label="Assists">{int(league.assists)}</td>
+                    <td data-label="Per game">{num(league.goals_per_game)}</td>
+                    <td data-label="G+A per 90">{num(league.goals_assists_per_90)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -118,5 +118,6 @@ export default function Page() {
 function Cell({ player, bucket, field }: { player: PlayerId; bucket: string; field: "goals" | "assists" }) {
   const block = summary.big_games[player][bucket as keyof typeof summary.big_games.ronaldo] as { goals?: number; assists?: number };
   const value = block[field];
-  return <td>{value === undefined ? "—" : int(value)}</td>;
+  const label = `${player === "ronaldo" ? "Ronaldo" : "Messi"} ${field}`;
+  return <td data-label={label} className={player === "ronaldo" ? "name-ronaldo" : "name-messi"}>{value === undefined ? "—" : int(value)}</td>;
 }

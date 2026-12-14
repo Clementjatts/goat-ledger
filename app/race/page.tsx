@@ -4,6 +4,7 @@ import { RaceCards } from "@/components/Dashboards";
 import { RaceChart } from "@/components/RaceChart";
 import { SameAgeChart } from "@/components/SameAgeChart";
 import { ShareControl } from "@/components/ShareControl";
+import { ViewControls } from "@/components/ViewControls";
 import { buildCurves } from "@/lib/career-age.mjs";
 import { summary } from "@/lib/data";
 import { withCard } from "@/lib/share-meta";
@@ -36,6 +37,7 @@ export const metadata: Metadata = withCard({
 export default function Page() {
   return (
     <div className="frame page">
+      <ViewControls />
       <p className="kicker">Compare</p>
       <div className="section-head">
         <h2>How the totals grew.</h2>

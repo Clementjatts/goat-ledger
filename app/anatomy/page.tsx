@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AnatomyView } from "@/components/AnatomyView";
 import { BodyDonut, CategoryBars, FinishDonut } from "@/components/Dashboards";
 import { ShareControl } from "@/components/ShareControl";
+import { ViewControls } from "@/components/ViewControls";
 import { MinuteClock } from "@/components/V6Features";
 import { withCard } from "@/lib/share-meta";
 import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
@@ -16,6 +17,7 @@ export const metadata: Metadata = withCard({
 export default function Page() {
   return (
     <div className="frame page">
+      <ViewControls />
       <p className="kicker">The ledger</p>
       <div className="section-head">
         <h2>How the goals were scored.</h2>
