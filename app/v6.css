@@ -808,10 +808,10 @@ h1, h2, h3, .display, .ledger-title, .section-head h2, .player-name, .num, .ledg
 }
 @media (max-width: 700px) {
   .mirror-row { grid-template-columns: minmax(0, 1fr) 52px minmax(0, 1fr); gap: 8px; }
-  .mirror-card { padding: 8px; }
+  .mirror-card { padding: 10px; }
   .spine-year { font-size: 1.05rem; }
   .same-age-panel { padding: 14px 12px; }
-  .same-age-chart { width: 100%; height: 440px; }
+  .same-age-chart { width: 100%; height: auto; }
 }
 @media (max-width: 900px) {
   .honours-layout, .compare-hero, .records-layout, .big-group, .rank-cols, .vs-donuts { grid-template-columns: 1fr; }
@@ -823,8 +823,9 @@ h1, h2, h3, .display, .ledger-title, .section-head h2, .player-name, .num, .ledg
 }
 @media (max-width: 800px) {
   .dash-grid, .trophy-room, .scoreboard, .home-tiles { grid-template-columns: 1fr; }
-  .ledger-table.loose th, .ledger-table.loose td { padding-left: 4px; padding-right: 4px; }
-  .frame.page, .table-wrap { overflow-x: auto; }
+  .frame.page { overflow-x: clip; }
+  .table-wrap { overflow-x: auto; }
+  .table-wrap:has(.phone-rows) { overflow: visible; }
 }
 @media (prefers-reduced-motion: reduce) {
   .honour-group, .hero-portrait { transition: none; }
@@ -1037,6 +1038,14 @@ h1, h2, h3, .display, .ledger-title, .section-head h2, .player-name, .num, .ledg
   gap: 14px 28px;
   margin-top: 14px;
 }
+.tier-heading {
+  margin: 0 0 4px;
+  font-family: var(--font-display), "Barlow Condensed", sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
 .tier-row {
   display: grid;
   grid-template-columns: 5.4rem minmax(0, 1fr) 2.2rem;
@@ -1137,13 +1146,95 @@ h1, h2, h3, .display, .ledger-title, .section-head h2, .player-name, .num, .ledg
 }
 .stack-top .source-chip { max-width: 7.2rem; }
 @media (max-width: 720px) {
-  .video-coverage.is-compact { padding: 8px 10px; }
+  .video-coverage.is-compact { padding: 10px 12px; }
   .video-coverage-players,
-  .tier-bars { gap: 6px 12px; }
-  .is-compact .cov-name { font-size: 0.95rem; letter-spacing: 0; }
-  .is-compact .cov-figure { font-size: 11px; }
-  .is-compact .cov-player { gap: 6px; }
-  .video-coverage-label { font-size: 10px; letter-spacing: 0.02em; margin-right: 4px; }
-  .tier-row { grid-template-columns: 4.6rem minmax(0, 1fr) 1.8rem; gap: 8px; }
+  .tier-bars { grid-template-columns: 1fr; gap: 8px; }
+  .cov-player { white-space: normal; flex-wrap: wrap; gap: 6px 10px; }
+  .cov-name { font-size: 1.2rem; }
+  .cov-figure, .is-compact .cov-figure { font-size: 15px; }
+  .tier-row { grid-template-columns: 6.2rem minmax(0, 1fr) 2.4rem; }
   .ledger-ident .lede { font-size: 1.05rem; line-height: 1.35; }
+
+  .week-grid { grid-template-columns: 1fr; gap: 12px; }
+  .week-card { padding: 14px 14px 16px; }
+  .week-name { font-size: 1.85rem; }
+  .week-line { font-size: 14px; gap: 4px 8px; }
+  .week-milestone { font-size: 2.1rem; }
+  .week-stamp { font-size: 12px; letter-spacing: 0.06em; }
+
+  .meeting-line { padding: 10px 8px; gap: 6px; }
+  .meeting-line .line { font-size: 13px; line-height: 1.35; }
+  .meeting-mid strong, .meeting-mid span, .meeting-mid .label { font-size: 11px; }
+
+  .source-gap div { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.4fr) auto; }
+  .dispute-count {
+    display: block;
+    margin: 0 0 8px;
+    font-family: var(--font-display), "Barlow Condensed", sans-serif;
+    font-size: 3rem;
+    line-height: 0.9;
+  }
+  .dispute-copy { display: block; line-height: 1.45; }
+
+  .section-head, .ledger-head { align-items: flex-start; gap: 10px; }
+  .section-tools { width: 100%; justify-content: space-between; }
+  .filter-btn, .filter-clear, .toggles button, .same-age-jumps button, .cat-rail button {
+    min-height: 44px;
+  }
+  .filter-result { flex: 1 0 100%; }
+  .ledger-filters { row-gap: 10px; }
+  .stack-mid, .stack-bot { flex-wrap: wrap; row-gap: 2px; }
+  .hero-portrait { width: min(36%, 132px); }
+  .hero-mini { gap: 6px; }
+  .tl-track { max-width: 100%; overflow-x: auto; }
+  .same-age-toggles { width: 100%; }
+  .ledger-pager { margin-top: 12px; }
+
+  .phone-rows thead { display: none; }
+  .phone-rows,
+  .phone-rows tbody,
+  .phone-rows tr,
+  .phone-rows td { display: block; width: auto; }
+  .phone-rows { border-collapse: separate; border-spacing: 0 10px; }
+  .phone-rows tr {
+    margin: 0 0 10px;
+    padding: 12px 14px;
+    border: 1px solid var(--line-2);
+    border-radius: 14px;
+    background: #10171f;
+  }
+  .phone-rows td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: unset;
+    padding: 5px 0;
+    border: 0;
+    text-align: right;
+    font-size: 15px;
+  }
+  .phone-rows td::before {
+    content: attr(data-label);
+    color: var(--text-3);
+    font-family: var(--font-ui), Inter, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: left;
+  }
+  .phone-rows td:first-child {
+    display: block;
+    padding: 0 0 6px;
+    font-family: var(--font-display), "Barlow Condensed", sans-serif;
+    font-size: 1.35rem;
+    letter-spacing: 0.02em;
+    text-align: left;
+    text-transform: none;
+  }
+  .phone-rows td:first-child::before { content: none; }
+  .phone-rows td.name-ronaldo { color: #F6AE00; }
+  .phone-rows td.name-messi { color: #00D8F6; }
 }

@@ -31,6 +31,7 @@ function shortFigure(block: Block): string {
 function TierColumn({ block, player }: { block: Block; player: "ronaldo" | "messi" }) {
   return (
     <div className={`tier-col tier-${player}`}>
+      <p className={`tier-heading ${player === "ronaldo" ? "name-ronaldo" : "name-messi"}`}>{player === "ronaldo" ? "Ronaldo" : "Messi"}</p>
       {TIERS.map((tier) => {
         const value = block.by_tier[tier.key] ?? 0;
         const width = block.video ? Math.round((value / block.video) * 100) : 0;

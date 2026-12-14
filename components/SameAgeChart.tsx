@@ -34,7 +34,7 @@ type Model = {
 const COLOUR = { ronaldo: "#F6AE00", messi: "#00D8F6" };
 const WIDTH = 1100;
 const HEIGHT = 390;
-const PAD = { l: 52, r: 18, t: 28, b: 58 };
+const PAD = { l: 52, r: 56, t: 42, b: 58 };
 
 export function SameAgeChart({ model }: { model: Model }) {
   const { basis } = useStatView();
@@ -116,9 +116,10 @@ export function SameAgeChart({ model }: { model: Model }) {
         <span className="name-ronaldo">Ronaldo</span>
         <span className="name-messi">Messi</span>
       </div>
+      <div className="same-age-scroll">
       <svg
         className="age-chart same-age-chart"
-        preserveAspectRatio="none"
+        preserveAspectRatio="xMidYMid meet"
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
         aria-label={line}
@@ -179,12 +180,16 @@ export function SameAgeChart({ model }: { model: Model }) {
             />
           );
         })}
-        {(["ronaldo", "messi"] as const).map((player) => (
-          <g key={`${player}-today`}>
-            <line x1={x(today[player])} x2={x(today[player])} y1={PAD.t} y2={plotBottom} stroke={COLOUR[player]} strokeDasharray="2 3" strokeOpacity="0.8" />
-            <text x={x(today[player])} y="14" textAnchor="middle" fill={COLOUR[player]} fontSize="11">Today</text>
-          </g>
-        ))}
+        {(["ronaldo", "messi"] as const).map((player) => {
+          const raw = x(today[player]);
+          const nearEdge = raw > WIDTH - 72;
+          return (
+            <g key={`${player}-today`}>
+              <line x1={raw} x2={raw} y1={PAD.t} y2={plotBottom} stroke={COLOUR[player]} strokeDasharray="2 3" strokeOpacity="0.8" />
+              <text x={nearEdge ? WIDTH - 8 : raw} y={player === "ronaldo" ? 16 : 32} textAnchor={nearEdge ? "end" : "middle"} fill={COLOUR[player]} fontSize="11">Today</text>
+            </g>
+          );
+        })}
         <line x1={x(safe)} x2={x(safe)} y1={PAD.t} y2={plotBottom} stroke="#F2F5F8" strokeOpacity="0.45" />
         {(["ronaldo", "messi"] as const).map((player) => {
           const value = reads[player].value;
@@ -197,6 +202,7 @@ export function SameAgeChart({ model }: { model: Model }) {
           return <text key={year} x={x(at)} y={plotBottom + 18} textAnchor="middle">{year}y</text>;
         })}
       </svg>
+      </div>
       <div className="same-age-jumps">
         <button type="button" onClick={() => scrub(today.ronaldo)}>Ronaldo today</button>
         <button type="button" onClick={() => scrub(today.messi)}>Messi today</button>

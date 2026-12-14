@@ -86,7 +86,7 @@ function RateTable({ player }: { player: PlayerId }) {
   const row = road.players[player];
   return (
     <div className="table-wrap">
-      <table className="ledger-table loose">
+      <table className="ledger-table loose phone-rows">
         <thead>
           <tr><th>Window</th><th>Goals</th><th>Matches</th><th>Per game</th><th>Matches at this rate</th></tr>
         </thead>
@@ -94,10 +94,10 @@ function RateTable({ player }: { player: PlayerId }) {
           {row.rates.map((rate) => (
             <tr key={rate.window}>
               <td>{rate.label}</td>
-              <td>{int(rate.goals)}</td>
-              <td>{int(rate.matches)}</td>
-              <td>{rate.per_game == null ? "—" : rate.per_game.toFixed(3)}</td>
-              <td>{rate.matches_needed == null ? "No goals in this window" : int(rate.matches_needed)}</td>
+              <td data-label="Goals">{int(rate.goals)}</td>
+              <td data-label="Matches">{int(rate.matches)}</td>
+              <td data-label="Per game">{rate.per_game == null ? "—" : rate.per_game.toFixed(3)}</td>
+              <td data-label="Matches at this rate">{rate.matches_needed == null ? "No goals in this window" : int(rate.matches_needed)}</td>
             </tr>
           ))}
         </tbody>
