@@ -15,7 +15,9 @@ data/generated/records.json.
 from __future__ import annotations
 
 import json
+import os
 import re
+import time
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -53,7 +55,8 @@ SKIP_RECORD = re.compile(
 def fetch_wikitext(page: str, section: str) -> str:
     CACHE.mkdir(parents=True, exist_ok=True)
     cache = CACHE / f"wiki-text-{page}-{section}.json"
-    if cache.exists():
+    max_age = float(os.environ.get("GOAT_CACHE_HOURS", "12")) * 3600
+    if cache.exists() and time.time() - cache.stat().st_mtime < max_age:
         payload = json.loads(cache.read_text(encoding="utf-8"))
     else:
         url = "https://en.wikipedia.org/w/api.php?" + urllib.parse.urlencode({

@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { buildOpponentCatalog } from "../lib/opponents.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -6,10 +6,12 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const source = join(root, "data", "generated");
 const target = join(root, "public", "data");
+// Only the files the browser fetches at run time are published under /data/.
+// Everything else is bundled at build time and stays out of the export.
+const RUNTIME = ["goals-ronaldo.json", "goals-messi.json", "assists-ronaldo.json", "assists-messi.json"];
+rmSync(target, { recursive: true, force: true });
 mkdirSync(target, { recursive: true });
-for (const name of readdirSync(source)) {
-  if (name.endsWith(".json")) cpSync(join(source, name), join(target, name));
-}
+for (const name of RUNTIME) cpSync(join(source, name), join(target, name));
 
 const read = (name) => JSON.parse(readFileSync(join(source, name), "utf8"));
 const hits = [

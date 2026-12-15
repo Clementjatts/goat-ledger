@@ -51,6 +51,7 @@ from __future__ import annotations
 import csv
 import http.client
 import json
+import os
 import re
 import time
 import urllib.error
@@ -255,10 +256,23 @@ PUBLISHED = {
 }
 
 
+# Feeds and all-goals pages change after every match, so their cached copies
+# expire after CACHE_HOURS (default 12; set GOAT_CACHE_HOURS=0 to refetch
+# everything). Match reports under matches/ describe finished games and are
+# kept for good.
+CACHE_HOURS = float(os.environ.get("GOAT_CACHE_HOURS", "12"))
+
+
+def cache_fresh(path: Path, cache_name: str) -> bool:
+    if cache_name.startswith("matches/"):
+        return True
+    return (time.time() - path.stat().st_mtime) < CACHE_HOURS * 3600
+
+
 def fetch(url: str, cache_name: str, accept: str = "*/*") -> bytes:
     CACHE.mkdir(parents=True, exist_ok=True)
     path = CACHE / cache_name
-    if path.exists() and path.stat().st_size > 0:
+    if path.exists() and path.stat().st_size > 0 and cache_fresh(path, cache_name):
         return path.read_bytes()
     req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": accept, "Accept-Language": "en-US,en;q=0.9"})
     last = None
