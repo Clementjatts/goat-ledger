@@ -7,7 +7,7 @@ import { pluralise, prettyDate, teamShort } from "@/lib/format";
 import { TeamChip } from "@/components/TeamChip";
 import { LedgerFilters } from "@/components/LedgerFilters";
 import { useLedgerQuery } from "@/components/useLedgerQuery";
-import { PartnerStars } from "@/components/V6Features";
+import { PartnerStars } from "@/components/Insights";
 import { filterLedgerRows, serializeLedgerQuery } from "@/lib/ledger-query.mjs";
 import { RETRIEVED_ON } from "@/lib/site";
 import { CountUp } from "@/components/CountUp";

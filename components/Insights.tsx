@@ -70,7 +70,7 @@ export function MinuteClock({ player }: { player: PlayerId }) {
   const max = Math.max(...bands.map((band) => band.goals), 1);
   const colour = player === "ronaldo" ? "#F6AE00" : "#00D8F6";
   return (
-    <svg className="minute-clock" viewBox="0 0 320 220" role="img" aria-label={`Goals by minute for ${player}`}>
+    <svg className="minute-clock" viewBox="0 0 320 220" role="img" aria-label={`Goals by minute for ${player === "ronaldo" ? "Ronaldo" : "Messi"}: ${bands.map((band) => `${band.band}, ${band.goals}`).join("; ")}`}>
       {bands.map((band, index) => {
         const height = 16 + (band.goals / max) * 120;
         const x = 16 + index * 34;
@@ -90,7 +90,7 @@ export function PartnerStars({ player }: { player: PlayerId }) {
   const max = Math.max(...stars.map((star) => star.count), 1);
   const colour = player === "ronaldo" ? "#F6AE00" : "#00D8F6";
   return (
-    <svg className="star-map" viewBox="0 0 360 220" role="img" aria-label={`Scorers set up by ${player}`}>
+    <svg className="star-map" viewBox="0 0 360 220" role="img" aria-label={`Scorers set up most often by ${player === "ronaldo" ? "Ronaldo" : "Messi"}: ${stars.map((star) => `${star.name}, ${star.count}`).join("; ")}`}>
       <circle cx="180" cy="110" r="6" fill={colour} />
       {stars.map((star, index) => {
         const angle = (-Math.PI / 2) + (index / stars.length) * Math.PI * 2;

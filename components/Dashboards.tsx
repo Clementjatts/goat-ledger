@@ -177,7 +177,7 @@ export function TrophyRoom() {
               <strong>{ballons.length} Ballons d’Or</strong>
               <div className="crown-row" aria-label={`${ballons.length} Ballons d'Or`}>
                 {ballons.map((event) => (
-                  <svg key={`${event.season}-${event.award}`} viewBox="0 0 16 16" aria-label={`${event.award} ${event.season}`}>
+                  <svg key={`${event.season}-${event.award}`} viewBox="0 0 16 16" role="img" aria-label={`${event.award} ${event.season}`}>
                     <path fill="currentColor" d="M2 6l2 1 2-4 2 4 2-4 2 4 2-1-1 6H3L2 6zm1 7h10v2H3z" />
                   </svg>
                 ))}
@@ -219,7 +219,7 @@ export function YearChart() {
     <article className="dash-card">
       <h3>Goals by calendar year</h3>
       <SideLegend />
-      <svg viewBox={`0 0 ${width} ${height}`} className="year-chart" role="img" aria-label="Goals by calendar year">
+      <svg viewBox={`0 0 ${width} ${height}`} className="year-chart" role="img" aria-label={`Goals by calendar year, ${years[0]} to ${years[years.length - 1]}. Ronaldo peaked at ${peak("ronaldo").goals} in ${peak("ronaldo").year}; Messi peaked at ${peak("messi").goals} in ${peak("messi").year}.`}>
         <defs>
           <linearGradient id="area-ron" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#F6AE00" stopOpacity="0.45" /><stop offset="100%" stopColor="#F6AE00" stopOpacity="0" /></linearGradient>
           <linearGradient id="area-mes" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#00D8F6" stopOpacity="0.35" /><stop offset="100%" stopColor="#00D8F6" stopOpacity="0" /></linearGradient>

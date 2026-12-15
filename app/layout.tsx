@@ -1,32 +1,34 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Barlow_Condensed, Inter, Oxanium } from "next/font/google";
+import localFont from "next/font/local";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { StatViewProvider } from "@/components/StatView";
 import { OG_DEFAULTS, RETRIEVED_ON, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
-import "./v6.css";
 
-const display = Barlow_Condensed({
-  subsets: ["latin"],
+// Self-hosted (latin subset, SIL OFL; see app/fonts/NOTICE) so the build
+// never has to reach Google Fonts.
+const display = localFont({
   variable: "--font-display",
   display: "swap",
-  weight: ["600", "700", "800"],
+  src: [
+    { path: "./fonts/BarlowCondensed-600.woff2", weight: "600", style: "normal" },
+    { path: "./fonts/BarlowCondensed-700.woff2", weight: "700", style: "normal" },
+    { path: "./fonts/BarlowCondensed-800.woff2", weight: "800", style: "normal" },
+  ],
 });
 
-const ui = Inter({
-  subsets: ["latin"],
+const ui = localFont({
   variable: "--font-ui",
   display: "swap",
-  weight: ["400", "500", "600"],
+  src: [{ path: "./fonts/Inter-latin-variable.woff2", weight: "400 600", style: "normal" }],
 });
 
-const word = Oxanium({
-  subsets: ["latin"],
+const word = localFont({
   variable: "--font-word",
   display: "swap",
-  weight: ["700"],
+  src: [{ path: "./fonts/Oxanium-700.woff2", weight: "700", style: "normal" }],
 });
 
 export const metadata: Metadata = {

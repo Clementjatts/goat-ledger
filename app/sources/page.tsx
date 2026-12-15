@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SourceGaps } from "@/components/V6Features";
+import { SourceGaps } from "@/components/Insights";
 import anatomy from "@/data/generated/anatomy.json";
 import honoursTimeline from "@/data/generated/individual-honours.json";
 import { headToHead, road, summary, viewStats } from "@/lib/data";

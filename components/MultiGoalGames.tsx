@@ -90,7 +90,7 @@ export function MultiGoalGames() {
   function choose(next: Tab) {
     setTab(next);
     const hash = TABS.find((item) => item.id === next)?.hash || "all";
-    window.history.replaceState(null, "", `#${hash}`);
+    window.history.replaceState(window.history.state, "", `#${hash}`);
   }
 
   const inScope = useMemo(

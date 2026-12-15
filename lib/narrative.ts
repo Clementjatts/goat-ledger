@@ -50,24 +50,29 @@ const BUCKETS = [
   ["continental", "continental"],
 ] as const;
 
+function series(items: string[]): string {
+  if (items.length < 2) return items.join("");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
 /** Sources page: how each club bucket compares with the Wikipedia list. */
 export function clubBucketLine(): string {
   const buckets = (wikipediaGoals as Pair & { club_buckets: Record<"messi" | "ronaldo", Record<string, number>> }).club_buckets;
-  const matches: string[] = [];
   const differs: string[] = [];
+  const matches: string[] = [];
   for (const player of ["ronaldo", "messi"] as const) {
     const name = player === "ronaldo" ? "Ronaldo" : "Messi";
+    const same: string[] = [];
     for (const [key, label] of BUCKETS) {
       const ours = players[player].goals_by_category[key];
       const theirs = buckets[player][key];
-      if (ours === theirs) matches.push(`${name} ${ours} ${label}`);
-      else differs.push(`${name}’s ${label} goals are ${ours}, which ${relation(ours, theirs).replace(/ its /, " that list’s ")}`);
+      if (ours === theirs) same.push(`${ours} ${label}`);
+      else differs.push(`${name}’s ${label} goals are ${ours}, which ${relation(ours, theirs).replace(" its ", " that list’s ")}.`);
     }
+    if (same.length) matches.push(`${name} ${series(same)}`);
   }
-  const parts: string[] = [];
-  if (differs.length) parts.push(`${differs.join(". ")}.`);
-  if (matches.length) parts.push(`${differs.length ? "The other club buckets match" : "Every club bucket matches"} that list: ${matches.join(", ")}.`);
-  return parts.join(" ");
+  const lead = differs.length ? "The other club buckets match that list" : "Every club bucket matches that list";
+  return [...differs, matches.length ? `${lead}: ${matches.join("; ")}.` : ""].filter(Boolean).join(" ");
 }
 
 /** Sources page: appearances against the published pair. */
@@ -75,5 +80,5 @@ export function appearancesLine(): string {
   const ref = publishedAppearances;
   const messi = players.messi.appearances_top_level;
   const ronaldo = players.ronaldo.appearances_top_level;
-  return `Against the ${longDate(ref.as_of)} figures cited by goatnumbers, Messi’s total ${relation(messi, ref.messi ?? 0)} and Ronaldo’s ${relation(ronaldo, ref.ronaldo ?? 0)}.`;
+  return `Against the ${longDate(ref.as_of)} figures cited by goatnumbers, Messi’s ${messi.toLocaleString("en-GB")} ${relation(messi, ref.messi ?? 0)} and Ronaldo’s ${ronaldo.toLocaleString("en-GB")} ${relation(ronaldo, ref.ronaldo ?? 0)}.`;
 }
