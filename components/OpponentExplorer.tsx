@@ -8,6 +8,7 @@ import { MethodNote } from "@/components/MethodNote";
 import { pluralise } from "@/lib/format";
 import { path } from "@/lib/site";
 import { filterOpponents, OPPONENT_COVERAGE, OPPONENT_NORMALISATION, sortOpponents, type OpponentCoverage, type OpponentRow } from "@/lib/opponents.mjs";
+import { replaceQuery } from "@/lib/url-state";
 
 const SORTS: [string, string, "asc" | "desc"][] = [
   ["name", "Team", "asc"],
@@ -34,19 +35,13 @@ export function OpponentExplorer({
   const [shared, setShared] = useState(params.get("shared") === "1");
 
   function publish(next: { q: string; sort: string; dir: "asc" | "desc"; shared: boolean }) {
-    const url = new URL(window.location.href);
-    const set = (key: string, value: string, skip: string) => {
-      if (!value || value === skip) url.searchParams.delete(key);
-      else url.searchParams.set(key, value);
-    };
-    set("q", next.q.trim(), "");
-    set("sort", next.sort, "total");
-    set("dir", next.dir, next.sort === "name" ? "asc" : "desc");
-    if (next.shared) url.searchParams.set("shared", "1");
-    else url.searchParams.delete("shared");
-    const nextUrl = `${url.pathname}${url.search}${url.hash}`;
-    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    if (nextUrl !== current) history.replaceState(window.history.state, "", nextUrl);
+    const unless = (value: string, skip: string) => (value === skip ? null : value);
+    replaceQuery({
+      q: next.q.trim(),
+      sort: unless(next.sort, "total"),
+      dir: unless(next.dir, next.sort === "name" ? "asc" : "desc"),
+      shared: next.shared ? "1" : null,
+    });
   }
 
   const shown = useMemo(

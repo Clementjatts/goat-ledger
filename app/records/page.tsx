@@ -6,6 +6,7 @@ import { ShareControl } from "@/components/ShareControl";
 import { LEDGER_PAGE_SIZE, LedgerPager, LedgerStage, PageRail, useLedgerPage } from "@/components/LedgerPager";
 import { records, viewStats, PLAYER_META, PLAYER_ORDER, type PlayerId } from "@/lib/data";
 import { coverageLine } from "@/lib/stats";
+import { RETRIEVED_ON } from "@/lib/site";
 
 export default function Page() {
   const [player, setPlayer] = useState<PlayerId>("ronaldo");
@@ -84,7 +85,7 @@ export default function Page() {
         The figures above follow the goal switch. {coverageLine("ronaldo")} {coverageLine("messi")} Non-penalty goals: Ronaldo {viewStats.players.ronaldo.non_penalty}, Messi {viewStats.players.messi.non_penalty}. The sentences below are quoted from Wikipedia and do not change with the switch.
       </p>
       <p className="stat-note">
-        {pack.updated ? `Wikipedia marks this section updated ${pack.updated}. Figures inside it can lag the 14 December 2026 goal log. ` : "This section had no Updated template on the copy retrieved 14 December 2026. "}
+        {pack.updated ? `Wikipedia marks this section updated ${pack.updated}. Figures inside it can lag the ${RETRIEVED_ON} goal log. ` : `This section had no Updated template on the copy retrieved ${RETRIEVED_ON}. `}
         <a className="watch" href={pack.source_url}>Source ▸</a>
       </p>
       </details>

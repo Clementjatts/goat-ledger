@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import games from "@/data/generated/multi-goal-games.json";
-import { MultiBoard } from "@/components/Dashboards";
+import { MultiBoard } from "@/components/MultiBoard";
 import { LEDGER_PAGE_SIZE, LedgerPager, LedgerStage, PageRail, useLedgerPage } from "@/components/LedgerPager";
 import { Portrait } from "@/components/Portrait";
 import { ShareControl } from "@/components/ShareControl";
@@ -90,7 +90,7 @@ export function MultiGoalGames() {
   function choose(next: Tab) {
     setTab(next);
     const hash = TABS.find((item) => item.id === next)?.hash || "all";
-    window.history.replaceState(null, "", `#${hash}`);
+    window.history.replaceState(window.history.state, "", `#${hash}`);
   }
 
   const inScope = useMemo(

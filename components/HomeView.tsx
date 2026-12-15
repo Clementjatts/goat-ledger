@@ -11,6 +11,7 @@ import { useStatView } from "@/components/StatView";
 import { ViewControls } from "@/components/ViewControls";
 import { summary, viewStats, PLAYER_META, type PlayerId } from "@/lib/data";
 import { int, num, pluralise } from "@/lib/format";
+import { compiledAssistsLine, ledgerGoalNote } from "@/lib/narrative";
 import { careerNumber, coverageLine, rateLabel } from "@/lib/stats";
 
 type GoalOption = {
@@ -32,7 +33,7 @@ export function HomeView() {
       as_of: summary.retrieved_on,
       messi: players.messi.goals_top_level,
       ronaldo: players.ronaldo.goals_top_level,
-      note: "Top-level senior matches. Messi is still the Wikipedia list of 4 December 2026 (937). Ronaldo is 989, one above that list’s 988, after the 12 December 2026 league goal. The rows are the goal log.",
+      note: ledgerGoalNote(),
     };
     const published = summary.published.goals
       .filter((source) => source.messi != null && source.ronaldo != null)
@@ -123,7 +124,7 @@ export function HomeView() {
             : "The goal switch follows this ledger. The large figures are the published source selected below."}
         </p>
         <p className="stat-note">
-          {source.note} As of {source.as_of}. Assists in the row above are Transfermarkt’s top-level match feed ({int(players.ronaldo.assists_top_level)} and {int(players.messi.assists_top_level)}). Wikipedia’s compiled assists, via goatnumbers on 10 December 2026, are 261 and 428. Trophies are senior winning seasons on the Wikipedia honours lists. Messi’s two youth golds are counted on the trophies page.
+          {source.note} As of {source.as_of}. Assists in the row above are Transfermarkt’s top-level match feed ({int(players.ronaldo.assists_top_level)} and {int(players.messi.assists_top_level)}). {compiledAssistsLine()} Trophies are senior winning seasons on the Wikipedia honours lists. Messi’s two youth golds are counted on the trophies page.
         </p>
       </div>
     </div>

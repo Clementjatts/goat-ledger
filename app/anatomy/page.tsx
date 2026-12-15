@@ -3,7 +3,7 @@ import { AnatomyView } from "@/components/AnatomyView";
 import { BodyDonut, CategoryBars, FinishDonut } from "@/components/Dashboards";
 import { ShareControl } from "@/components/ShareControl";
 import { ViewControls } from "@/components/ViewControls";
-import { MinuteClock } from "@/components/V6Features";
+import { MinuteClock } from "@/components/Insights";
 import { withCard } from "@/lib/share-meta";
 import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 

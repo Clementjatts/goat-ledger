@@ -8,6 +8,7 @@ import { useStatView } from "@/components/StatView";
 import { ViewControls } from "@/components/ViewControls";
 import { rateLabel } from "@/lib/stats";
 import { MethodNote } from "@/components/MethodNote";
+import { replaceQuery } from "@/lib/url-state";
 
 type Row = {
   date: string;
@@ -61,21 +62,15 @@ function readFilters(): Filters {
 }
 
 function writeFilters(filters: Filters) {
-  const url = new URL(window.location.href);
-  const put = (key: string, value: string, skip: string) => {
-    if (value && value !== skip) url.searchParams.set(key, value);
-    else url.searchParams.delete(key);
-  };
-  put("cut", filters.cut, "all");
-  put("side", filters.side, "all");
-  put("season", filters.season, "all");
-  put("place", filters.place, "all");
-  put("metric", filters.metric, "goals");
-  if (filters.ageFrom || filters.ageTo) url.searchParams.set("age", `${filters.ageFrom}-${filters.ageTo}`);
-  else url.searchParams.delete("age");
-  const next = `${url.pathname}${url.search}${url.hash}`;
-  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-  if (next !== current) window.history.replaceState(null, "", next);
+  const unless = (value: string, skip: string) => (value === skip ? null : value);
+  replaceQuery({
+    cut: unless(filters.cut, "all"),
+    side: unless(filters.side, "all"),
+    season: unless(filters.season, "all"),
+    place: unless(filters.place, "all"),
+    metric: unless(filters.metric, "goals"),
+    age: filters.ageFrom || filters.ageTo ? `${filters.ageFrom}-${filters.ageTo}` : null,
+  });
 }
 
 export function CompareBuilder() {

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 
@@ -104,7 +104,7 @@ test("video coverage matches the committed links and stays partial", () => {
   assert.match(summary.definition.watch, /No verified video/);
 });
 
-test("a count of one uses the singular", () => {
+test("a count of one uses the singular", { skip: !existsSync("out") && "needs the static export: run npm run build first" }, () => {
   const pattern = /\b1 (goals|assists|matches|meetings|apps|appearances|hat-tricks|trophies|wins|draws|penalties)\b/;
   const hits = [];
   const walk = (dir) => {

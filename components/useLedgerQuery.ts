@@ -9,6 +9,7 @@ import {
   serializeLedgerQuery,
   type LedgerQuery,
 } from "@/lib/ledger-query.mjs";
+import { replaceSearch } from "@/lib/url-state";
 
 export function useLedgerQuery() {
   const params = useSearchParams();
@@ -29,9 +30,7 @@ export function useLedgerQuery() {
     const applied = applyLedgerQuery(window.location.search, next);
     written.current = serializeLedgerQuery(next);
     setQuery(next);
-    const url = `${window.location.pathname}${applied}${window.location.hash}`;
-    const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-    if (url !== current) history.replaceState(window.history.state, "", url);
+    replaceSearch(applied);
   }, []);
 
   const update = useCallback((partial: Partial<LedgerQuery>) => {

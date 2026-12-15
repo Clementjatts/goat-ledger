@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { replaceQuery } from "@/lib/url-state";
 
 export const LEDGER_PAGE_SIZE = 50;
 
@@ -314,12 +315,7 @@ export function LedgerStage<T>({
 }
 
 function writePage(page: number, queryKey = "page") {
-  const url = new URL(window.location.href);
-  if (page <= 1) url.searchParams.delete(queryKey);
-  else url.searchParams.set(queryKey, String(page));
-  const next = `${url.pathname}${url.search}${url.hash}`;
-  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-  if (next !== current) history.replaceState(window.history.state, "", next);
+  replaceQuery({ [queryKey]: page <= 1 ? null : String(page) });
 }
 
 function settlePager(pager: HTMLDivElement | null) {

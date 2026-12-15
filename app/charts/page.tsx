@@ -4,7 +4,7 @@ import { ChartFigures } from "@/components/ChartFigures";
 import { Portrait } from "@/components/Portrait";
 import anatomy from "@/data/generated/anatomy.json";
 import { BodyDonut, CategoryBars, InternationalBars, YearChart } from "@/components/Dashboards";
-import { PartnerStars } from "@/components/V6Features";
+import { PartnerStars } from "@/components/Insights";
 import { summary, PLAYER_META, PLAYER_ORDER } from "@/lib/data";
 import { ShareControl } from "@/components/ShareControl";
 import { ViewControls } from "@/components/ViewControls";

@@ -42,7 +42,6 @@ const images = {
 
 for (const card of cards) {
   const { svg } = renderCard(card, images);
-  writeFileSync(join(outDir, `${card.id}.svg`), svg);
   const png = new Resvg(svg, {
     font: { fontFiles: fonts, loadSystemFonts: false, defaultFontFamily: "Inter" },
   }).render().asPng();

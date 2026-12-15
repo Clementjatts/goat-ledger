@@ -1,6 +1,6 @@
 # Updating the ledger
 
-`scripts/build_dataset.py` downloads Transfermarkt’s all-goals pages and match feeds, plus competition and club names, and writes `data/generated`. Cached responses sit in `data/cache` and are not committed.
+`scripts/build_dataset.py` downloads Transfermarkt’s all-goals pages and match feeds, plus competition and club names, and writes `data/generated`. Cached responses sit in `data/cache` and are not committed. Feeds, all-goals pages and Wikipedia sections expire after 12 hours, so a rerun picks up new matches. Set `GOAT_CACHE_HOURS=0` to refetch everything. Match reports for finished games are kept.
 
 `scripts/build_honours.py` reads the Honours sections of the English Wikipedia player articles and the Records sections of the career-achievements articles.
 
@@ -11,7 +11,7 @@ python3 scripts/build_honours.py
 
 Or `npm run data`.
 
-The site build does not call Transfermarkt. `npm run build` copies the generated JSON into `public/data` and exports a static site to `out/`.
+The site build does not call Transfermarkt. `npm run build` copies the goal and assist logs and the search index, the only files the browser fetches, into `public/data` (everything else is bundled at build time) and exports a static site to `out/`.
 
 Top-level scope, applied the same way to both players: senior club and senior national-team matches. Youth competitions, Olympic and youth selections (including friendlies Transfermarkt files under International Friendlies), and Messi’s Barcelona C games are excluded. MLS Cup Playoffs stay with league goals. The Arab Club Champions Cup stays in the top-level total and is flagged.
 

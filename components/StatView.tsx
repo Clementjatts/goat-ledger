@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import type { GoalBasis, RateMode } from "@/lib/stats";
+import { replaceQuery } from "@/lib/url-state";
 
 type StatState = { basis: GoalBasis; rate: RateMode };
 
@@ -36,16 +37,7 @@ function readStored(): StatState {
 }
 
 function writeUrl(state: StatState) {
-  const url = new URL(window.location.href);
-  if (state.basis === "np") url.searchParams.set("goals", "np");
-  else url.searchParams.delete("goals");
-  if (state.rate === "total") url.searchParams.delete("rate");
-  else url.searchParams.set("rate", state.rate);
-  const next = `${url.pathname}${url.search}${url.hash}`;
-  const current = `${window.location.pathname}${window.location.search}${window.location.hash}`;
-  // Keep Next's history state. Passing null makes the app router restore the
-  // previous query, which puts ?page= back after a filter reset.
-  if (next !== current) window.history.replaceState(window.history.state, "", next);
+  replaceQuery({ goals: state.basis === "np" ? "np" : null, rate: state.rate === "total" ? null : state.rate });
   window.localStorage.setItem("goat-goals", state.basis);
   window.localStorage.setItem("goat-rate", state.rate);
 }

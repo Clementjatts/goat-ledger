@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { MethodNote } from "@/components/MethodNote";
 import { Scoreboard, VenueSplit, CategoryBars } from "@/components/Dashboards";
 import { ShareControl } from "@/components/ShareControl";
-import { MeetingWall } from "@/components/V6Features";
+import { MeetingWall } from "@/components/Insights";
 import { headToHead } from "@/lib/data";
 import { int, noun, pluralise, prettyDate } from "@/lib/format";
 import { withCard } from "@/lib/share-meta";
