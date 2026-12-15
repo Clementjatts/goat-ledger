@@ -1,13 +1,8 @@
-"use client";
-
-import { useState } from "react";
 import anatomy from "@/data/generated/anatomy.json";
 import honoursJson from "@/data/generated/honours.json";
 import awards from "@/data/generated/individual-honours.json";
 import viewStats from "@/data/generated/view-stats.json";
 import race from "@/data/generated/race.json";
-import multiGames from "@/data/generated/multi-goal-games.json";
-import goalsRonaldo from "@/data/generated/goals-ronaldo.json";
 import { headToHead, road, summary, type PlayerId } from "@/lib/data";
 import { int, noun, pluralise } from "@/lib/format";
 
@@ -204,70 +199,6 @@ export function TrophyRoom() {
       })}
     </div>
   );
-}
-
-function HonoursStatic() {
-  const families = ["ballon", "boot", "fifa_best", "selection", "other"] as const;
-  const label: Record<string, string> = { ballon: "Ballon d’Or", boot: "Golden boots", fifa_best: "FIFA Best", selection: "Team of the year", other: "Other" };
-  const [family, setFamily] = useState("all");
-  const count = (player: string, family: string) => awards.events.filter((event) => event.player === player && event.family === family).length;
-  const start = Math.min(...awards.events.map((event) => event.sort));
-  const end = Math.max(...awards.events.map((event) => event.sort));
-  const years = Array.from({ length: end - start + 1 }, (_, index) => start + index);
-  const maxFamily = Math.max(...families.map((family) => Math.max(count("ronaldo", family), count("messi", family))), 1);
-  const flags = { ronaldo: "🇵🇹", messi: "🇦🇷" };
-  return (
-    <div className="honours-layout">
-      <div>
-        <div className="honour-heroes">
-          {(["ronaldo", "messi"] as PlayerId[]).map((player) => (
-            <article key={player} className={`dash-card ${player}`}>
-              <p className="kicker"><span className="chip-flag">{flags[player]}</span> {player === "ronaldo" ? "Cristiano Ronaldo" : "Lionel Messi"}</p>
-              {" "}
-              <b className="stat-value">{awards.events.filter((event) => event.player === player).length}</b>
-              {" "}
-              <span>Awards</span>
-            </article>
-          ))}
-        </div>
-        <div className="pill-row" role="group" aria-label="Award family">
-          {[["all", "All families"], ["ballon", "Ballon d’Or"], ["boot", "Golden boots"], ["fifa_best", "FIFA Best"], ["selection", "Selections"]].map(([id, name]) => (
-            <button key={id} type="button" aria-pressed={family === id} onClick={() => setFamily(id)}>{name}</button>
-          ))}
-        </div>
-        {(["ronaldo", "messi"] as PlayerId[]).map((player) => (
-          <div className="tl-row" key={player}>
-            <span className={player === "ronaldo" ? "name-ronaldo" : "name-messi"}>{player === "ronaldo" ? "Ronaldo" : "Messi"}</span>
-            <div className="tl-track">
-              {years.map((year) => {
-                const marks = awards.events.filter((event) => event.player === player && event.sort === year && (family === "all" || event.family === family));
-                return (
-                  <div className="tl-cell" key={year}>
-                    <small>{String(year).slice(2)}</small>
-                    <div>
-                      {marks.length ? marks.map((event) => <i key={event.award} className={`hex ${player === "ronaldo" ? "ron" : "mes"}`} title={`${event.award} ${event.season}`} />) : <i className="hex empty" />}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </div>
-      <article className="dash-card family-card">
-        <h3>Award families</h3>
-        <SideLegend />
-        {families.map((family) => (
-          <Butterfly key={family} label={label[family]} left={count("ronaldo", family)} right={count("messi", family)} max={maxFamily} />
-        ))}
-        <p className="stat-note">{awards.unparsed.length} lines had no year and are not on the timeline.</p>
-      </article>
-    </div>
-  );
-}
-
-export function HonoursGrid() {
-  return <HonoursStatic />;
 }
 
 export function YearChart() {
@@ -538,89 +469,26 @@ export function RaceCards() {
   );
 }
 
-export function MultiBoard() {
-  const top = multiGames.filter((game) => game.scope === "top_level");
-  const tally = (player: string, kind: string) => top.filter((game) => game.player === player && game.kind === kind).length;
-  const most = (player: string) => Math.max(...top.filter((game) => game.player === player).map((game) => game.goals));
-  const years = [...new Set(top.map((game) => (game.season || game.date).slice(0, 4)))].sort();
-  const heat = (player: string, year: string) => top.filter((game) => game.player === player && (game.season || game.date).startsWith(year)).length;
-  const maxHeat = Math.max(1, ...years.flatMap((year) => [heat("ronaldo", year), heat("messi", year)]));
-  const opponents = (player: string) => {
-    const counts = new Map<string, number>();
-    for (const game of top.filter((row) => row.player === player)) counts.set(game.opponent, (counts.get(game.opponent) || 0) + 1);
-    return [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
-  };
-  const comps = [...new Set(top.filter((game) => game.kind === "hat_trick").map((game) => game.competition))];
-  const compCount = (player: string, competition: string) => top.filter((game) => game.player === player && game.kind === "hat_trick" && game.competition === competition).length;
-  return (
-    <div className="dash-grid">
-      {(["ronaldo", "messi"] as PlayerId[]).map((player) => (
-        <article key={player} className={`dash-card ${player}`}>
-          <h3>{player === "ronaldo" ? "Ronaldo" : "Messi"}</h3>
-          <div className="home-tiles">
-            <div className="stat"><span className="label">Braces</span>{" "}<b className="stat-value">{tally(player, "brace")}</b></div>
-            <div className="stat"><span className="label">Hat-tricks</span>{" "}<b className="stat-value">{tally(player, "hat_trick")}</b></div>
-            <div className="stat"><span className="label">Four or more</span>{" "}<b className="stat-value">{tally(player, "four_plus")}</b></div>
-            <div className="stat"><span className="label">Most in a game</span>{" "}<b className="stat-value">{most(player)}</b></div>
-          </div>
-        </article>
-      ))}
-      <article className="dash-card span-2">
-        <h3>Multi-goal matches by season</h3>
-        <SideLegend />
-        <div className="season-butter">
-          {years.map((year) => (
-            <Butterfly key={year} label={year} left={heat("ronaldo", year)} right={heat("messi", year)} max={maxHeat} />
-          ))}
-        </div>
-      </article>
-      {(["ronaldo", "messi"] as PlayerId[]).map((player) => (
-        <article key={`${player}-often`} className={`dash-card ${player}`}>
-          <h3>Most often · {player === "ronaldo" ? "Ronaldo" : "Messi"}</h3>
-          <ol className="rank-list">
-            {opponents(player).map(([name, count], index) => (
-              <li key={name}><span>{index + 1}</span><span>{name}</span><b className={player === "ronaldo" ? "name-ronaldo" : "name-messi"}>{count}</b></li>
-            ))}
-          </ol>
-        </article>
-      ))}
-      <article className="dash-card span-2">
-        <h3>Hat-tricks by competition</h3>
-        <SideLegend />
-        {comps.slice(0, 8).map((competition) => (
-          <Butterfly
-            key={competition}
-            label={competition}
-            left={compCount("ronaldo", competition)}
-            right={compCount("messi", competition)}
-            max={Math.max(1, ...comps.slice(0, 8).map((name) => Math.max(compCount("ronaldo", name), compCount("messi", name))))}
-          />
-        ))}
-      </article>
-    </div>
-  );
-}
-
 export function VenueSplit() {
-  const counts = { H: 0, A: 0, unmarked: 0 };
+  const counts = { home: 0, away: 0, neutral: 0 };
   for (const meeting of headToHead.meetings) {
-    const goal = goalsRonaldo.find((row) => row.date === meeting.date && row.scope === "top_level");
-    if (goal?.venue === "H") counts.H += 1;
-    else if (goal?.venue === "A") counts.A += 1;
-    else counts.unmarked += 1;
+    const ronaldo = meeting.ronaldo.venue;
+    if (ronaldo === meeting.messi.venue) counts.neutral += 1;
+    else if (ronaldo === "home") counts.home += 1;
+    else counts.away += 1;
   }
-  const max = Math.max(counts.H, counts.A, counts.unmarked, 1);
+  const max = Math.max(counts.home, counts.away, counts.neutral, 1);
   return (
     <article className="dash-card">
       <h3>Ronaldo’s venue that day</h3>
-      {([["Home", counts.H], ["Away", counts.A], ["No Ronaldo goal that day", counts.unmarked]] as const).map(([label, value]) => (
+      {([["Home", counts.home], ["Away", counts.away], ["Neutral ground", counts.neutral]] as const).map(([label, value]) => (
         <div className="paired" key={label}>
           <span>{label}</span>
           <i className="ron" style={{ width: `${(value / max) * 100}%` }} />
           <b>{value}</b>
         </div>
       ))}
-      <p className="stat-note">Meetings do not store a ground. This uses the venue on Ronaldo’s top-level goal that date. A goalless meeting stays unmarked.</p>
+      <p className="stat-note">Home or away as Transfermarkt’s match feed lists it for Ronaldo’s side. A meeting where both sides are listed away was played on neutral ground. Finals keep the nominal home side.</p>
     </article>
   );
 }

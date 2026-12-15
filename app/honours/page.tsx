@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { HonoursGrid } from "@/components/Dashboards";
+import { HonoursGrid } from "@/components/HonoursGrid";
 import { HonoursTimeline } from "@/components/HonoursTimeline";
 import { ShareControl } from "@/components/ShareControl";
 import { withCard } from "@/lib/share-meta";

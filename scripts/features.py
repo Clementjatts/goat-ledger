@@ -381,6 +381,7 @@ def head_to_head(ronaldo: list[dict], messi: list[dict]) -> list[dict]:
                 "assists": a["feed_assists"],
                 "result": r_result,
                 "minutes": a["minutes"],
+                "venue": a["venue"],
             },
             "messi": {
                 "team": b["team"],
@@ -389,6 +390,7 @@ def head_to_head(ronaldo: list[dict], messi: list[dict]) -> list[dict]:
                 "assists": b["feed_assists"],
                 "result": m_result,
                 "minutes": b["minutes"],
+                "venue": b["venue"],
             },
         })
     return meetings

@@ -4,7 +4,7 @@ import { Barlow_Condensed, Inter, Oxanium } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { StatViewProvider } from "@/components/StatView";
-import { OG_DEFAULTS, SITE_NAME, SITE_URL } from "@/lib/site";
+import { OG_DEFAULTS, RETRIEVED_ON, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
 import "./v6.css";
 
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     url: SITE_URL,
     title: SITE_NAME,
     description:
-      "Sourced career ledgers for Cristiano Ronaldo and Lionel Messi. Data retrieved 14 December 2026.",
+      `Sourced career ledgers for Cristiano Ronaldo and Lionel Messi. Data retrieved ${RETRIEVED_ON}.`,
   },
   icons: {
     icon: [
