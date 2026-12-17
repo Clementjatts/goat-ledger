@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { AgeChart } from "@/components/AgeChart";
 import { CountUp } from "@/components/CountUp";
@@ -12,6 +13,7 @@ import { ViewControls } from "@/components/ViewControls";
 import { summary, viewStats, PLAYER_META, type PlayerId } from "@/lib/data";
 import { int, num, pluralise } from "@/lib/format";
 import { compiledAssistsLine, ledgerGoalNote } from "@/lib/narrative";
+import { path } from "@/lib/site";
 import { careerNumber, coverageLine, rateLabel } from "@/lib/stats";
 
 type GoalOption = {
@@ -151,9 +153,9 @@ function HeroCard({ player, source, ledgerSource, basis, rate }: {
           <h2>{PLAYER_META[player].short}</h2>
           <p className="lede">{PLAYER_META[player].name}</p>
         </div>
-        <div className="hero-portrait">
+        <Link href={path(`/profile/${player}`)} className="hero-portrait profile-link" aria-label={`${PLAYER_META[player].name} profile`}>
           <img src={`/players/${player}-cutout-glow.webp`} alt="" width={480} height={640} />
-        </div>
+        </Link>
       </div>
       <div className="hero-stats">
         <div className="hero-stat stat">

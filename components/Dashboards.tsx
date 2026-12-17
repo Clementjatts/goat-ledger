@@ -138,6 +138,16 @@ function youthSide(team: string): boolean {
   return /\bu-?\d{2}\b|under[-\s]?\d{2}|olympic/i.test(team);
 }
 
+export function trophySummary(player: PlayerId) {
+  const rows = honoursJson.players[player].groups
+    .filter((group) => group.kind === "team" && !youthSide(group.team))
+    .flatMap((group) => group.items.map((item) => yearCount(item.detail)));
+  return {
+    seniorSeasons: rows.reduce((sum, count) => sum + count, 0),
+    ballons: awards.events.filter((event) => event.player === player && event.family === "ballon").length,
+  };
+}
+
 export function TrophyRoom() {
   return (
     <div className="trophy-room">

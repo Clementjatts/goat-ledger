@@ -2667,3 +2667,176 @@ h1, h2, h3, .display, .ledger-title, .section-head h2, .player-name, .num, .ledg
   .nav.open { background: #0b121a; }
   .nav.open > a, .nav.open .nav-more { min-height: 48px; }
 }
+
+/* Player profiles. Reached only by clicking a player's portrait. */
+.profile-link { cursor: pointer; }
+a.hero-portrait { display: block; position: relative; z-index: 1; border-radius: 16px; }
+a.hero-portrait img { transition: filter 220ms ease; }
+a.hero-portrait:hover img, a.hero-portrait:focus-visible img { filter: brightness(1.08) drop-shadow(0 0 18px rgb(var(--p) / 0.55)); }
+a.medal { transition: box-shadow 200ms ease; }
+a.medal-ronaldo:hover, a.medal-ronaldo:focus-visible { box-shadow: 0 0 0 1px var(--gold-500), 0 0 0 4px #0e0d0b, 0 0 0 5px var(--gold-500), 0 0 18px rgb(246 174 0 / 0.5); }
+a.medal-messi:hover, a.medal-messi:focus-visible { box-shadow: 0 0 0 1px var(--cyan-500), 0 0 0 4px #0e0d0b, 0 0 0 5px var(--cyan-500), 0 0 18px rgb(0 216 246 / 0.5); }
+a.hero-portrait:focus-visible, a.medal:focus-visible { outline: 2px solid var(--text-1); outline-offset: 4px; }
+
+.profile { --p: 246 174 0; }
+.profile.tone-messi { --p: 0 216 246; }
+.profile-hero {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: end;
+  border-radius: 20px;
+  border: 1.5px solid rgb(var(--p) / 0.85);
+  background:
+    radial-gradient(110% 90% at 100% 0%, rgb(var(--p) / 0.16), transparent 60%),
+    linear-gradient(180deg, rgb(15 24 32 / 0.94), rgb(10 16 23 / 0.94));
+  box-shadow: 0 0 0 1px rgb(var(--p) / 0.15), 0 0 28px rgb(var(--p) / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.06);
+  padding: 28px 28px 0;
+}
+.profile-hero::before {
+  content: "";
+  position: absolute;
+  left: 22%; right: 22%; top: -1px; height: 2px;
+  background: linear-gradient(90deg, transparent, rgb(var(--p)), transparent);
+  box-shadow: 0 0 12px rgb(var(--p) / 0.9);
+}
+.profile-copy { padding-bottom: 28px; min-width: 0; }
+.profile-name {
+  margin: 6px 0 14px;
+  font-size: clamp(3rem, 7vw, 5.6rem);
+  line-height: 0.9;
+  text-transform: uppercase;
+  color: rgb(var(--p));
+  text-shadow: 0 0 22px rgb(var(--p) / 0.35);
+}
+.profile-full { margin: 0; display: grid; gap: 6px; }
+.profile-full-name {
+  font-family: var(--font-display), "Barlow Condensed", sans-serif;
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+  line-height: 1.1;
+  color: var(--text-1);
+}
+.profile-aside { margin: 8px 0 0; max-width: 56ch; color: var(--text-3); font-size: 13px; line-height: 1.5; }
+.profile-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 8px;
+  margin: 22px 0 0;
+}
+.profile-facts > div {
+  border: 1px solid rgb(var(--p) / 0.35);
+  background: var(--surface-2);
+  border-radius: 12px;
+  padding: 12px 14px;
+  min-width: 0;
+}
+.profile-facts dt { margin-bottom: 6px; font-size: 10px; }
+.profile-facts dd { margin: 0; color: var(--text-1); font-size: 15px; line-height: 1.35; }
+.profile-facts dd.profile-sub { margin-top: 4px; color: var(--text-3); font-size: 12px; }
+.profile-portrait { align-self: end; justify-self: end; width: min(100%, 360px); filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.45)); }
+.profile-portrait img { display: block; width: 100%; height: auto; }
+.profile-cite { margin-left: 2px; font-size: 10px; line-height: 0; vertical-align: super; font-family: var(--font-ui), Inter, sans-serif; font-style: normal; font-weight: 500; }
+.profile-cite a { color: rgb(var(--p)); opacity: 0.85; }
+.profile-cite a:hover { opacity: 1; text-decoration: underline; }
+
+.profile-section { margin-top: 44px; }
+.profile-section .lede { margin: 6px 0 16px; }
+.career-path {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: var(--surface-1);
+  box-shadow: 0 10px 40px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.05);
+}
+.career-path li {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr) auto;
+  gap: 16px;
+  align-items: baseline;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--line-1);
+}
+.career-path li:last-child { border-bottom: 0; }
+.career-path li.is-current { box-shadow: inset 3px 0 0 rgb(var(--p)); }
+.career-path li.career-nation { background: rgb(var(--p) / 0.06); }
+.career-years { font-family: var(--font-mono), ui-monospace, monospace; font-size: 13px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.career-club {
+  font-family: var(--font-display), "Barlow Condensed", sans-serif;
+  font-weight: 700;
+  font-size: 1.5rem;
+  text-transform: uppercase;
+  color: var(--text-1);
+  line-height: 1;
+}
+.career-figures { color: var(--text-3); font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap; }
+.career-figures b {
+  margin-left: 10px;
+  font-family: var(--font-display), "Barlow Condensed", sans-serif;
+  font-size: 1.45rem;
+  letter-spacing: 0;
+  color: rgb(var(--p));
+  font-variant-numeric: tabular-nums;
+}
+.career-figures b:first-child { margin-left: 0; }
+
+.profile-debuts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.profile-debuts li {
+  border-radius: 16px;
+  border: 1px solid var(--line-2);
+  background: var(--surface-1);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.profile-debuts b {
+  font-family: var(--font-display), "Barlow Condensed", sans-serif;
+  font-size: 1.7rem;
+  line-height: 1;
+  color: rgb(var(--p));
+}
+.profile-debuts p { margin: 0; color: var(--text-2); font-size: 14px; line-height: 1.5; }
+
+.profile-ledger { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.profile-ledger .stat {
+  border-radius: 16px;
+  border: 1px solid rgb(var(--p) / 0.35);
+  background: var(--surface-2);
+  padding: 16px 18px;
+  transition: border-color 200ms ease, box-shadow 200ms ease;
+}
+.profile-ledger .stat:hover, .profile-ledger .stat:focus-visible { border-color: rgb(var(--p)); box-shadow: 0 0 18px rgb(var(--p) / 0.25); }
+.profile-ledger .stat-value {
+  font-family: var(--font-display), "Barlow Condensed", sans-serif;
+  font-size: clamp(2.4rem, 4.4vw, 3.4rem);
+  line-height: 0.9;
+  color: rgb(var(--p));
+  font-variant-numeric: tabular-nums;
+}
+.profile-sources { margin-top: 52px; padding-top: 20px; border-top: 1px solid var(--line-1); }
+.profile-sources h2 { margin: 0 0 10px; }
+.profile-sources ol { margin: 0; padding-left: 22px; columns: 2; column-gap: 40px; color: var(--text-3); font-size: 13px; line-height: 1.8; }
+.profile-sources li { break-inside: avoid; }
+.profile-sources li:target { color: var(--text-1); }
+.profile-sources a { color: var(--text-2); }
+.profile-sources a:hover { color: rgb(var(--p)); }
+
+@media (max-width: 800px) {
+  .profile-hero { grid-template-columns: 1fr; padding: 22px 18px 0; }
+  .profile-portrait { order: -1; justify-self: center; width: min(70%, 260px); margin-bottom: -12px; }
+  .career-path li { grid-template-columns: 1fr auto; gap: 6px 12px; padding: 14px 16px; }
+  .career-years { grid-column: 1 / -1; }
+  .career-club { font-size: 1.3rem; }
+  .profile-debuts, .profile-ledger { grid-template-columns: 1fr; }
+  .profile-sources ol { columns: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  a.hero-portrait img, a.medal, .profile-ledger .stat { transition: none; }
+}
