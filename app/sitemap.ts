@@ -27,6 +27,8 @@ const PATHS = [
   "/hat-tricks/",
   "/cards/",
   "/opponents/",
+  "/profile/ronaldo/",
+  "/profile/messi/",
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
