@@ -13,7 +13,7 @@ export type Watch = {
 
 function watchTip(watch: Watch, premier: boolean): string {
   const account = premier ? "A free premierleague.com account may be needed" : "";
-  return [watch.label, watch.title, watch.evidence, account].filter(Boolean).join(" · ");
+  return [watch.label, watch.title, watch.evidence, watch.access_note, account].filter(Boolean).join(" · ");
 }
 
 export function WatchMark({ watch }: { watch: Watch }) {

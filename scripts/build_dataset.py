@@ -334,7 +334,7 @@ def age_years(dob: str, on: str) -> float:
 
 
 VIDEO_LINKS_PATH = ROOT / "data" / "video-links.json"
-ALLOWED_WATCH_HOSTS = {"www.youtube.com", "www.premierleague.com", "www.dailymotion.com"}
+ALLOWED_WATCH_HOSTS = {"www.youtube.com", "www.premierleague.com", "www.dailymotion.com", "footballia.eu"}
 TIER_LABELS = (
     "official league/competition",
     "official club/national team",
@@ -348,7 +348,8 @@ WATCH_DEFINITION = (
     "Sources are tried in this order: official league or competition, then official club or national team, "
     "then a broadcaster, then fan uploads. A video is linked only when it names the opponent and the match date, "
     "or, for the Premier League archive, when the fixture title carries the season, or when an official upload "
-    "appears on the day of the match or one of the two days after. Anything else is shown as \"No verified video\". "
+    "appears on the day of the match or one of the two days after. A Footballia full match is linked when Footballia's goal list "
+    "for that match names the scorer and the minute; watching it needs a free Footballia account. Anything else is shown as \"No verified video\". "
     "That is partial coverage. The same rule applies to both players. An assist is labelled \"Match highlights\" "
     "unless the clip names the scorer. Fan uploads can be removed by their owners. Links are re-checked every week "
     "and removed after two failed checks in a row."

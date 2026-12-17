@@ -32,7 +32,7 @@ const assistLogs = {
 };
 const multiGames = JSON.parse(readFileSync("data/generated/multi-goal-games.json", "utf8"));
 const hatTricks = JSON.parse(readFileSync("data/generated/hat-tricks.json", "utf8"));
-const ALLOWED_HOSTS = new Set(["www.youtube.com", "www.premierleague.com", "www.dailymotion.com"]);
+const ALLOWED_HOSTS = new Set(["www.youtube.com", "www.premierleague.com", "www.dailymotion.com", "footballia.eu"]);
 
 function allWatchRows() {
   return [
@@ -82,7 +82,7 @@ test("video coverage matches the committed links and stays partial", () => {
   const coverage = summary.video_coverage;
   assert.deepEqual(Object.keys(coverage).sort(), ["messi", "ronaldo"]);
   assert.deepEqual(Object.keys(coverage.ronaldo).sort(), Object.keys(coverage.messi).sort());
-  const expected = { ronaldo: { video: 838, total: 957 }, messi: { video: 821, total: 1014 } };
+  const expected = { ronaldo: { video: 924, total: 957 }, messi: { video: 991, total: 1014 } };
   for (const player of ["ronaldo", "messi"]) {
     const own = videoLinks.links.filter((row) => row.player === player);
     const videos = own.filter((row) => row.status === "video");
