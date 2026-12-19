@@ -19142,6 +19142,26 @@
       "link_key": "https://www.youtube.com/results?search_query=Cristiano+Ronaldo+assist+vs+Al-Shabab+FC+Saudi+Pro+League+12+December+2026"
     },
     {
+      "player": "ronaldo",
+      "side": "left",
+      "match_id": "5116186",
+      "kind": "goal",
+      "link_type": "multi-goal match",
+      "match_date": "2026-12-16",
+      "status": "none",
+      "video_url": null,
+      "source_chip": null,
+      "source_tier": null,
+      "source_tier_label": null,
+      "clip_type": null,
+      "label": null,
+      "video_title": null,
+      "evidence": null,
+      "access_note": null,
+      "no_video_text": "No verified video",
+      "link_key": null
+    },
+    {
       "player": "messi",
       "side": "right",
       "match_id": "4263022",

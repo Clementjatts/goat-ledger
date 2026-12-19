@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getOpponentCatalog } from "@/lib/opponent-catalog";
 import { SITE_URL } from "@/lib/site";
+import summary from "@/data/generated/summary.json";
 
 export const dynamic = "force-static";
 
@@ -38,6 +39,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
   return paths.map((pathname) => ({
     url: `${SITE_URL}${pathname}`,
-    lastModified: "2026-12-12",
+    lastModified: summary.retrieved_on,
   }));
 }

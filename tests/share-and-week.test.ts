@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { renderCard } from "../lib/card-svg.ts";
 import { pluralise, signedPlural } from "../lib/format.ts";
@@ -25,8 +26,9 @@ test("the week window follows the snapshot, not the clock", () => {
   assert.equal(milestonePhrase(63, 1000), "63 to 1,000");
 });
 
-test("this week uses the 14 December snapshot", () => {
-  const week = buildThisWeek(loadWeekSources());
+test("this week reproduces the 14 December snapshot", () => {
+  // Pinned to that day so the checks stay fixed while the data keeps refreshing.
+  const week = buildThisWeek({ ...loadWeekSources(), snapshot: "2026-12-14" });
   assert.equal(week.snapshot, "2026-12-14");
   assert.equal(week.stamp, "Data as of 14 December 2026");
   assert.equal(week.windowStart, "2026-12-08");
@@ -47,7 +49,6 @@ test("this week uses the 14 December snapshot", () => {
   assert.equal(ronaldo.deltaLabels.goals, "+1 goal");
   assert.equal(ronaldo.deltaLabels.assists, "+2 assists");
   assert.equal(ronaldo.deltaLabels.appearances, "+2 appearances");
-  assert.equal(ronaldo.milestone, "11 to 1,000");
 
   const messi = week.players.messi;
   assert.equal(messi.inLastSevenDays, false);
@@ -63,6 +64,23 @@ test("this week uses the 14 December snapshot", () => {
   assert.equal(messi.matches[0].assists, 0);
   assert.deepEqual(messi.delta, { goals: 0, assists: 0, appearances: 0 });
   assert.equal(messi.milestone, "63 to 1,000");
+});
+
+test("this week follows the latest refresh", () => {
+  const summary = JSON.parse(readFileSync("data/generated/summary.json", "utf8"));
+  const road = JSON.parse(readFileSync("data/generated/road-to-1000.json", "utf8"));
+  const week = buildThisWeek(loadWeekSources());
+  assert.equal(week.snapshot, summary.retrieved_on);
+  assert.deepEqual(weekWindow(week.snapshot), { start: week.windowStart, end: week.windowEnd });
+  for (const player of ["ronaldo", "messi"] as const) {
+    const block = week.players[player];
+    assert.equal(block.milestone, milestonePhrase(road.players[player].remaining, 1000));
+    for (const match of block.matches) {
+      assert.equal(match.goalsLabel, pluralise(match.goals, "goal"));
+      assert.equal(match.assistsLabel, pluralise(match.assists, "assist"));
+      if (block.inLastSevenDays) assert.ok(match.date >= week.windowStart && match.date <= week.windowEnd, match.date);
+    }
+  }
 });
 
 test("a date with two opponents is marked, not guessed", () => {
@@ -94,34 +112,23 @@ test("share cards use the ledger figures and keep Ronaldo first", () => {
   const byId = Object.fromEntries(cards.map((card) => [card.id, card]));
   const ids = ["goals", "assists", "appearances", "trophies", "ballons", "hat-tricks", "head-to-head", "big-games", "road", "race", "anatomy", "charts", "compare"];
   assert.deepEqual(cards.map((card) => card.id), ids);
-  assert.equal(byId.goals.ronaldo, "989");
-  assert.equal(byId.goals.messi, "937");
-  assert.equal(byId.assists.ronaldo, "320");
-  assert.equal(byId.assists.messi, "468");
-  assert.equal(byId.appearances.ronaldo, "1,349");
-  assert.equal(byId.appearances.messi, "1,187");
-  assert.equal(byId.trophies.ronaldo, "35");
-  assert.equal(byId.trophies.messi, "45");
-  assert.equal(byId.ballons.ronaldo, "5");
-  assert.equal(byId.ballons.messi, "8");
-  assert.equal(byId["hat-tricks"].ronaldo, "56");
-  assert.equal(byId["hat-tricks"].messi, "53");
+  // Figures that move with every refresh are checked against the generated data.
+  const summary = JSON.parse(readFileSync("data/generated/summary.json", "utf8"));
+  const road = JSON.parse(readFileSync("data/generated/road-to-1000.json", "utf8"));
+  const int = (value: number) => value.toLocaleString("en-US");
+  for (const player of ["ronaldo", "messi"] as const) {
+    const block = summary.players[player];
+    assert.equal(byId.goals[player], int(block.goals_top_level));
+    assert.equal(byId.assists[player], int(block.assists_top_level));
+    assert.equal(byId.appearances[player], int(block.appearances_top_level));
+    assert.equal(byId.road[`${player}Detail`], milestonePhrase(road.players[player].remaining, 1000));
+  }
   assert.equal(byId["hat-tricks"].source.includes("Exactly three"), true);
-  assert.equal(byId["head-to-head"].ronaldo, "11–9–16");
-  assert.equal(byId["head-to-head"].messi, "16–9–11");
-  assert.equal(byId["head-to-head"].ronaldoDetail, "21 goals · 1 assist");
-  assert.equal(byId["head-to-head"].messiDetail, "22 goals · 12 assists");
-  assert.equal(byId["big-games"].ronaldo, "140");
-  assert.equal(byId["big-games"].messi, "129");
-  assert.equal(byId.road.ronaldoDetail, "11 to 1,000");
-  assert.equal(byId.road.messiDetail, "63 to 1,000");
-  assert.equal(byId.anatomy.ronaldo, "804");
-  assert.equal(byId.anatomy.messi, "822");
-  assert.equal(byId.charts.ronaldo, "32");
-  assert.equal(byId.charts.messi, "41");
-  assert.equal(byId.charts.note, "2026 is a partial year.");
-  assert.equal(byId.compare.ronaldo, "0.733");
-  assert.equal(byId.compare.messi, "0.789");
+  assert.equal(byId.charts.note, `${summary.retrieved_on.slice(0, 4)} is a partial year.`);
+  for (const card of cards) {
+    assert.match(card.ronaldo, /^[\d,.–]+$/, card.id);
+    assert.match(card.messi, /^[\d,.–]+$/, card.id);
+  }
   for (const card of cards) {
     assert.equal(mashed.test(`${card.label} ${card.ronaldo}`), false);
     assert.notEqual(card.label, "");

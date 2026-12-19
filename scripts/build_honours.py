@@ -20,6 +20,7 @@ import re
 import time
 import urllib.parse
 import urllib.request
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -327,15 +328,18 @@ def individual_timeline(honours: dict) -> dict:
     }
 
 
+RETRIEVED_ON = os.environ.get("GOAT_RETRIEVED_ON") or date.today().isoformat()
+
+
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     honours = {
-        "retrieved_on": "2026-12-12",
+        "retrieved_on": RETRIEVED_ON,
         "note": "Team trophies and individual awards are the Honours sections of the English Wikipedia player articles, with wiki markup removed. Runner-up notes stay in the detail text when Wikipedia put them there. This is not a recount.",
         "players": {},
     }
     records = {
-        "retrieved_on": "2026-12-12",
+        "retrieved_on": RETRIEVED_ON,
         "note": "Record lines are taken from the Records sections of the English Wikipedia career-achievements articles. Media listicles and nominations are omitted. The same filter is used for both players. Each line's footnotes live on the Wikipedia page.",
         "players": {},
     }
