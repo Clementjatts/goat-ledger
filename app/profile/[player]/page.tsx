@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import { trophySummary } from "@/components/Dashboards";
 import { isPlayer, PLAYER_META, summary, type PlayerId } from "@/lib/data";
 import { int, longDate, pluralise } from "@/lib/format";
+import { LegendProfile } from "@/components/LegendProfile";
+import { LEGENDS } from "@/lib/legends";
 import { PROFILES, type ClubSpell } from "@/lib/profiles";
 import { OG_DEFAULTS, path, SITE_URL } from "@/lib/site";
 
@@ -34,11 +36,20 @@ function years(from: number, to: number | null) {
 }
 
 export function generateStaticParams() {
-  return [{ player: "ronaldo" }, { player: "messi" }];
+  return [{ player: "ronaldo" }, { player: "messi" }, ...LEGENDS.map((legend) => ({ player: legend.id }))];
 }
 
 export async function generateMetadata({ params }: { params: Promise<{ player: string }> }): Promise<Metadata> {
   const { player } = await params;
+  const legend = LEGENDS.find((row) => row.id === player);
+  if (legend) {
+    return {
+      title: `${legend.name} profile`,
+      description: `${legend.fullName}. Born ${longDate(legend.born)} in ${legend.birthplace}. Clubs, career figures and honours, with sources.`,
+      alternates: { canonical: `/profile/${legend.id}/` },
+      openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/profile/${legend.id}/` },
+    };
+  }
   if (!isPlayer(player)) return {};
   const profile = PROFILES[player];
   return {
@@ -51,6 +62,8 @@ export async function generateMetadata({ params }: { params: Promise<{ player: s
 
 export default async function Page({ params }: { params: Promise<{ player: string }> }) {
   const { player } = await params;
+  const legend = LEGENDS.find((row) => row.id === player);
+  if (legend) return <LegendProfile legend={legend} />;
   if (!isPlayer(player)) notFound();
   const id = player as PlayerId;
   const meta = PLAYER_META[id];
