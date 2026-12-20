@@ -11,6 +11,14 @@ python3 scripts/build_honours.py
 
 Or `npm run data`.
 
+## Daily refresh
+
+`.github/workflows/refresh-data.yml` runs the scrapers every day at 05:30 UTC, and on demand from the Actions tab ("Refresh data", then "Run workflow"). It sets `GOAT_STRICT=1`, so a blocked Wikipedia or fixtures request fails the run instead of writing an empty cross-check. `scripts/data_changed.py` compares the output with the last commit, ignoring the `retrieved_on` date stamps. If something really changed, the workflow typechecks, builds and tests the site, then commits to main, and Cloudflare Pages deploys that commit. If nothing changed, or any step fails, nothing is committed. Match reports are kept between runs in the Actions cache.
+
+A goal or assist in a match that is not in `data/video-links.json` yet gets a "No verified video" record there, so new goals publish without waiting for a video. Adding a verified video is still a manual edit of that file.
+
+`retrieved_on` is the day the scrapers ran. Set `GOAT_RETRIEVED_ON=YYYY-MM-DD` to pin it.
+
 The site build does not call Transfermarkt. `npm run build` copies the goal and assist logs and the search index, the only files the browser fetches, into `public/data` (everything else is bundled at build time) and exports a static site to `out/`.
 
 Top-level scope, applied the same way to both players: senior club and senior national-team matches. Youth competitions, Olympic and youth selections (including friendlies Transfermarkt files under International Friendlies), and Messi’s Barcelona C games are excluded. MLS Cup Playoffs stay with league goals. The Arab Club Champions Cup stays in the top-level total and is flagged.

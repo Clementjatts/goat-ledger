@@ -71,7 +71,8 @@ from match_events import fetch_events
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "data" / "cache"
 OUT = ROOT / "data" / "generated"
-RETRIEVED_ON = "2026-12-14"
+# The day the data was pulled. GOAT_RETRIEVED_ON pins it (YYYY-MM-DD) for a rebuild from cache.
+RETRIEVED_ON = os.environ.get("GOAT_RETRIEVED_ON") or date.today().isoformat()
 UA = "TheGOATLedger/1.0 (career records dataset; local research build)"
 
 PLAYERS = {
@@ -456,6 +457,69 @@ def video_coverage_report() -> dict:
             },
         }
     return report
+
+
+def add_missing_video_placeholders(built: dict) -> None:
+    """Give each new goal or assist match a "No verified video" record.
+
+    A match played since the last refresh has no entry in data/video-links.json,
+    and assert_verified_watches refuses any row without one. This adds a
+    status "none" record for each such match, so an unattended refresh can
+    publish new goals straight away. It never adds a URL: a video still has to
+    be verified and written into the file by hand.
+    """
+    global _VIDEO_LINKS
+    payload = json.loads(VIDEO_LINKS_PATH.read_text(encoding="utf-8"))
+    known = {
+        (r["player"], str(r["match_id"]), r.get("kind") or ("assist" if r.get("link_type") == "assist match" else "goal"))
+        for r in payload["links"]
+    }
+    sides = {r["player"]: r.get("side") for r in payload["links"]}
+    added = []
+    for key in PLAYERS:
+        goals_per_match = Counter(str(row.get("match_id") or "") for row in built[key]["goals"])
+        for kind, rows in (("goal", built[key]["goals"]), ("assist", built[key]["assists"])):
+            for row in rows:
+                match_id = str(row.get("match_id") or "")
+                if not match_id or (key, match_id, kind) in known:
+                    continue
+                known.add((key, match_id, kind))
+                if kind == "assist":
+                    link_type = "assist match"
+                elif goals_per_match[match_id] > 1:
+                    link_type = "multi-goal match"
+                else:
+                    link_type = "single-goal match"
+                added.append({
+                    "player": key,
+                    "side": sides.get(key),
+                    "match_id": match_id,
+                    "kind": kind,
+                    "link_type": link_type,
+                    "match_date": row.get("date"),
+                    "status": "none",
+                    "video_url": None,
+                    "source_chip": None,
+                    "source_tier": None,
+                    "source_tier_label": None,
+                    "clip_type": None,
+                    "label": None,
+                    "video_title": None,
+                    "evidence": None,
+                    "access_note": None,
+                    "no_video_text": "No verified video",
+                    "link_key": None,
+                })
+    if not added:
+        return
+    order = ["ronaldo", "messi"]  # the file lists Ronaldo first, each player by date
+    links = payload["links"] + added
+    links.sort(key=lambda r: (order.index(r["player"]), r.get("match_date") or ""))
+    payload["links"] = links
+    VIDEO_LINKS_PATH.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+    _VIDEO_LINKS = None
+    for record in added:
+        print("new match without a video:", record["player"], record["kind"], record["match_id"], record["match_date"])
 
 
 def assert_verified_watches(built: dict) -> None:
@@ -1537,6 +1601,10 @@ def wiki_international_dates(title: str) -> list[str] | None:
         )
     except Exception as exc:  # noqa: BLE001
         print("wikipedia fetch failed", title, exc)
+        if os.environ.get("GOAT_STRICT"):
+            # The scheduled refresh sets this so a blocked request fails the run
+            # instead of committing an empty cross-check.
+            raise SystemExit(f"wikipedia fetch failed for {title}") from exc
         return None
     html = payload.get("parse", {}).get("text", {}).get("*")
     if not html:
@@ -1642,6 +1710,7 @@ def main() -> None:
         print("missing club names", len(missing_clubs))
 
     built = {key: build_player(key, competitions, clubs) for key in PLAYERS}
+    add_missing_video_placeholders(built)
     match_ids = sorted({
         row["match_id"]
         for pack in built.values()

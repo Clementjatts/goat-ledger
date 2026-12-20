@@ -6,13 +6,25 @@ import test from "node:test";
 const summary = JSON.parse(readFileSync("data/generated/summary.json", "utf8"));
 const goals = JSON.parse(readFileSync("data/generated/goals-ronaldo.json", "utf8"));
 
-test("headline totals stay on the committed log", () => {
-  assert.equal(summary.players.ronaldo.goals_top_level, 989);
-  assert.equal(summary.players.messi.goals_top_level, 937);
-  assert.equal(summary.players.ronaldo.assists_top_level, 320);
-  assert.equal(summary.players.messi.assists_top_level, 468);
-  assert.equal(summary.players.ronaldo.appearances_top_level, 1349);
-  assert.equal(summary.players.messi.appearances_top_level, 1187);
+// The data refreshes on a schedule, so these checks follow the committed logs
+// rather than pinning one day's numbers. The floors are the 14 December 2026
+// figures: a refresh may add goals, never lose them.
+const FLOORS = {
+  ronaldo: { goals: 989, assists: 320, appearances: 1349 },
+  messi: { goals: 937, assists: 468, appearances: 1187 },
+};
+
+test("headline totals match the committed logs and never fall", () => {
+  for (const player of ["ronaldo", "messi"]) {
+    const block = summary.players[player];
+    const goalLog = JSON.parse(readFileSync(`data/generated/goals-${player}.json`, "utf8"));
+    const assistLog = JSON.parse(readFileSync(`data/generated/assists-${player}.json`, "utf8"));
+    assert.equal(block.goals_top_level, goalLog.filter((row) => row.scope === "top_level").length, player);
+    assert.equal(block.assists_top_level, assistLog.filter((row) => row.scope === "top_level").length, player);
+    assert.ok(block.goals_top_level >= FLOORS[player].goals, `${player} goals fell`);
+    assert.ok(block.assists_top_level >= FLOORS[player].assists, `${player} assists fell`);
+    assert.ok(block.appearances_top_level >= FLOORS[player].appearances, `${player} appearances fell`);
+  }
 });
 
 test("both players expose the same summary fields", () => {
@@ -82,7 +94,8 @@ test("video coverage matches the committed links and stays partial", () => {
   const coverage = summary.video_coverage;
   assert.deepEqual(Object.keys(coverage).sort(), ["messi", "ronaldo"]);
   assert.deepEqual(Object.keys(coverage.ronaldo).sort(), Object.keys(coverage.messi).sort());
-  const expected = { ronaldo: { video: 924, total: 957 }, messi: { video: 991, total: 1014 } };
+  // Verified-video floors as of 17 December 2026. New matches arrive as "No verified video".
+  const floors = { ronaldo: { video: 924, total: 957 }, messi: { video: 991, total: 1014 } };
   for (const player of ["ronaldo", "messi"]) {
     const own = videoLinks.links.filter((row) => row.player === player);
     const videos = own.filter((row) => row.status === "video");
@@ -90,8 +103,8 @@ test("video coverage matches the committed links and stays partial", () => {
     assert.equal(block.video, videos.length);
     assert.equal(block.none, own.length - videos.length);
     assert.equal(block.total, own.length);
-    assert.equal(block.video, expected[player].video);
-    assert.equal(block.total, expected[player].total);
+    assert.ok(block.video >= floors[player].video, `${player} lost verified videos`);
+    assert.ok(block.total >= floors[player].total, `${player} lost link records`);
     assert.equal(block.partial, true);
     const share = block.video / block.total;
     assert.ok(share >= 0.8 && share < 1, share);

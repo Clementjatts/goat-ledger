@@ -121,7 +121,7 @@ export function buildShareCards(sources: ShareSources): ShareCard[] {
       ronaldoDetail: null,
       messiDetail: null,
       source: "Top-level senior matches.",
-      note: "Includes the 12 Dec goal.",
+      note: null,
       pages: ["/", "/goals/ronaldo", "/goals/messi"],
     }),
     card({

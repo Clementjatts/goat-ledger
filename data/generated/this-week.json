@@ -1,8 +1,8 @@
 {
-  "snapshot": "2026-12-14",
-  "stamp": "Data as of 14 December 2026",
-  "windowStart": "2026-12-08",
-  "windowEnd": "2026-12-14",
+  "snapshot": "2026-12-19",
+  "stamp": "Data as of 19 December 2026",
+  "windowStart": "2026-12-13",
+  "windowEnd": "2026-12-19",
   "players": {
     "ronaldo": {
       "player": "ronaldo",
@@ -10,41 +10,29 @@
       "fallback": null,
       "matches": [
         {
-          "date": "2026-12-08",
-          "dateLabel": "8 Dec 2026",
-          "opponent": "Al-Gharafa SC",
-          "opponentNote": null,
-          "competition": "AFC Champions League Elite",
-          "venue": "Away",
-          "goals": 0,
-          "assists": 1,
-          "goalsLabel": "0 goals",
-          "assistsLabel": "1 assist"
-        },
-        {
-          "date": "2026-12-12",
-          "dateLabel": "12 Dec 2026",
-          "opponent": "Al-Shabab FC",
+          "date": "2026-12-16",
+          "dateLabel": "16 Dec 2026",
+          "opponent": "Al-Fayha FC",
           "opponentNote": null,
           "competition": "Saudi Pro League",
-          "venue": "Home",
-          "goals": 1,
-          "assists": 1,
-          "goalsLabel": "1 goal",
-          "assistsLabel": "1 assist"
+          "venue": "Away",
+          "goals": 2,
+          "assists": 0,
+          "goalsLabel": "2 goals",
+          "assistsLabel": "0 assists"
         }
       ],
       "delta": {
-        "goals": 1,
-        "assists": 2,
-        "appearances": 2
+        "goals": 2,
+        "assists": 0,
+        "appearances": 1
       },
       "deltaLabels": {
-        "goals": "+1 goal",
-        "assists": "+2 assists",
-        "appearances": "+2 appearances"
+        "goals": "+2 goals",
+        "assists": "0 assists",
+        "appearances": "+1 appearance"
       },
-      "milestone": "11 to 1,000"
+      "milestone": "9 to 1,000"
     },
     "messi": {
       "player": "messi",

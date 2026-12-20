@@ -10,6 +10,7 @@ as a count of matches and says the fixtures were unavailable.
 from __future__ import annotations
 
 import math
+import os
 import re
 from collections import defaultdict
 from datetime import date
@@ -180,6 +181,8 @@ def load_fixtures(club_id: str, season: int, after: str, label: str) -> dict:
     try:
         html = fetch(url, f"fixtures-{club_id}-{season}.html")
     except Exception as exc:  # noqa: BLE001
+        if os.environ.get("GOAT_STRICT"):
+            raise SystemExit(f"fixtures fetch failed for {label}") from exc
         return {"side": label, "club_id": club_id, "available": False, "dated": False, "reason": str(exc), "matches": []}
     matches, saw_date = parse_fixtures(html, after, label)
     return {
@@ -439,6 +442,8 @@ def wikipedia_rivalry(ledger_dates: list[str]) -> dict:
         payload = json.loads(fetch(WIKI_API, "wiki-messi-ronaldo-rivalry.json", "application/json").decode("utf-8"))
         text = payload["parse"]["wikitext"]["*"]
     except Exception as exc:  # noqa: BLE001
+        if os.environ.get("GOAT_STRICT"):
+            raise SystemExit("wikipedia rivalry fetch failed") from exc
         return {"available": False, "url": WIKI_RIVALRY, "reason": str(exc)}
     section_at = text.find("== Head-to-head ==")
     summary_at = text.find("=== Head-to-head summary ===")
