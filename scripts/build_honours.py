@@ -18,6 +18,7 @@ import json
 import os
 import re
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date
@@ -69,8 +70,16 @@ def fetch_wikitext(page: str, section: str) -> str:
             "redirects": 1,
         })
         request = urllib.request.Request(url, headers={"User-Agent": UA})
-        with urllib.request.urlopen(request, timeout=90) as response:
-            payload = json.loads(response.read().decode("utf-8"))
+        for attempt in range(5):
+            try:
+                with urllib.request.urlopen(request, timeout=90) as response:
+                    payload = json.loads(response.read().decode("utf-8"))
+                break
+            except urllib.error.HTTPError as exc:
+                # Wikipedia rate-limits with 429: wait and retry, anything else fails.
+                if exc.code != 429 or attempt == 4:
+                    raise
+                time.sleep(15 * (attempt + 1))
         cache.write_text(json.dumps(payload), encoding="utf-8")
     return payload["parse"]["wikitext"]["*"]
 
