@@ -13,7 +13,7 @@ Or `npm run data`.
 
 ## Daily refresh
 
-`.github/workflows/refresh-data.yml` runs the scrapers every day at 05:30 UTC, and on demand from the Actions tab ("Refresh data", then "Run workflow"). It sets `GOAT_STRICT=1`, so a blocked Wikipedia or fixtures request fails the run instead of writing an empty cross-check. `scripts/data_changed.py` compares the output with the last commit, ignoring the `retrieved_on` date stamps. If something really changed, the workflow typechecks, builds and tests the site, then commits to main, and Cloudflare Pages deploys that commit. If nothing changed, or any step fails, nothing is committed. Match reports are kept between runs in the Actions cache.
+A scheduled Claude cloud session runs `scripts/refresh.sh` every morning. Transfermarkt blocks GitHub's Actions runners, so a GitHub workflow can't do it. The script sets `GOAT_STRICT=1`, so a blocked Wikipedia or fixtures request fails the run instead of writing an empty cross-check. `scripts/data_changed.py` compares the output with the last commit, ignoring the `retrieved_on` date stamps. If something really changed, the script typechecks, builds and tests the site, and the session merges the result into main through a pull request, which Cloudflare Pages deploys. If nothing changed (exit 3), or any step fails, nothing is committed.
 
 A goal or assist in a match that is not in `data/video-links.json` yet gets a "No verified video" record there, so new goals publish without waiting for a video. Adding a verified video is still a manual edit of that file.
 
