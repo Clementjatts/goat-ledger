@@ -1,3 +1,4 @@
+import { LEGENDS } from "@/lib/legends";
 import type { MetadataRoute } from "next";
 import { getOpponentCatalog } from "@/lib/opponent-catalog";
 import { SITE_URL } from "@/lib/site";
@@ -21,6 +22,7 @@ const PATHS = [
   "/road-to-1000/",
   "/head-to-head/",
   "/compare/",
+  "/legends/",
   "/race/",
   "/milestones/",
   "/honours/",
@@ -36,6 +38,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const paths = [
     ...PATHS,
     ...getOpponentCatalog().opponents.map((row) => `/opponents/${row.slug}/`),
+    ...LEGENDS.map((legend) => `/profile/${legend.id}/`),
   ];
   return paths.map((pathname) => ({
     url: `${SITE_URL}${pathname}`,

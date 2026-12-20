@@ -14,6 +14,7 @@ const PRIMARY: [string, string][] = [
   ["/goals/ronaldo", "Goals"],
   ["/assists/ronaldo", "Assists"],
   ["/compare", "Compare"],
+  ["/legends", "Legends"],
   ["/race", "Race"],
 ];
 

@@ -9,6 +9,8 @@ export function Footer() {
       <nav aria-label="More">
         <Link className="text-link" href={path("/compare")}>Comparison</Link>
         {" · "}
+        <Link className="text-link" href={path("/legends")}>Legends</Link>
+        {" · "}
         <Link className="text-link" href={path("/race")}>Race</Link>
         {" · "}
         <Link className="text-link" href={path("/milestones")}>Milestones</Link>
