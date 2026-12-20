@@ -10,7 +10,9 @@ solo runs stay in their own categories even when no teammate is named.
 
 from __future__ import annotations
 
+import os
 import re
+import time
 import unicodedata
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
@@ -70,13 +72,17 @@ def fetch_events(match_ids: list[str], fetch) -> dict[str, list[dict]]:
     CACHE.mkdir(parents=True, exist_ok=True)
     found: dict[str, list[dict]] = {}
 
+    failed: dict[str, str] = {}
+
     def one(match_id: str) -> tuple[str, list[dict]]:
         url = f"https://www.transfermarkt.com/spielbericht/index/spielbericht/{match_id}"
         try:
             html = fetch(url, f"matches/{match_id}.html").decode("utf-8", errors="replace")
         except Exception as exc:  # noqa: BLE001
             print("match fetch failed", match_id, exc)
+            failed[match_id] = str(exc)
             return match_id, []
+        failed.pop(match_id, None)
         return match_id, parse_match_goals(html)
 
     ids = [match_id for match_id in match_ids if match_id]
@@ -88,6 +94,23 @@ def fetch_events(match_ids: list[str], fetch) -> dict[str, list[dict]]:
             done += 1
             if done % 50 == 0 or done == len(ids):
                 print(f"  parsed {done}/{len(ids)}")
+
+    # Transfermarkt answers 405 when pressed by parallel requests. Retry the
+    # misses one at a time, with a pause, before giving up on them.
+    for round_number in range(1, 4):
+        if not failed:
+            break
+        print(f"retrying {len(failed)} match reports, round {round_number}")
+        for match_id in sorted(failed):
+            time.sleep(5 * round_number)
+            found[match_id] = one(match_id)[1]
+
+    if failed:
+        print("match reports still missing:", ", ".join(sorted(failed)))
+        if os.environ.get("GOAT_STRICT"):
+            # A missing report drops scorer and assister names from its rows,
+            # so the scheduled refresh must not publish that build.
+            raise SystemExit(f"{len(failed)} match reports could not be fetched")
     return found
 
 
