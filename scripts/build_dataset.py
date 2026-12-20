@@ -808,6 +808,39 @@ def parse_goals(html: bytes) -> tuple[list[dict], dict]:
     return goals, expected
 
 
+DATE_CORRECTIONS_PATH = ROOT / "data" / "date-corrections.json"
+
+
+def apply_date_corrections(feed: dict) -> dict:
+    """Swap in hand-checked match dates where Transfermarkt's feed is wrong.
+
+    Each entry in data/date-corrections.json names a match_id, the date the
+    feed gives ("was") and the real date. A feed date that matches neither
+    stops the build, so a correction is never applied blind.
+    """
+    corrections = {
+        str(row["match_id"]): row
+        for row in json.loads(DATE_CORRECTIONS_PATH.read_text(encoding="utf-8"))["corrections"]
+    }
+    for match in feed["data"]["performance"]:
+        info = match["gameInformation"]
+        fix = corrections.get(str(info["gameId"]))
+        if not fix:
+            continue
+        stamp = info["date"]["dateTimeUTC"]
+        if stamp[:10] not in {fix["was"], fix["date"]}:
+            raise SystemExit(
+                f"date correction for match {info['gameId']}: feed now says {stamp[:10]}, "
+                f"expected {fix['was']} or {fix['date']}. Check data/date-corrections.json."
+            )
+        info["date"]["dateTimeUTC"] = fix["date"] + stamp[10:]
+    return feed
+
+
+def load_feed(key: str) -> dict:
+    return apply_date_corrections(fetch_json(PLAYERS[key]["feed_url"], f"{key}-performance.json"))
+
+
 def index_matches(feed: dict) -> dict:
     indexed = {}
     for match in feed["data"]["performance"]:
@@ -819,7 +852,7 @@ def index_matches(feed: dict) -> dict:
 def build_player(key: str, competitions: dict, clubs: dict) -> dict:
     player = PLAYERS[key]
     html = fetch(player["goals_url"], f"{key}-goals.html")
-    feed = fetch_json(player["feed_url"], f"{key}-performance.json")
+    feed = load_feed(key)
     raw_goals, expected = parse_goals(html)
     matches = index_matches(feed)
     if expected["goals"] is not None and len(raw_goals) != expected["goals"]:
@@ -1701,7 +1734,7 @@ def main() -> None:
     comp_ids = set()
     club_ids = set()
     for key, player in PLAYERS.items():
-        feed = fetch_json(player["feed_url"], f"{key}-performance.json")
+        feed = load_feed(key)
         feeds[key] = feed
         for match in feed["data"]["performance"]:
             comp_ids.add(match["gameInformation"]["competitionId"])

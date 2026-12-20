@@ -1,0 +1,12 @@
+{
+  "note": "Match dates that Transfermarkt's performance feed gets wrong. The build swaps in the corrected date for each match_id right after the feed is fetched, so every goal, assist, appearance and video record uses it and the daily refresh cannot undo it. If Transfermarkt's date stops matching \"was\" and \"date\", the build stops and asks for a check.",
+  "corrections": [
+    {
+      "match_id": "2381457",
+      "match": "Portugal vs Sweden, international friendly, Coimbra",
+      "was": "2004-04-27",
+      "date": "2004-04-28",
+      "source": "https://www.uefa.com/uefaeuro/history/news/0254-0d7b4aaabb16-966ae1484c8f-1000--nuno-gomes-rescues-portugal"
+    }
+  ]
+}
