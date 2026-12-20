@@ -285,6 +285,11 @@ def fetch(url: str, cache_name: str, accept: str = "*/*") -> bytes:
             return data
         except (urllib.error.URLError, TimeoutError, http.client.HTTPException, ConnectionError, OSError) as exc:
             last = exc
+            if isinstance(exc, urllib.error.HTTPError) and exc.code == 429:
+                # Rate limited (Wikipedia does this): wait as asked, or back off harder.
+                retry_after = exc.headers.get("Retry-After") if exc.headers else None
+                time.sleep(float(retry_after) if retry_after and retry_after.isdigit() else 15 * (attempt + 1))
+                continue
             time.sleep(1.5 * (attempt + 1))
     raise RuntimeError(f"Failed to fetch {url}: {last}")
 
