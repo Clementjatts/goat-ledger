@@ -8,6 +8,7 @@ import { RoadModule } from "@/components/RoadModule";
 import { BodyDonut, minutesPerGoal } from "@/components/Dashboards";
 import { ShareControl } from "@/components/ShareControl";
 import { ThisWeek } from "@/components/ThisWeek";
+import { OnThisDay } from "@/components/OnThisDay";
 import { useStatView } from "@/components/StatView";
 import { ViewControls } from "@/components/ViewControls";
 import { summary, viewStats, PLAYER_META, type PlayerId } from "@/lib/data";
@@ -117,6 +118,7 @@ export function HomeView() {
         </div>
       </section>
       <ThisWeek />
+      <OnThisDay />
       <div className="frame page">
         <AgeChart />
         <RoadModule compact />
