@@ -19162,6 +19162,26 @@
       "link_key": null
     },
     {
+      "player": "ronaldo",
+      "side": "left",
+      "match_id": "5156950",
+      "kind": "assist",
+      "link_type": "assist match",
+      "match_date": "2026-12-20",
+      "status": "none",
+      "video_url": null,
+      "source_chip": null,
+      "source_tier": null,
+      "source_tier_label": null,
+      "clip_type": null,
+      "label": null,
+      "video_title": null,
+      "evidence": null,
+      "access_note": null,
+      "no_video_text": "No verified video",
+      "link_key": null
+    },
+    {
       "player": "messi",
       "side": "right",
       "match_id": "4263022",
