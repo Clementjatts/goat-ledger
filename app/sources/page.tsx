@@ -220,7 +220,7 @@ export default function Page() {
           <p key={source.id}><strong style={{ color: "var(--ivory)", fontWeight: 500 }}>{source.label}.</strong> {source.note}</p>
         ))}
         <h2 className="ledger-title" style={{ fontSize: "2rem" }}>Illustrations</h2>
-        <p>Player illustrations are AI-generated artwork, painted for this ledger. They are not match photographs, and they carry no photo credit.</p>
+        <p>The illustrations of Cristiano Ronaldo and Lionel Messi, and the portraits of the other legends, are AI-generated artwork, painted for this ledger. They are not match photographs, and they carry no photo credit.</p>
         <SourceGaps />
         <p>The site is not affiliated with either player, their clubs, Transfermarkt, Wikipedia, RSSSF, or the other publishers named above.</p>
       </div>

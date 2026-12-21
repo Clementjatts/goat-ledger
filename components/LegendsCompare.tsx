@@ -13,12 +13,39 @@ export type LegendCard = {
   country: string;
   era: string;
   portrait: string | null;
+  portraitWidth: number;
+  portraitHeight: number;
   stats: Record<StatKey, Cell>;
   notes: string[];
 };
 
 const MAX = 3;
-const DEFAULT = ["messi", "ronaldo", "pele"];
+const DEFAULT = ["ronaldo", "messi", "pele"];
+
+// Site-wide side rule: Ronaldo is always first, Messi always second when both
+// are shown. With only one of them, Ronaldo stays left and Messi stays right.
+function sideOrder(ids: string[]) {
+  const hasRonaldo = ids.includes("ronaldo");
+  const hasMessi = ids.includes("messi");
+  const rest = ids.filter((id) => id !== "ronaldo" && id !== "messi");
+  if (hasRonaldo && hasMessi) return ["ronaldo", "messi", ...rest];
+  if (hasRonaldo) return ["ronaldo", ...rest];
+  if (hasMessi) return [...rest, "messi"];
+  return rest;
+}
+
+function chipOrder(legends: LegendCard[]) {
+  const ronaldo = legends.find((legend) => legend.id === "ronaldo");
+  const messi = legends.find((legend) => legend.id === "messi");
+  const rest = legends.filter((legend) => legend.id !== "ronaldo" && legend.id !== "messi");
+  return [ronaldo, messi, ...rest].filter((legend): legend is LegendCard => Boolean(legend));
+}
+
+function sideClass(id: string) {
+  if (id === "ronaldo") return "legend-side-ronaldo";
+  if (id === "messi") return "legend-side-messi";
+  return undefined;
+}
 
 function initials(name: string) {
   return name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase();
@@ -48,48 +75,53 @@ function coverage(legend: LegendCard) {
 
 function Portrait({ legend }: { legend: LegendCard }) {
   return (
-    <Link href={path(`/profile/${legend.id}`)} className="legend-portrait profile-link" aria-label={`${legend.name} profile`}>
+    <Link
+      href={path(`/profile/${legend.id}`)}
+      className={`legend-portrait profile-link${legend.portraitWidth === legend.portraitHeight ? " legend-portrait-square" : ""}`}
+      aria-label={`${legend.name} profile`}
+    >
       {legend.portrait
-        ? <img src={legend.portrait} alt="" width={240} height={320} loading="lazy" />
+        ? <img src={legend.portrait} alt={`Illustration of ${legend.name}`} width={legend.portraitWidth} height={legend.portraitHeight} loading="lazy" />
         : <span className="legend-initials" aria-hidden="true">{initials(legend.name)}</span>}
     </Link>
   );
 }
 
 export function LegendsCompare({ legends }: { legends: LegendCard[] }) {
+  const orderedLegends = useMemo(() => chipOrder(legends), [legends]);
   const byId = useMemo(() => new Map(legends.map((legend) => [legend.id, legend])), [legends]);
   const [picked, setPicked] = useState<string[]>(DEFAULT);
 
   useEffect(() => {
     const fromUrl = new URLSearchParams(window.location.search).get("p");
     if (!fromUrl) return;
-    const ids = fromUrl.split(",").filter((id) => byId.has(id)).slice(0, MAX);
+    const ids = sideOrder(fromUrl.split(",").filter((id) => byId.has(id)).slice(0, MAX));
     if (ids.length) setPicked(ids);
   }, [byId]);
 
   function toggle(id: string) {
     setPicked((current) => {
-      const next = current.includes(id) ? current.filter((item) => item !== id) : current.length < MAX ? [...current, id] : current;
+      const next = sideOrder(current.includes(id) ? current.filter((item) => item !== id) : current.length < MAX ? [...current, id] : current);
       replaceQuery({ p: next.join(",") });
       return next;
     });
   }
 
-  const columns = picked.map((id) => byId.get(id)).filter((legend): legend is LegendCard => Boolean(legend));
+  const columns = sideOrder(picked).map((id) => byId.get(id)).filter((legend): legend is LegendCard => Boolean(legend));
 
   return (
     <div className="legends">
       <fieldset className="legend-picker">
         <legend className="label">Pick up to three ({columns.length} of {MAX})</legend>
         <div className="legend-picker-list">
-          {legends.map((legend) => {
+          {orderedLegends.map((legend) => {
             const on = picked.includes(legend.id);
             const full = !on && picked.length >= MAX;
             return (
               <button
                 key={legend.id}
                 type="button"
-                className="chip legend-chip"
+                className={`chip legend-chip${sideClass(legend.id) ? ` ${sideClass(legend.id)}` : ""}`}
                 aria-pressed={on}
                 disabled={full}
                 title={full ? "Remove a player to add another" : undefined}
@@ -108,9 +140,9 @@ export function LegendsCompare({ legends }: { legends: LegendCard[] }) {
             {columns.map((legend) => {
               const cover = coverage(legend);
               return (
-                <article key={legend.id} className="legend-head">
+                <article key={legend.id} className={`legend-head${sideClass(legend.id) ? ` ${sideClass(legend.id)}` : ""}`}>
                   <Portrait legend={legend} />
-                  <h3>{legend.name}</h3>
+                  <h3 className={legend.id === "ronaldo" ? "name-ronaldo" : legend.id === "messi" ? "name-messi" : undefined}>{legend.name}</h3>
                   <p className="legend-meta">{legend.country} · {legend.era}</p>
                   <div className="legend-cover" title={`${cover.known} of ${cover.total} figures on record`}>
                     <span className="label">Record</span>

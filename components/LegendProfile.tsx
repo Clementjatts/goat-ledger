@@ -60,7 +60,7 @@ export function LegendProfile({ legend }: { legend: Legend }) {
         </div>
         <div className="profile-portrait">
           {hasPortrait
-            ? <img src={portrait} alt={`Illustration of ${legend.name}`} width={480} height={640} />
+            ? <img src={portrait} alt={`Illustration of ${legend.name}`} width={1024} height={1024} />
             : <span className="legend-initials legend-initials-lg" aria-hidden="true">{legend.name.split(" ").map((part) => part[0]).join("").slice(0, 2).toUpperCase()}</span>}
         </div>
       </section>
