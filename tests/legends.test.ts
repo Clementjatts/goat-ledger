@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import test from "node:test";
 import { LEGENDS, STATS, type StatKey } from "../lib/legends.ts";
 
@@ -31,4 +33,12 @@ test("legend ids are unique and copy has no em dashes", () => {
   assert.equal(new Set(LEGENDS.map((legend) => legend.id)).size, LEGENDS.length);
   assert.ok(!JSON.stringify(LEGENDS).includes("\u2014"));
   assert.ok(!JSON.stringify(STATS).includes("\u2014"));
+});
+
+test("every legend has card and profile portrait webps", () => {
+  for (const legend of LEGENDS) {
+    for (const name of [`${legend.id}-card-800.webp`, `${legend.id}-cutout-glow.webp`]) {
+      assert.ok(existsSync(join("public/players", name)), `missing ${name}`);
+    }
+  }
 });

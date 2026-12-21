@@ -13,6 +13,8 @@ export type LegendCard = {
   country: string;
   era: string;
   portrait: string | null;
+  portraitWidth: number;
+  portraitHeight: number;
   stats: Record<StatKey, Cell>;
   notes: string[];
 };
@@ -50,7 +52,7 @@ function Portrait({ legend }: { legend: LegendCard }) {
   return (
     <Link href={path(`/profile/${legend.id}`)} className="legend-portrait profile-link" aria-label={`${legend.name} profile`}>
       {legend.portrait
-        ? <img src={legend.portrait} alt="" width={240} height={320} loading="lazy" />
+        ? <img src={legend.portrait} alt={`Illustration of ${legend.name}`} width={legend.portraitWidth} height={legend.portraitHeight} loading="lazy" />
         : <span className="legend-initials" aria-hidden="true">{initials(legend.name)}</span>}
     </Link>
   );

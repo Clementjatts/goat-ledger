@@ -14,14 +14,29 @@ export const metadata: Metadata = {
   openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/legends/` },
 };
 
-function portrait(id: string): string | null {
-  const file = `/players/${id}-cutout-glow.webp`;
-  return existsSync(join(process.cwd(), "public", file)) ? file : null;
+function portrait(id: string): { src: string; width: number; height: number } | null {
+  // Messi and Ronaldo keep the 3:4 glowing cut-outs. The other legends use the
+  // square card portraits, the same size as ronaldo-card-800.webp.
+  if (id === "ronaldo" || id === "messi") {
+    const file = `/players/${id}-cutout-glow.webp`;
+    return existsSync(join(process.cwd(), "public", file)) ? { src: file, width: 1200, height: 1600 } : null;
+  }
+  const cardFile = `/players/${id}-card-800.webp`;
+  if (existsSync(join(process.cwd(), "public", cardFile))) return { src: cardFile, width: 800, height: 800 };
+  const cutout = `/players/${id}-cutout-glow.webp`;
+  if (existsSync(join(process.cwd(), "public", cutout))) return { src: cutout, width: 1024, height: 1024 };
+  return null;
 }
 
 function card(legend: Legend): LegendCard {
   const { id, name, short, country, era, stats, notes } = legend;
-  return { id, name, short, country, era, stats, notes, portrait: portrait(id) };
+  const art = portrait(id);
+  return {
+    id, name, short, country, era, stats, notes,
+    portrait: art?.src ?? null,
+    portraitWidth: art?.width ?? 240,
+    portraitHeight: art?.height ?? 320,
+  };
 }
 
 export default function Page() {

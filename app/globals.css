@@ -2739,6 +2739,7 @@ a.hero-portrait:focus-visible, a.medal:focus-visible { outline: 2px solid var(--
 .profile-facts dd.profile-sub { margin-top: 4px; color: var(--text-3); font-size: 12px; }
 .profile-portrait { align-self: end; justify-self: end; width: min(100%, 360px); filter: drop-shadow(0 12px 24px rgb(0 0 0 / 0.45)); }
 .profile-portrait img { display: block; width: 100%; height: auto; }
+.profile.tone-legend .profile-portrait img { border-radius: 16px; }
 .profile-cite { margin-left: 2px; font-size: 10px; line-height: 0; vertical-align: super; font-family: var(--font-ui), Inter, sans-serif; font-style: normal; font-weight: 500; }
 .profile-cite a { color: rgb(var(--p)); opacity: 0.85; }
 .profile-cite a:hover { opacity: 1; text-decoration: underline; }
@@ -2861,8 +2862,13 @@ a.hero-portrait:focus-visible, a.medal:focus-visible { outline: 2px solid var(--
 .legend-head { min-width: 0; text-align: center; }
 .legend-head h3 { margin: 10px 0 2px; font-size: 1.05rem; }
 .legend-meta { margin: 0; color: var(--text-3); font-size: 12px; }
-.legend-portrait { display: block; max-width: 180px; margin: 0 auto; }
-.legend-portrait img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 20px rgb(0 0 0 / 0.45)); }
+.legend-portrait {
+  display: grid; place-items: end center; max-width: 180px; margin: 0 auto; aspect-ratio: 3 / 4;
+}
+.legend-portrait img {
+  display: block; width: 100%; height: auto; border-radius: 12px;
+  filter: drop-shadow(0 10px 20px rgb(0 0 0 / 0.45));
+}
 .legend-cover { display: flex; align-items: center; gap: 8px; justify-content: center; margin-top: 8px; font-size: 11px; color: var(--text-3); }
 .legend-cover i { display: block; width: 70px; height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
 .legend-cover b { display: block; height: 100%; background: linear-gradient(90deg, var(--gold-500), var(--cyan-500)); }

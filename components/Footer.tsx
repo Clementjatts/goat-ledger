@@ -35,7 +35,7 @@ export function Footer() {
         {" · "}
         <Link className="text-link" href={path("/cards")}>Share cards</Link>
       </nav>
-      <p className="photo-credit">Player illustrations are AI-generated artwork. The GOAT Ledger is not affiliated with either player.</p>
+      <p className="photo-credit">Player illustrations, including the legend portraits, are AI-generated artwork. The GOAT Ledger is not affiliated with the players.</p>
     </footer>
   );
 }
