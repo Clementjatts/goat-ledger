@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { TeamChip } from "@/components/TeamChip";
 import { PLAYER_META } from "@/lib/data";
-import { int, longDate, prettyDate } from "@/lib/format";
+import { int, longDate, pluralise, prettyDate } from "@/lib/format";
 import { findGoalPage, isMilestone, loadGoalPages, PLAYERS, scoreLine, type GoalPage } from "@/lib/goal-pages";
 import { GAME_STATE_HINT, ordinal } from "@/lib/goal-stats";
 import { goalImagePath, GOAL_CARD_HEIGHT, GOAL_CARD_WIDTH } from "@/lib/goal-card-svg";
@@ -45,6 +45,13 @@ function opponentHref(name: string | null): string | null {
   if (!name) return null;
   const slug = opponentSlug(normaliseOpponent(name));
   return getOpponentCatalog().opponents.some((row) => row.slug === slug) ? path(`/opponents/${slug}`) : null;
+}
+
+/** "500th" with a smaller suffix. */
+function Place({ n }: { n: number }) {
+  const text = ordinal(n);
+  const digits = text.replace(/\D+$/, "");
+  return <b aria-label={text}>{int(Number(digits))}<small>{text.slice(digits.length)}</small></b>;
 }
 
 function Board({ label, page, which }: { label: string; page: GoalPage; which: "before" | "after" }) {
@@ -151,10 +158,11 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         <section className="dash-card goal-career" aria-labelledby="goal-career-head">
           <h2 id="goal-career-head" className="label">In the career</h2>
           <ol className="goal-context">
-            <li><b>{int(page.career)}</b><span>of {int(page.total)} top-level goals</span></li>
-            <li><b>{page.seasonIndex}</b><span>of {page.seasonTotal} {page.seasonTotal === 1 ? "goal" : "goals"} in {page.season ?? "the season"}, the source’s season, all teams</span></li>
-            <li><b>{page.matchIndex}</b><span>of {page.matchTotal} {page.matchTotal === 1 ? "goal" : "goals"} he scored in this match</span></li>
+            <li><Place n={page.career} /><span>of {pluralise(page.total, "top-level goal")}</span></li>
+            <li>{page.seasonTotal === 1 ? <><b>Only</b><span>goal in {page.season ?? "the season"}*</span></> : <><Place n={page.seasonIndex} /><span>of {pluralise(page.seasonTotal, "goal")} in {page.season ?? "the season"}*</span></>}</li>
+            <li>{page.matchTotal === 1 ? <><b>Only</b><span>goal in this match</span></> : <><Place n={page.matchIndex} /><span>of {pluralise(page.matchTotal, "goal")} in this match</span></>}</li>
           </ol>
+          <p className="goal-sub goal-context-note">* Season as Transfermarkt files it, counting club and country goals. Internationals can sit in the season before the calendar suggests.</p>
           {milestone ? (
             <div className="goal-reached">
               <span className="label">Milestones reached</span>

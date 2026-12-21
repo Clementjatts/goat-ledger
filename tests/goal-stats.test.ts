@@ -11,6 +11,7 @@ import {
   goalMilestones,
   goalsOnDay,
   londonDay,
+  ordinal,
   longestRun,
   playerRuns,
   seniorGoals,
@@ -211,4 +212,9 @@ test("goal pages: stable ids, neighbours, and only verified videos", () => {
   assert.equal(scoreLine(built, "after"), "Real Madrid 2–3 FC Barcelona");
   const [noVideo] = buildGoalPages("messi", [{ ...row, match_id: "2" }], videos);
   assert.equal(noVideo.video, null);
+});
+
+test("ordinal suffixes", () => {
+  const cases: [number, string][] = [[1, "1st"], [2, "2nd"], [3, "3rd"], [4, "4th"], [9, "9th"], [10, "10th"], [11, "11th"], [12, "12th"], [13, "13th"], [14, "14th"], [21, "21st"], [22, "22nd"], [23, "23rd"], [100, "100th"], [101, "101st"], [111, "111th"], [112, "112th"], [113, "113th"], [500, "500th"], [991, "991st"], [1002, "1002nd"]];
+  for (const [n, expected] of cases) assert.equal(ordinal(n), expected);
 });

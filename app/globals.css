@@ -3143,3 +3143,9 @@ a.goal-step:hover { border-color: rgb(var(--tone) / 0.7); }
 .goal-hero { min-height: 0; }
 .goal-hero-art { max-width: 320px; }
 .run-card { grid-template-columns: minmax(0, 1fr); }
+/* Lead and gap figures take the leader's colour; these must beat .run-gap's neutral colour. */
+.run-gap.name-ronaldo { color: #F6AE00; text-shadow: 0 0 14px rgb(246 174 0 / 0.35); }
+.run-gap.name-messi { color: #00D8F6; text-shadow: 0 0 14px rgb(0 216 246 / 0.35); }
+.goal-context li { grid-template-columns: 88px minmax(0, 1fr); }
+.goal-context b small { font-size: 0.55em; margin-left: 1px; letter-spacing: 0.02em; }
+.goal-context-note { margin: 8px 0 0; }

@@ -8,7 +8,6 @@ import { path } from "@/lib/site";
 
 const ORDER: PlayerKey[] = ["ronaldo", "messi"];
 const NAME: Record<PlayerKey, string> = { ronaldo: "Ronaldo", messi: "Messi" };
-const COUNTRY: Record<PlayerKey, string> = { ronaldo: "Portugal", messi: "Argentina" };
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
 type State = { key: string; year: number; goals: DayGoal[] } | { key: string; year: number; error: true } | null;
@@ -69,7 +68,7 @@ export function OnThisDay() {
               <article key={player} className={`week-card otd-card week-${player}`}>
                 <div className="otd-card-head">
                   <h2 className="week-name">{NAME[player]}</h2>
-                  <p className="week-country">{COUNTRY[player]} · {pluralise(rows.length, "goal")}</p>
+                  <p className="week-country">{pluralise(rows.length, "goal")} on {dayLabel(state.key)}</p>
                 </div>
                 {rows.length ? (
                   <ol className="otd-list">
