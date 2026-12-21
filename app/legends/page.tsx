@@ -9,7 +9,7 @@ import { OG_DEFAULTS, SITE_URL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Legends",
-  description: "Put up to three all-time greats side by side: Messi, Ronaldo, Pelé, Maradona, Cruyff and more, on stats built to compare eras.",
+  description: "Put up to three all-time greats side by side: Ronaldo, Messi, Pelé, Maradona, Cruyff and more, on stats built to compare eras.",
   alternates: { canonical: "/legends/" },
   openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/legends/` },
 };
@@ -48,12 +48,12 @@ export default function Page() {
         <h2>The greats, side by side.</h2>
       </div>
       <p className="lede">
-        Messi and Ronaldo against the players who held the title before them. Every figure counts official matches only.
+        Ronaldo and Messi against the players who held the title before them. Every figure counts official matches only.
         Where an era kept no record, the cell says so instead of showing a zero. Tap a portrait for the player&apos;s profile.
       </p>
       <LegendsCompare legends={legends} />
       <p className="stat-note legend-sources">
-        Messi and Ronaldo come from this ledger&apos;s match logs. The other legends come from the career statistics on each
+        Ronaldo and Messi come from this ledger&apos;s match logs. The other legends come from the career statistics on each
         player&apos;s Wikipedia page, which cite RSSSF and national federation records, and from FIFA&apos;s World Cup records.
         A starred figure is incomplete or disputed. Checked {longDate(LEGENDS_CHECKED_ON)}.
       </p>
