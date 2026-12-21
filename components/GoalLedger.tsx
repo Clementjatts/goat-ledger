@@ -8,7 +8,8 @@ import { FinishDonut } from "@/components/Dashboards";
 import { LedgerFilters } from "@/components/LedgerFilters";
 import { useLedgerQuery } from "@/components/useLedgerQuery";
 import { filterLedgerRows, serializeLedgerQuery } from "@/lib/ledger-query.mjs";
-import { RETRIEVED_ON } from "@/lib/site";
+import Link from "next/link";
+import { path, RETRIEVED_ON } from "@/lib/site";
 import { CountUp } from "@/components/CountUp";
 import { LEDGER_PAGE_SIZE, LedgerPager, LedgerStage, PageRail, rowMotionStyle, useLedgerPage } from "@/components/LedgerPager";
 import { Portrait } from "@/components/Portrait";
@@ -123,6 +124,12 @@ export function GoalLedger({ player }: { player: PlayerId }) {
   const seasonCounts = countBy(filtered, (row) => row.season || "—");
   const typeCounts = TYPES.map((key) => ({ key, label: TYPE_LABEL[key], value: filtered.filter((row) => row.type_simple === key).length })).filter((item) => item.value > 0);
   const displayNo = (row: Goal) => (scope === "top_level" ? scopeNo.get(row.number) ?? row.number : row.number);
+  // Top-level rows open their own page, /goal/<player>-<career number>/.
+  const goalNo = (row: Goal) => {
+    const career = scopeNo.get(row.number);
+    if (row.scope !== "top_level" || !career) return displayNo(row);
+    return <Link href={path(`/goal/${player}-${career}`)} className="goal-no-link" aria-label={`Goal ${career}: page for this goal`}>{displayNo(row)}</Link>;
+  };
   const seasonMax = Math.max(1, ...seasonCounts.map((item) => item.value));
   const typeMax = Math.max(1, ...typeCounts.map((item) => item.value));
 
@@ -168,7 +175,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
       />
       <p className="stat-note">
         {scope === "top_level"
-          ? "No. counts top-level goals in order, 1 through the full top-level total. Filters keep that number."
+          ? "No. counts top-level goals in order, 1 through the full top-level total, and opens that goal’s own page. Filters keep that number."
           : "No. is the place in the full Transfermarkt log, including youth and reserve goals."}
         {basis === "np" ? " Non-penalty is on, so penalty rows are hidden." : ""}
         {scope === "top_level"
@@ -193,7 +200,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
                   <tbody className={view.phase === "idle" ? undefined : `ledger-motion is-${view.phase}`} data-dir={view.dir}>
                     {view.rows.map((row, index) => (
                       <tr key={row.number} style={view.phase === "in" ? rowMotionStyle(index) : undefined}>
-                        <td>{displayNo(row)}</td>
+                        <td>{goalNo(row)}</td>
                         <td>{prettyDate(row.date)}</td>
                         <td title={row.team}><TeamChip name={row.team} tone={player} /></td>
                         <td title={row.competition}>{row.competition}{row.disputed ? " †" : ""}</td>
@@ -211,7 +218,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
                   {view.rows.map((row, index) => (
                     <li key={row.number} style={view.phase === "in" ? rowMotionStyle(index) : undefined}>
                       <div className="stack-top">
-                        <span className="stack-no">{displayNo(row)} · {prettyDate(row.date)}</span>
+                        <span className="stack-no">{goalNo(row)} · {prettyDate(row.date)}</span>
                         <WatchMark watch={row.watch} />
                       </div>
                       <div className="stack-mid"><span>{teamShort(row.team)}</span><span>{row.competition}{row.disputed ? " †" : ""}</span></div>

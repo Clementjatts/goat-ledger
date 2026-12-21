@@ -5,6 +5,7 @@ import { Resvg } from "@resvg/resvg-js";
 import sharp from "sharp";
 import { renderCard } from "../lib/card-svg.ts";
 import { loadShareCards, loadThisWeek } from "../lib/load-ledger.ts";
+import { generateGoalCards, writeRuntimeStats } from "./goal-cards.ts";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const outDir = join(root, "public", "og");
@@ -51,3 +52,6 @@ for (const card of cards) {
 writeFileSync(join(root, "data", "generated", "share-cards.json"), `${JSON.stringify(cards, null, 2)}\n`);
 writeFileSync(join(root, "data", "generated", "this-week.json"), `${JSON.stringify(week, null, 2)}\n`);
 console.log(`Wrote ${cards.length} cards to ${outDir}`);
+
+writeRuntimeStats(root);
+await generateGoalCards(root, fonts, images.crest);

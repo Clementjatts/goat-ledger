@@ -38,21 +38,18 @@ const hits = [
   ["Methodology", "Sources", "/sources/"],
 ].map(([label, hint, href]) => ({ label, hint, href }));
 
-function pageOf(rows, index) {
-  const top = rows.filter((row) => row.scope === "top_level");
-  const at = top.findIndex((row) => row.id === rows[index].id);
-  if (at < 0) return 1;
-  return Math.floor(at / 50) + 1;
-}
-
 for (const player of ["ronaldo", "messi"]) {
   const goals = read(`goals-${player}.json`);
-  goals.forEach((row, index) => {
+  // Goal rows are already in date order, so the top-level position is the
+  // career number used by /goal/<player>-<n>/.
+  let career = 0;
+  goals.forEach((row) => {
     if (row.scope !== "top_level") return;
+    career += 1;
     hits.push({
-      label: `${player === "ronaldo" ? "Ronaldo" : "Messi"} goal vs ${row.opponent}`,
+      label: `${player === "ronaldo" ? "Ronaldo" : "Messi"} goal ${career} vs ${row.opponent}`,
       hint: `${row.date} · ${row.minute} · ${row.competition}`,
-      href: `/goals/${player}/?page=${pageOf(goals, index)}`,
+      href: `/goal/${player}-${career}/`,
     });
   });
   const assists = read(`assists-${player}.json`);

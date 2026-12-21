@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { CompareBuilder } from "@/components/CompareBuilder";
+import { GameStateSplit } from "@/components/GameStateSplit";
+import { ScoringCalendar } from "@/components/ScoringCalendar";
+import { ScoringRuns } from "@/components/ScoringRuns";
+import { loadStatsModel } from "@/lib/stats-model";
 import { Butterfly, CompareRadar, SideLegend } from "@/components/Dashboards";
 import { ShareControl } from "@/components/ShareControl";
 import { summary } from "@/lib/data";
@@ -26,12 +30,13 @@ function PlayerCard({ player }: { player: PlayerId }) {
 
 export const metadata: Metadata = withCard({
   title: "Comparison",
-  description: "Filter both careers the same way and read the result side by side.",
+  description: "Filter both careers the same way and read the result side by side: game state of every goal, longest scoring runs and droughts, and a match-by-match scoring calendar.",
   alternates: { canonical: "/compare/" },
   openGraph: { ...OG_DEFAULTS, url: `${SITE_URL}/compare/` },
 }, "compare", "Goals per match. Ronaldo and Messi. The GOAT Ledger.");
 
 export default function Page() {
+  const stats = loadStatsModel();
   return (
     <div className="frame page">
       <p className="kicker">Compare</p>
@@ -50,7 +55,10 @@ export default function Page() {
         <Butterfly label="Goals / appearance" left={summary.players.ronaldo.goals_per_game_top_level} right={summary.players.messi.goals_per_game_top_level} />
         <Butterfly label="G+A / 90" left={summary.players.ronaldo.involvements_per_90_top_level} right={summary.players.messi.involvements_per_90_top_level} />
       </div>
+      <GameStateSplit model={stats} players={["ronaldo", "messi"]} />
+      <ScoringRuns model={stats} players={["ronaldo", "messi"]} />
       <CompareBuilder />
+      <ScoringCalendar players={["ronaldo", "messi"]} />
     </div>
   );
 }

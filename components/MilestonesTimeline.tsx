@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
+import { path } from "@/lib/site";
 import { LEDGER_PAGE_SIZE, LedgerPager, useLedgerPage } from "@/components/LedgerPager";
 import { MethodNote } from "@/components/MethodNote";
 import { int, longDate, prettyDate, score, teamShort } from "@/lib/format";
@@ -133,7 +135,7 @@ function MilestoneCard({ event }: { event: Milestone }) {
     <article className={`mirror-card ${event.player}`}>
       <p className="label">{kindLabel(event.kind)}</p>
       {" "}
-      <h3>{event.title}</h3>
+      <h3>{goalHref(event) ? <Link href={goalHref(event) as string} className="goal-link">{event.title}</Link> : event.title}</h3>
       {" "}
       <p>{event.date ? longDate(event.date) : event.seasonLabel ? `Season ${event.seasonLabel}` : `Award year ${event.awardYear}`}</p>
       {" "}
@@ -141,6 +143,12 @@ function MilestoneCard({ event }: { event: Milestone }) {
       {event.partial ? <>{" "}<p className="partial-tag">Partial</p></> : null}
     </article>
   );
+}
+
+/** Goal milestones carry ids like "ronaldo-goal-500"; each has its own goal page. */
+function goalHref(event: Milestone): string | null {
+  const match = event.kind === "goal" ? event.id.match(/^(ronaldo|messi)-goal-(\d+)$/) : null;
+  return match ? path(`/goal/${match[1]}-${match[2]}`) : null;
 }
 
 function itemLine(event: Milestone) {

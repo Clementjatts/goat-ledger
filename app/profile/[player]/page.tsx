@@ -7,6 +7,10 @@ import { trophySummary } from "@/components/Dashboards";
 import { isPlayer, PLAYER_META, summary, type PlayerId } from "@/lib/data";
 import { int, longDate, pluralise } from "@/lib/format";
 import { LegendProfile } from "@/components/LegendProfile";
+import { GameStateSplit } from "@/components/GameStateSplit";
+import { ScoringCalendar } from "@/components/ScoringCalendar";
+import { ScoringRuns } from "@/components/ScoringRuns";
+import { loadStatsModel } from "@/lib/stats-model";
 import { LEGENDS } from "@/lib/legends";
 import { PROFILES, type ClubSpell } from "@/lib/profiles";
 import { OG_DEFAULTS, path, SITE_URL } from "@/lib/site";
@@ -185,6 +189,14 @@ export default async function Page({ params }: { params: Promise<{ player: strin
             <span className="stat-caption">{trophies.ballons} {trophies.ballons === 1 ? "Ballon d’Or" : "Ballons d’Or"}</span>
           </Link>
         </div>
+      </section>
+
+      <section className="profile-section profile-stats" aria-label="Game state, runs and scoring calendar">
+        <div className="section-head"><h2>How the goals came</h2></div>
+        <p className="lede">The same figures sit side by side on the <Link href={path("/compare")}>compare page</Link>.</p>
+        <GameStateSplit model={loadStatsModel()} players={[id]} />
+        <ScoringRuns model={loadStatsModel()} players={[id]} />
+        <ScoringCalendar players={[id]} />
       </section>
 
       <section className="profile-section profile-sources" aria-labelledby="sources-head">
