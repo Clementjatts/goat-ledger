@@ -9,3 +9,5 @@ public/data
 .DS_Store
 .env*
 tsconfig.tsbuildinfo
+public/og/goal
+public/stats
