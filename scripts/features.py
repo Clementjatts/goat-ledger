@@ -286,7 +286,8 @@ def road_player(key: str, matches: list[dict], goals: list[dict], clubs: dict) -
         elif not side["matches"]:
             bits.append(f"{side['side']}: the schedule lists no match still shown as -:- after {latest}.")
         else:
-            bits.append(f"{side['side']}: {len(side['matches'])} matches still shown as -:-.")
+            count = len(side["matches"])
+            bits.append(f"{side['side']}: {count} {'match' if count == 1 else 'matches'} still shown as -:-.")
     if not merged:
         fixture_note = " ".join(bits) + " The projection is a count of matches only."
     else:
