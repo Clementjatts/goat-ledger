@@ -32,17 +32,13 @@ UA = "TheGOATLedger/1.0 (career records dataset; local research build)"
 PLAYERS = {
     "messi": {
         "article": "Lionel_Messi",
-        "honours_section": "36",
         "records_article": "List_of_career_achievements_by_Lionel_Messi",
-        "records_section": "97",
         "honours_url": "https://en.wikipedia.org/wiki/Lionel_Messi#Honours",
         "records_url": "https://en.wikipedia.org/wiki/List_of_career_achievements_by_Lionel_Messi#Records",
     },
     "ronaldo": {
         "article": "Cristiano_Ronaldo",
-        "honours_section": "39",
         "records_article": "List_of_career_achievements_by_Cristiano_Ronaldo",
-        "records_section": "16",
         "honours_url": "https://en.wikipedia.org/wiki/Cristiano_Ronaldo#Honours",
         "records_url": "https://en.wikipedia.org/wiki/List_of_career_achievements_by_Cristiano_Ronaldo#Records",
     },
@@ -54,9 +50,9 @@ SKIP_RECORD = re.compile(
 )
 
 
-def fetch_wikitext(page: str, section: str) -> str:
+def fetch_wikitext(page: str) -> str:
     CACHE.mkdir(parents=True, exist_ok=True)
-    cache = CACHE / f"wiki-text-{page}-{section}.json"
+    cache = CACHE / f"wiki-text-{page}.json"
     max_age = float(os.environ.get("GOAT_CACHE_HOURS", "12")) * 3600
     if cache.exists() and time.time() - cache.stat().st_mtime < max_age:
         payload = json.loads(cache.read_text(encoding="utf-8"))
@@ -65,7 +61,6 @@ def fetch_wikitext(page: str, section: str) -> str:
             "action": "parse",
             "page": page,
             "prop": "wikitext",
-            "section": section,
             "format": "json",
             "redirects": 1,
         })
@@ -82,6 +77,28 @@ def fetch_wikitext(page: str, section: str) -> str:
                 time.sleep(15 * (attempt + 1))
         cache.write_text(json.dumps(payload), encoding="utf-8")
     return payload["parse"]["wikitext"]["*"]
+
+
+def section_text(wikitext: str, titles: set[str], page: str) -> str:
+    """Return one top-level section, found by its heading.
+
+    Section numbers move whenever an editor adds or removes a heading, so they
+    can't be stored here. A missing heading stops the build.
+    """
+    lines = wikitext.splitlines()
+    start = None
+    for number, raw in enumerate(lines):
+        line = re.sub(r"<!--.*?-->", "", raw).strip()
+        heading = re.match(r"^==([^=].*?)==$", line)
+        if not heading:
+            continue
+        if start is not None:
+            return "\n".join(lines[start:number])
+        if heading.group(1).strip().lower() in titles:
+            start = number
+    if start is None:
+        raise SystemExit(f"{page}: no top-level section named {' or '.join(sorted(titles))}")
+    return "\n".join(lines[start:])
 
 
 def strip_templates(text: str) -> str:
@@ -353,11 +370,13 @@ def main() -> None:
         "players": {},
     }
     for key, meta in PLAYERS.items():
-        honour_text = fetch_wikitext(meta["article"], meta["honours_section"])
-        record_text = fetch_wikitext(meta["records_article"], meta["records_section"])
+        honour_text = section_text(fetch_wikitext(meta["article"]), {"honours", "honors"}, meta["article"])
+        record_text = section_text(fetch_wikitext(meta["records_article"]), {"records"}, meta["records_article"])
         parsed = parse_honours(honour_text)
         parsed["source_url"] = meta["honours_url"]
         record_rows, updated = parse_records(record_text)
+        if not parsed["groups"] or not record_rows:
+            raise SystemExit(f"{key}: honours or records came back empty, so nothing was written")
         honours["players"][key] = parsed
         records["players"][key] = {
             "source_url": meta["records_url"],
