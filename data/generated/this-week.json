@@ -1,8 +1,8 @@
 {
-  "snapshot": "2026-12-23",
-  "stamp": "Data as of 23 December 2026",
-  "windowStart": "2026-12-17",
-  "windowEnd": "2026-12-23",
+  "snapshot": "2026-12-24",
+  "stamp": "Data as of 24 December 2026",
+  "windowStart": "2026-12-18",
+  "windowEnd": "2026-12-24",
   "players": {
     "ronaldo": {
       "player": "ronaldo",
@@ -20,19 +20,31 @@
           "assists": 1,
           "goalsLabel": "0 goals",
           "assistsLabel": "1 assist"
+        },
+        {
+          "date": "2026-12-23",
+          "dateLabel": "23 Dec 2026",
+          "opponent": "Al-Ahli SFC",
+          "opponentNote": null,
+          "competition": "Saudi Super Cup",
+          "venue": null,
+          "goals": 1,
+          "assists": 0,
+          "goalsLabel": "1 goal",
+          "assistsLabel": "0 assists"
         }
       ],
       "delta": {
-        "goals": 0,
+        "goals": 1,
         "assists": 1,
-        "appearances": 1
+        "appearances": 2
       },
       "deltaLabels": {
-        "goals": "0 goals",
+        "goals": "+1 goal",
         "assists": "+1 assist",
-        "appearances": "+1 appearance"
+        "appearances": "+2 appearances"
       },
-      "milestone": "9 to 1,000"
+      "milestone": "8 to 1,000"
     },
     "messi": {
       "player": "messi",
