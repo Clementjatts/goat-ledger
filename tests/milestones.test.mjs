@@ -51,11 +51,12 @@ test("goal milestones are the first goal and every 100th top-level goal", () => 
 
 test("every team honour is on the timeline, with a final date only when the log has one", () => {
   const trophies = model.events.filter((event) => event.kind === "trophy");
-  assert.equal(trophies.filter((event) => event.player === "ronaldo").length, 35);
-  assert.equal(trophies.filter((event) => event.player === "messi" && !event.youth).length, 45);
+  // Floors, as of 24 December 2026: a new trophy must not fail the daily refresh.
+  assert.ok(trophies.filter((event) => event.player === "ronaldo").length >= 36);
+  assert.ok(trophies.filter((event) => event.player === "messi" && !event.youth).length >= 45);
   assert.equal(trophies.filter((event) => event.player === "messi" && event.youth).length, 2);
-  assert.equal(model.coverage.ronaldo.senior, 35);
-  assert.equal(model.coverage.messi.senior, 45);
+  assert.equal(model.coverage.ronaldo.senior, trophies.filter((event) => event.player === "ronaldo" && !event.youth).length);
+  assert.equal(model.coverage.messi.senior, trophies.filter((event) => event.player === "messi" && !event.youth).length);
   const ronaldoCup = trophies.find((event) => event.player === "ronaldo" && event.date === "2011-04-20");
   assert.equal(ronaldoCup.title, "Copa del Rey");
   assert.equal(ronaldoCup.opponent, "FC Barcelona");
@@ -112,8 +113,8 @@ test("each filter count equals the paged spine total, and no mark is dropped", (
     assert.equal(shown.length, filtered.length, kind);
     assert.deepEqual(shown.map((event) => event.id).sort(), filtered.map((event) => event.id).sort());
   }
-  assert.equal(counts.all, 103);
-  assert.equal(model.events.length, 119);
+  assert.ok(counts.all >= 104);
+  assert.ok(model.events.length >= 120);
 });
 
 test("the spine keeps Ronaldo on the left and Messi on the right", () => {
