@@ -3,6 +3,7 @@ import { LEGENDS } from "../lib/legends.ts";
 import { serializeLedgerQuery } from "../lib/ledger-query.mjs";
 import { buildOpponentCatalog } from "../lib/opponents.mjs";
 import { bucketPath, BUCKET_KINDS, BUCKET_NAME, bucketTitle, loadBuckets } from "../lib/goal-details.ts";
+import { loadMatchPages, scoreText } from "../lib/match-pages.ts";
 import { loadPeriods, periodPath } from "../lib/periods.ts";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -30,6 +31,8 @@ const hits = [
   ["Points won", "League and group points his goals were worth", "/points-won/"],
   ["Penalties", "Conversion, misses and shoot-outs", "/penalties/"],
   ["Yellow and red cards", "Bookings and sendings-off", "/discipline/"],
+  ["Matches, Cristiano Ronaldo", "Every senior game", "/matches/ronaldo/"],
+  ["Matches, Lionel Messi", "Every senior game", "/matches/messi/"],
   ["Goal bingo", "Every minute and every calendar date", "/bingo/"],
   ["Race", "How the totals grew", "/race/"],
   ["Same-age race", "Goals by age in years and days", "/race/#same-age"],
@@ -104,6 +107,18 @@ for (const player of ["ronaldo", "messi"]) {
       rank: 3,
     });
   });
+}
+
+for (const player of ["ronaldo", "messi"]) {
+  for (const page of loadMatchPages()[player]) {
+    hits.push({
+      label: `${NAME[player]} match vs ${page.log.opponent}`,
+      hint: `${page.log.date} · ${scoreText(page.log)} · ${page.log.competition}`,
+      href: `/match/${page.slug}/`,
+      keys: page.log.team,
+      rank: 3,
+    });
+  }
 }
 
 const tally = (side) => (side.matches ? `${side.goals} G, ${side.assists} A` : "not yet playing");

@@ -47,7 +47,7 @@ export default function Page() {
   const { season, year } = loadPeriods();
   return (
     <div className="frame page period-page">
-      <p className="kicker">Compare</p>
+      <p className="kicker">Matches</p>
       <div className="section-head"><h1>Season by season.</h1></div>
       <p className="lede">Pick a season or a calendar year to see both players side by side. Club and country goals together.</p>
       <p className="period-jump"><a href="#seasons">Seasons</a><a href="#years">Calendar years</a></p>

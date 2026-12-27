@@ -110,4 +110,10 @@ function model(): Model {
 
 export const loadBuckets = () => model().buckets;
 export const bucketsForGoal = (slug: string) => model().byGoal.get(slug);
+/** The page of a ground, manager or shirt, when it has two goals or more. */
+export function bucketNamed(kind: BucketKind, name: string | null, city: string | null = null): Bucket | null {
+  if (!name) return null;
+  const bucket = model().buckets[kind].find((row) => row.name === name && (kind !== "stadium" || row.city === city));
+  return bucket && bucket.total > 1 ? bucket : null;
+}
 export const detailCoverage = () => ({ covered: model().covered, senior: model().senior });

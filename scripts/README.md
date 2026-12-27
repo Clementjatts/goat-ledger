@@ -19,7 +19,7 @@ A goal or assist in a match that is not in `data/video-links.json` yet gets a "N
 
 Goalkeeper, ground, manager and shirt number sit in `data/generated/goal-details.json`, kept by `scripts/goal_details.py` from the same file as the shot positions. A goal without details is looked up on every refresh.
 
-`matches-*.json` holds one row per senior appearance with penalties and cards, written by `scripts/match_log.py`. Run that script on its own to rebuild it without the match reports. How a penalty was missed and what he did in a shoot-out sit in `data/generated/penalty-details.json`.
+`match-details.json` holds the ground, manager, shirt and round of each match, from messivsronaldo.app. `matches-*.json` holds one row per senior appearance with penalties and cards, written by `scripts/match_log.py`. Run that script on its own to rebuild it without the match reports. How a penalty was missed and what he did in a shoot-out sit in `data/generated/penalty-details.json`.
 
 Shot distances and positions sit in `data/generated/goal-distances.json`, one record per top-level goal, and `scripts/goal_distance.py` copies them onto the goal logs. A goal with no record yet is looked up on messivsronaldo.app during the refresh, and penalties are set at 11 m. If the site is down or has not listed the goal, the goal shows no distance and the next refresh tries again.
 

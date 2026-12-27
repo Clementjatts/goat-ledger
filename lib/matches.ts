@@ -31,6 +31,7 @@ export type MatchLog = {
   second_yellow: string | null;
   red: string | null;
 };
+export type MatchPlace = { player: PlayerKey; match_id: string; date: string; stadium: string | null; city: string | null; country: string | null; manager: string | null; shirt: string | null; stage: string | null };
 export type PenaltyMiss = { player: PlayerKey; match_id: string; n: number; date: string; minute: string | null; outcome: "saved" | "off-target" | "woodwork" | "passed"; source?: string };
 export type Shootout = { player: PlayerKey; match_id: string; date: string; score_for: number; score_against: number; kicks_for: number; kicks_against: number; kick: "scored" | "missed" | "scheduled" | "subbed"; taker: number | null; source?: string };
 
@@ -39,6 +40,11 @@ let logs: Record<PlayerKey, MatchLog[]> | null = null;
 let details: { misses: PenaltyMiss[]; shootouts: Shootout[] } | null = null;
 
 export const loadMatches = () => (logs ??= { ronaldo: read<MatchLog[]>("matches-ronaldo.json"), messi: read<MatchLog[]>("matches-messi.json") });
+let places: Map<string, MatchPlace> | null = null;
+
+/** Ground, manager and shirt, by "player|match_id". */
+export const loadPlaces = () =>
+  (places ??= new Map(read<{ matches: MatchPlace[] }>("match-details.json").matches.map((row) => [`${row.player}|${row.match_id}`, row])));
 export const loadPenaltyDetails = () => (details ??= read<{ misses: PenaltyMiss[]; shootouts: Shootout[] }>("penalty-details.json"));
 
 /** Add up matches by name, in the order the names first appear. */

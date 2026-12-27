@@ -3245,15 +3245,17 @@ html { scroll-padding-top: 88px; }
 .related-card:hover, .related-card:focus-visible { border-color: var(--gold-500); }
 .related-card b { display: block; color: var(--text-1); font-family: var(--font-display), "Barlow Condensed", sans-serif; font-size: 1.3rem; }
 .related-card span { color: var(--text-3); font-size: 13px; }
-.footer-nav { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; width: 100%; }
+.footer-nav { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px; width: 100%; }
 .footer-nav ul { margin: 0; padding: 0; list-style: none; }
 .footer-head { margin: 0 0 8px; color: var(--text-1); }
 .footer-nav .text-link { display: inline-block; padding: 6px 0; letter-spacing: 0.04em; text-transform: none; font-size: 13px; }
 
-@media (min-width: 901px) and (max-width: 1180px) {
+@media (min-width: 901px) and (max-width: 1320px) {
   .site-header .data-pill, .brand-tag { display: none; }
   .site-header .nav { flex-wrap: nowrap; }
-  .site-header .search-btn { white-space: nowrap; }
+  .site-header .search-btn, .site-header .wordmark, .site-header .nav-item { white-space: nowrap; }
+  .site-header .nav { gap: 2px; }
+  .site-header .nav-item { padding-inline: 7px; }
 }
 @media (max-width: 900px) {
   .nav.open .nav-sheet-top {
@@ -3421,7 +3423,7 @@ html { scroll-padding-top: 88px; }
 /* Penalties and cards */
 .stat-head { margin: 40px 0 0; text-align: center; }
 .match-list { margin: 0; padding: 0; list-style: none; }
-.match-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 52px; padding: 7px 0; border-top: 1px solid var(--line-1); }
+.match-list a { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 52px; padding: 7px 0; border-top: 1px solid var(--line-1); }
 .match-list-side { text-align: right; }
 .match-list-side small { display: block; margin-top: 2px; color: var(--text-2); font-size: 12px; }
 .match-tag { display: inline-block; padding: 2px 9px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--text-2); font-size: 12px; white-space: nowrap; }
@@ -3429,3 +3431,30 @@ html { scroll-padding-top: 88px; }
 .match-tag.is-bad { border-color: #d9705f; color: #f09a8c; }
 .match-tag.is-yellow { border-color: #e8c547; color: #f3d970; }
 .match-tag.is-red { border-color: #e0463c; background: #b3261e; color: #fff; }
+
+/* Match pages */
+.match-head h1 { margin: 6px 0 18px; overflow-wrap: anywhere; font-size: clamp(2.3rem, 8.5vw, 4.5rem); line-height: 1; }
+.match-board { padding: 14px 18px; }
+.match-board-side { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 6px 0; color: var(--text-2); font-size: 17px; }
+.match-board-side b { font-family: var(--font-display), "Barlow Condensed", sans-serif; font-size: 2.6rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.match-board-side b small { color: var(--text-3); font-size: 1.3rem; }
+.match-board-side.is-own { color: var(--text-1); font-weight: 600; }
+.match-board-side.is-second { border-top: 1px solid var(--line-1); }
+.match-board > p { margin: 8px 0 0; color: var(--text-2); font-size: 14px; }
+.match-figures { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 20px 0; }
+.match-figures p { margin: 0; color: var(--text-2); font-size: 13px; text-align: center; }
+.match-figures b { display: block; color: var(--text-1); font-family: var(--font-display), "Barlow Condensed", sans-serif; font-size: 3rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.match-grid .goal-links { margin: 8px 0 12px; }
+.match-grid .goal-links a { text-decoration: none; }
+.match-more { margin: 20px 0; }
+.match-more a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--line-2); border-radius: 999px; background: #10171f; color: var(--text-1); font-size: 15px; }
+.match-more a:hover { border-color: var(--gold-500); }
+.match-filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; }
+.match-filters label { min-width: 0; }
+.match-filters input, .match-filters select { width: 100%; min-height: 48px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 10px; background: #10171f; color: var(--text-1); font-size: 16px; }
+.match-list a:hover .period-goal-main b { color: var(--gold-500); }
+.match-list-side > b { display: block; font-family: var(--font-display), "Barlow Condensed", sans-serif; font-size: 1.4rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+@media (max-width: 720px) {
+  .match-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .match-filters label:first-child { grid-column: 1 / -1; }
+}

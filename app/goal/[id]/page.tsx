@@ -10,6 +10,7 @@ import { findGoalPage, isMilestone, loadGoalPages, PLAYERS, scoreLine, type Goal
 import { GAME_STATE_HINT, ordinal } from "@/lib/goal-stats";
 import { bucketPath, bucketsForGoal, type BucketKind } from "@/lib/goal-details";
 import { goalImagePath, GOAL_CARD_HEIGHT, GOAL_CARD_WIDTH } from "@/lib/goal-card-svg";
+import { findMatchPage, matchSlug } from "@/lib/match-pages";
 import { getOpponentCatalog } from "@/lib/opponent-catalog";
 import { normaliseOpponent, opponentSlug } from "@/lib/opponents.mjs";
 import { OG_DEFAULTS, path, SITE_URL } from "@/lib/site";
@@ -86,6 +87,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
   if (!page) notFound();
   const meta = PLAYER_META[page.player];
   const milestone = isMilestone(page);
+  const match = findMatchPage(matchSlug(page.player, page));
   const oppHref = opponentHref(page.opponent);
   const final = scoreLine(page, "final");
   const penalties = /pen/i.test(page.finalScore ?? "");
@@ -201,6 +203,8 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           </div>
         </section>
       </div>
+
+      {match ? <p className="match-more"><Link href={path(`/match/${match.slug}`)}>See the whole match</Link></p> : null}
 
       <nav className="goal-pager" aria-label="Previous and next goal">
         {page.prev ? (
