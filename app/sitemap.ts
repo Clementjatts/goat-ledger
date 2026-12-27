@@ -2,6 +2,7 @@ import { LEGENDS } from "@/lib/legends";
 import type { MetadataRoute } from "next";
 import { getOpponentCatalog } from "@/lib/opponent-catalog";
 import { loadGoalPages, PLAYERS } from "@/lib/goal-pages";
+import { bucketPath, BUCKET_KINDS, loadBuckets } from "@/lib/goal-details";
 import { loadPeriods, periodPath } from "@/lib/periods";
 import { SITE_URL } from "@/lib/site";
 import summary from "@/data/generated/summary.json";
@@ -27,6 +28,7 @@ const PATHS = [
   "/legends/",
   "/race/",
   "/seasons/",
+  "/goals-by/",
   "/milestones/",
   "/honours/",
   "/anatomy/",
@@ -42,6 +44,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...PATHS,
     ...getOpponentCatalog().opponents.map((row) => `/opponents/${row.slug}/`),
     ...Object.values(loadPeriods()).flat().map((period) => `${periodPath(period)}/`),
+    ...BUCKET_KINDS.map((kind) => `/goals-by/${kind}/`),
+    ...BUCKET_KINDS.flatMap((kind) => loadBuckets()[kind].filter((bucket) => bucket.total > 1).map((bucket) => `${bucketPath(bucket)}/`)),
     ...LEGENDS.map((legend) => `/profile/${legend.id}/`),
     ...PLAYERS.flatMap((player) => loadGoalPages()[player].map((page) => `/goal/${page.slug}/`)),
   ];

@@ -22,7 +22,7 @@ export function Header() {
   const { basis, rate, setBasis, setRate } = useStatView();
   const current = groupFor(pathname);
   // Season and year pages always show totals, so the switch would do nothing there.
-  const showsView = !/^\/(seasons?|year)(\/|$)/.test(pathname);
+  const showsView = !/^\/(seasons?|year|goals-by)(\/|$)/.test(pathname);
 
   useEffect(() => {
     setMenu(false);

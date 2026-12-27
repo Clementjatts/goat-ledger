@@ -2,6 +2,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { LEGENDS } from "../lib/legends.ts";
 import { serializeLedgerQuery } from "../lib/ledger-query.mjs";
 import { buildOpponentCatalog } from "../lib/opponents.mjs";
+import { bucketPath, BUCKET_KINDS, BUCKET_NAME, bucketTitle, loadBuckets } from "../lib/goal-details.ts";
 import { loadPeriods, periodPath } from "../lib/periods.ts";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -25,6 +26,7 @@ const hits = [
   ["Assists, Lionel Messi", "Assist log", "/assists/messi/"],
   ["Compare", "Same cut, both players", "/compare/"],
   ["Season by season", "Every season and calendar year", "/seasons/"],
+  ["Goals by", "Goalkeeper, stadium, city, country, manager and shirt number", "/goals-by/"],
   ["Race", "How the totals grew", "/race/"],
   ["Same-age race", "Goals by age in years and days", "/race/#same-age"],
   ["Milestones", "Goals, trophies, Ballons d'Or and debuts", "/milestones/"],
@@ -109,6 +111,19 @@ for (const period of Object.values(loadPeriods()).flat().reverse()) {
     keys: "goals assists",
     rank: 1,
   });
+}
+
+for (const kind of BUCKET_KINDS) {
+  hits.push({ label: `Goals by ${BUCKET_NAME[kind].toLowerCase()}`, hint: "Ronaldo and Messi", href: `/goals-by/${kind}/`, rank: 0 });
+  for (const bucket of loadBuckets()[kind]) {
+    if (bucket.total < 2) continue;
+    hits.push({
+      label: bucketTitle(bucket),
+      hint: `${BUCKET_NAME[kind]} · Ronaldo ${bucket.goals.ronaldo.length} · Messi ${bucket.goals.messi.length}`,
+      href: `${bucketPath(bucket)}/`,
+      rank: 2,
+    });
+  }
 }
 
 const records = read("records.json");
