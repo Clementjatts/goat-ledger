@@ -22,6 +22,7 @@ export type GoalRow = {
   minute_base?: number | null;
   type?: string | null;
   type_simple?: string;
+  distance_m?: number | null;
   at_score: string | null;
   final_score: string | null;
   assisted_by?: string | null;

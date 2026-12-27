@@ -106,8 +106,15 @@ export default function Page() {
         <VideoCoverage detail />
         <div className="prose">
           <p>Videos are matched by date, opponent and competition, with source priority official league or competition first, then official club or national team, then broadcaster, then fan uploads. Uncertain matches are left as “No verified video”, and fan uploads may disappear over time.</p>
-          <p>Each link points to a specific video, never a search. A video is linked only when it names the opponent and the match date. For the Premier League archive, a fixture title that carries the season is enough, as is an official upload from the day of the match or the two days after. Anything else stays “No verified video”. That is partial coverage. The same rule applies to both players.</p>
+          <p>Each link points to a specific video, never a search. A video is normally linked only when it names the opponent and the match date. For the Premier League archive, a fixture title that carries the season is enough, as is an official upload from the day of the match or the two days after. A few links rest on a title that identifies the fixture or the goal without printing the date, or open a career compilation at the time messivsronaldo.app lists for the goal. Anything else stays “No verified video”. That is partial coverage. The same rule applies to both players.</p>
           <p>Assist links are labelled “Match highlights” unless the clip names the scorer he set up. “Full match” is used when the clip is a full match. A goal clip is labelled “Goal”. Fan uploads can be removed by their owners. Links are re-checked every week and taken off after two failed checks in a row. A Premier League archive link may need a free premierleague.com account. A Footballia full match needs a free Footballia account, and the time of the goal in the video is shown when you hover over the link.</p>
+        </div>
+      </section>
+      <section className="video-method" id="distance">
+        <h2 className="ledger-title" style={{ fontSize: "2rem" }}>How far out each goal was</h2>
+        <div className="prose">
+          <p>Each top-level goal shows the distance from where the shot was struck to the centre of the goal line, in metres. Most distances come from the shot maps on <a href="https://www.messivsronaldo.app/">messivsronaldo.app</a>. Where <a href="https://github.com/statsbomb/open-data">StatsBomb Open Data</a> covers the match, its shot location is used instead. Every penalty is set at 11 m.</p>
+          <p>The two sources were compared on every non-penalty goal they share. They agree to within 0.1 m on most, and the largest gap is 2.1 m. Goals are joined on date, minute and order within the match. Youth and reserve goals have no distance.</p>
         </div>
       </section>
       <article className="dash-card">

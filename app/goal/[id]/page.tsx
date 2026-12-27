@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DistanceCredit } from "@/components/DistanceCredit";
 import { TeamChip } from "@/components/TeamChip";
 import { PLAYER_META } from "@/lib/data";
-import { int, longDate, pluralise, prettyDate } from "@/lib/format";
+import { int, longDate, metres, pluralise, prettyDate } from "@/lib/format";
 import { findGoalPage, isMilestone, loadGoalPages, PLAYERS, scoreLine, type GoalPage } from "@/lib/goal-pages";
 import { GAME_STATE_HINT, ordinal } from "@/lib/goal-stats";
 import { goalImagePath, GOAL_CARD_HEIGHT, GOAL_CARD_WIDTH } from "@/lib/goal-card-svg";
@@ -146,6 +147,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
             <div><dt className="label">Venue</dt><dd>{page.venue === "H" ? "Home" : page.venue === "A" ? "Away" : "Not recorded"}</dd></div>
             <div><dt className="label">Minute</dt><dd>{page.minute ?? "Not recorded"}</dd></div>
             <div><dt className="label">Finish</dt><dd>{page.type ?? "Not reported by the source"}</dd></div>
+            <div><dt className="label">Distance</dt><dd>{page.distance == null ? "Not recorded" : metres(page.distance)}</dd></div>
             <div><dt className="label">Assist</dt><dd>{page.assist.label}</dd></div>
             <div>
               <dt className="label">Full time</dt>
@@ -203,6 +205,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
         ) : <span className="goal-step is-empty"><span className="label">Latest goal</span></span>}
       </nav>
 
+      <DistanceCredit />
       <p className="stat-note">
         Goal numbers count {meta.possessive} top-level goals in date order, the same as No. in the goal ledger. The score before the goal is the recorded score after it, less his goal. Video links come only from the verified list; there is no search link.
         {page.disputed ? " † Arab Club Champions Cup, included in the top-level total and flagged because some databases leave it out." : ""}

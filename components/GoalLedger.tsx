@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { PLAYER_META, type PlayerId } from "@/lib/data";
-import { int, num, pluralise, prettyDate, score, teamShort } from "@/lib/format";
+import { int, metres, num, pluralise, prettyDate, score, teamShort } from "@/lib/format";
 import { TeamChip } from "@/components/TeamChip";
 import { FinishDonut } from "@/components/Dashboards";
 import { LedgerFilters } from "@/components/LedgerFilters";
@@ -16,6 +16,7 @@ import { Portrait } from "@/components/Portrait";
 import { useStatView } from "@/components/StatView";
 import { careerNumber, coverageLine, rateLabel } from "@/lib/stats";
 import { LedgerScope } from "@/components/LedgerScope";
+import { DistanceCredit } from "@/components/DistanceCredit";
 import { ViewControls } from "@/components/ViewControls";
 import { VideoCoverage } from "@/components/VideoCoverage";
 import { WatchMark, type Watch } from "@/components/WatchMark";
@@ -29,6 +30,7 @@ type Goal = {
   minute: string;
   type: string | null;
   type_simple: string;
+  distance_m: number | null;
   at_score: string | null;
   assisted_by: string | null;
   assist_status?: string;
@@ -194,7 +196,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
                   <GoalCols />
                   <thead>
                     <tr>
-                      <th>No.</th><th>Date</th><th>Team</th><th>Competition</th><th>Opponent</th><th>Min</th><th>Type</th><th>Score</th><th>Assisted by</th><th>Watch</th>
+                      <th>No.</th><th>Date</th><th>Team</th><th>Competition</th><th>Opponent</th><th>Min</th><th>Type</th><th>Distance</th><th>Score</th><th>Assisted by</th><th>Watch</th>
                     </tr>
                   </thead>
                   <tbody className={view.phase === "idle" ? undefined : `ledger-motion is-${view.phase}`} data-dir={view.dir}>
@@ -207,6 +209,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
                         <td title={row.opponent}><TeamChip name={row.opponent} tone={player} /></td>
                         <td>{row.minute}</td>
                         <td><span className={`type-badge type-${row.type_simple}`}>{TYPE_LABEL[row.type_simple] || row.type || "—"}</span></td>
+                        <td title={row.distance_m == null ? "Not recorded" : undefined} aria-label={row.distance_m == null ? "Distance not recorded" : undefined}>{metres(row.distance_m)}</td>
                         <td>{score(row.at_score)}</td>
                         <td title={row.assist_note || undefined} aria-label={row.assist_status === "not_recorded" ? "not recorded by source" : undefined}>{assistLabel(row)}{row.assist_disagreement ? " †" : ""}</td>
                         <td><WatchMark watch={row.watch} /></td>
@@ -222,7 +225,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
                         <WatchMark watch={row.watch} />
                       </div>
                       <div className="stack-mid"><span>{teamShort(row.team)}</span><span>{row.competition}{row.disputed ? " †" : ""}</span></div>
-                      <div className="stack-bot"><span>{teamShort(row.opponent)} · {row.minute} · {TYPE_LABEL[row.type_simple] || "—"} · {score(row.at_score)}</span><span title={row.assist_note || undefined} aria-label={row.assist_status === "not_recorded" ? "not recorded by source" : undefined}>{assistLabel(row)}</span></div>
+                      <div className="stack-bot"><span>{teamShort(row.opponent)} · {row.minute} · {TYPE_LABEL[row.type_simple] || "—"}{row.distance_m == null ? "" : ` · ${metres(row.distance_m)}`} · {score(row.at_score)}</span><span title={row.assist_note || undefined} aria-label={row.assist_status === "not_recorded" ? "not recorded by source" : undefined}>{assistLabel(row)}</span></div>
                     </li>
                   ))}
                 </ol>
@@ -231,6 +234,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
           </LedgerStage>
           {filtered.length === 0 ? <p className="loading">No goals match these filters.</p> : null}
           <LedgerPager noun="Goals" page={paging.page} pageCount={pageCount} total={filtered.length} onPage={paging.go} compact />
+          <DistanceCredit />
         </div>
         <aside>
           <div className="dash-card">
@@ -270,7 +274,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
 function GoalCols() {
   return (
     <colgroup>
-      <col className="col-no" /><col className="col-date" /><col /><col /><col /><col className="col-min" /><col className="col-type" /><col className="col-score" /><col /><col className="col-watch" />
+      <col className="col-no" /><col className="col-date" /><col /><col /><col /><col className="col-min" /><col className="col-type" /><col className="col-dist" /><col className="col-score" /><col /><col className="col-watch" />
     </colgroup>
   );
 }

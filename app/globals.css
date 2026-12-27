@@ -312,6 +312,7 @@ button, select, input { font: inherit; color: inherit; }
 .ledger-table .col-date { width: 7.2rem; }
 .ledger-table .col-min { width: 4.2rem; }
 .ledger-table .col-type { width: 5.2rem; }
+.ledger-table .col-dist { width: 5.4rem; }
 .ledger-table .col-score { width: 3.6rem; }
 .ledger-table .col-watch { overflow: visible; }
 .ledger-stack { display: none; list-style: none; margin: 0; padding: 0; }
@@ -2377,6 +2378,12 @@ h1, h2, h3, .display, .ledger-title, .section-head h2, .player-name, .num, .ledg
 .video-source-table td:first-child,
 .video-source-table th:first-child { color: var(--text-2); }
 .ledger-table .col-watch { width: 12rem; }
+@media (min-width: 721px) and (max-width: 1100px) {
+  .ledger-table .col-no { width: 3rem; }
+  .ledger-table .col-date { width: 6rem; }
+  .ledger-table .col-min { width: 3.6rem; }
+}
+.distance-credit a { color: var(--cyan-400); text-decoration: underline; text-underline-offset: 2px; }
 .ledger-table td:has(.watch-mark) {
   white-space: nowrap;
   overflow: hidden;

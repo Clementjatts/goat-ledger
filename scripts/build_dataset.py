@@ -64,6 +64,7 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
+from goal_distance import attach_distances
 from match_events import attach as attach_match_events
 from match_events import coverage as match_coverage
 from match_events import fetch_events
@@ -355,7 +356,8 @@ WATCH_DEFINITION = (
     "then a broadcaster, then fan uploads. A video is linked only when it names the opponent and the match date, "
     "or, for the Premier League archive, when the fixture title carries the season, or when an official upload "
     "appears on the day of the match or one of the two days after. A Footballia full match is linked when Footballia's goal list "
-    "for that match names the scorer and the minute; watching it needs a free Footballia account. Anything else is shown as \"No verified video\". "
+    "for that match names the scorer and the minute; watching it needs a free Footballia account. A few links rest on a title that "
+    "identifies the fixture or the goal without printing the date, or open a career compilation at the time messivsronaldo.app lists for the goal. Anything else is shown as \"No verified video\". "
     "That is partial coverage. The same rule applies to both players. An assist is labelled \"Match highlights\" "
     "unless the clip names the scorer. Fan uploads can be removed by their owners. Links are re-checked every week "
     "and removed after two failed checks in a row."
@@ -1757,6 +1759,7 @@ def main() -> None:
     })
     events = fetch_events(match_ids, fetch)
     attach_match_events(built, {key: PLAYERS[key]["id"] for key in PLAYERS}, events)
+    attach_distances({key: built[key]["goals"] for key in PLAYERS}, fetch_json)
     partners = match_coverage(built)
     unclassified = [
         (key, row["competition_id"], row["competition"])
@@ -1898,7 +1901,7 @@ def main() -> None:
         write_csv(
             OUT / f"goals-{key}.csv",
             built[key]["goals"],
-            ["id", "number", "player", "date", "season", "calendar_year", "team", "opponent", "venue", "competition", "competition_id", "category", "scope", "disputed", "round", "minute", "type", "type_simple", "at_score", "final_score", "assisted_by", "assist_status", "assist_source", "assisted_by_alt", "assist_disagreement", "match_id", "late", "equaliser", "winning_goal", "ucl_knockout", "ucl_final", "final_match", "tournament_knockout", "top_opposition", "opponent_rank", "watch_url", "watch_label", "watch_kind", "watch_chip", "watch_tier"],
+            ["id", "number", "player", "date", "season", "calendar_year", "team", "opponent", "venue", "competition", "competition_id", "category", "scope", "disputed", "round", "minute", "type", "type_simple", "at_score", "final_score", "assisted_by", "assist_status", "assist_source", "assisted_by_alt", "assist_disagreement", "distance_m", "distance_source", "match_id", "late", "equaliser", "winning_goal", "ucl_knockout", "ucl_final", "final_match", "tournament_knockout", "top_opposition", "opponent_rank", "watch_url", "watch_label", "watch_kind", "watch_chip", "watch_tier"],
         )
         write_csv(
             OUT / f"assists-{key}.csv",
@@ -1928,7 +1931,7 @@ def main() -> None:
     print(json.dumps(multi, indent=2))
 
 
-def rewrite_watch_csv(path: Path, rows_by_id: dict) -> None:
+def rewrite_stamped_csv(path: Path, rows_by_id: dict) -> None:
     with path.open(newline="", encoding="utf-8") as handle:
         reader = csv.DictReader(handle)
         fields = list(reader.fieldnames or [])
@@ -1936,8 +1939,16 @@ def rewrite_watch_csv(path: Path, rows_by_id: dict) -> None:
     for name in ("watch_chip", "watch_tier"):
         if name not in fields:
             fields.append(name)
+    has_distance = any("distance_m" in row for row in rows_by_id.values())
+    if has_distance and "distance_m" not in fields:
+        at = fields.index("match_id")
+        fields[at:at] = ["distance_m", "distance_source"]
     for record in records:
-        watch = rows_by_id[record["id"]]["watch"]
+        row = rows_by_id[record["id"]]
+        if has_distance:
+            record["distance_m"] = "" if row["distance_m"] is None else str(row["distance_m"])
+            record["distance_source"] = row["distance_source"] or ""
+        watch = row["watch"]
         record["watch_kind"] = watch.get("kind") or ""
         record["watch_url"] = watch.get("url") or ""
         record["watch_label"] = watch.get("label") or ""
@@ -1950,7 +1961,7 @@ def rewrite_watch_csv(path: Path, rows_by_id: dict) -> None:
 
 
 def restamp_generated() -> None:
-    """Copy committed video links onto the generated logs. Does not fetch."""
+    """Copy committed video links and goal distances onto the generated logs. Does not fetch."""
     def dump(name: str, payload) -> None:
         text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
         (OUT / name).write_text(text, encoding="utf-8")
@@ -1962,14 +1973,15 @@ def restamp_generated() -> None:
         for row in goals:
             row["watch"] = video_for(key, row.get("match_id"), "goal")
             goal_watch[(key, str(row.get("match_id")))] = row["watch"]
+        attach_distances({key: goals})
         assists = json.loads((OUT / f"assists-{key}.json").read_text(encoding="utf-8"))
         for row in assists:
             row["watch"] = video_for(key, row.get("match_id"), "assist")
         built[key] = {"key": key, "goals": goals, "assists": assists}
         dump(f"goals-{key}.json", goals)
         dump(f"assists-{key}.json", assists)
-        rewrite_watch_csv(OUT / f"goals-{key}.csv", {row["id"]: row for row in goals})
-        rewrite_watch_csv(OUT / f"assists-{key}.csv", {row["id"]: row for row in assists})
+        rewrite_stamped_csv(OUT / f"goals-{key}.csv", {row["id"]: row for row in goals})
+        rewrite_stamped_csv(OUT / f"assists-{key}.csv", {row["id"]: row for row in assists})
     assert_verified_watches(built)
     for name in ("multi-goal-games.json", "hat-tricks.json"):
         games = json.loads((OUT / name).read_text(encoding="utf-8"))
