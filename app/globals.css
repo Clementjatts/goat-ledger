@@ -3388,3 +3388,32 @@ html { scroll-padding-top: 88px; }
   .bucket-cards { grid-template-columns: minmax(0, 1fr); gap: 12px; }
   .bucket-row, .bucket-row-head { grid-template-columns: minmax(0, 1fr) 62px 52px; }
 }
+
+/* Points won and goal bingo */
+.points-won-n { color: var(--text-1); font-family: var(--font-display), "Barlow Condensed", sans-serif; font-size: 1.4rem; }
+.bingo { --bingo: 245, 180, 0; margin-top: 32px; }
+.bingo.is-messi { --bingo: 0, 212, 232; }
+.bingo section { margin-top: 32px; }
+.bingo h2 { margin: 0; font-size: 2rem; }
+.bingo .label { margin: 14px 0 6px; }
+.bingo-status { margin: 4px 0 14px; color: var(--text-2); }
+.bingo-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 32px; }
+.bingo-minutes { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 4px; }
+.bingo-months { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 28px; }
+.bingo-days { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 3px; }
+.bingo-cell { min-width: 0; height: 40px; padding: 0; border: 1px solid rgba(var(--bingo), 0.55); border-radius: 6px; color: var(--text-1); font-size: 13px; font-variant-numeric: tabular-nums; }
+.bingo-days .bingo-cell { height: 34px; font-size: 12px; }
+.bingo-cell.heat-0 { border: 1px dashed var(--line-2); background: transparent; color: var(--text-3); }
+.bingo-cell.heat-1 { background: rgba(var(--bingo), 0.16); }
+.bingo-cell.heat-2 { background: rgba(var(--bingo), 0.32); }
+.bingo-cell.heat-3 { background: rgba(var(--bingo), 0.72); color: #0a0e13; font-weight: 600; }
+.bingo-cell.heat-4 { background: rgb(var(--bingo)); color: #0a0e13; font-weight: 600; }
+.bingo-cell[aria-pressed="true"] { outline: 2px solid #fff; outline-offset: 1px; }
+.bingo-panel { position: sticky; top: 100px; max-height: calc(100vh - 130px); margin: 0; overflow-y: auto; }
+.bingo-panel p { margin: 0 0 8px; }
+@media (max-width: 900px) {
+  .bingo-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .bingo-panel { position: sticky; top: auto; bottom: 0; z-index: 2; max-height: 42vh; padding: 12px 14px; border: 1px solid var(--line-2); border-radius: 12px 12px 0 0; background: #10171f; }
+}
+@media (max-width: 620px) { .bingo-months { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 360px) { .bingo-days { gap: 1px; } }

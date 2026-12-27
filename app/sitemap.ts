@@ -29,6 +29,8 @@ const PATHS = [
   "/race/",
   "/seasons/",
   "/goals-by/",
+  "/points-won/",
+  "/bingo/",
   "/milestones/",
   "/honours/",
   "/anatomy/",

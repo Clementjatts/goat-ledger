@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DuelTable } from "@/components/DuelTable";
 import { GoalLinks } from "@/components/GoalLinks";
 import { MethodNote } from "@/components/MethodNote";
 import { PLAYER_META, summary } from "@/lib/data";
@@ -59,34 +60,6 @@ const ROWS: Row[] = [
   { label: "Country goals", value: (side) => side.country.goals },
 ];
 
-function DuelRow({ row, period }: { row: Row; period: Period }) {
-  const show = row.show ?? int;
-  const values = PERIOD_PLAYERS.map((player) => (period.sides[player].matches ? row.value(period.sides[player]) : null));
-  const known = values.filter((value) => value != null);
-  const top = Math.max(...known, 0);
-  // The better figure gets the longer bar, so a low one fills it when low wins.
-  const width = (own: number | null) => {
-    if (own == null || !top) return 0;
-    return row.lowWins ? (Math.min(...known) / own) * 100 : (own / top) * 100;
-  };
-  const [left, right] = values;
-  const leads = (own: number | null, other: number | null) =>
-    !row.neutral && own != null && other != null && own !== other && (row.lowWins ? own < other : own > other);
-  const cell = (player: PlayerKey, own: number | null, other: number | null) => (
-    <td className={`period-duel-side is-${player}${leads(own, other) ? " is-lead" : ""}`}>
-      <b>{own == null ? "—" : show(own)}</b>
-      <i aria-hidden="true"><span style={{ width: `${width(own)}%` }} /></i>
-    </td>
-  );
-  return (
-    <tr>
-      {cell("ronaldo", left, right)}
-      <th scope="row">{row.label}</th>
-      {cell("messi", right, left)}
-    </tr>
-  );
-}
-
 function SideDetail({ player, side, label }: { player: PlayerKey; side: PeriodSide; label: string }) {
   const name = PLAYER_META[player].short;
   return (
@@ -138,11 +111,14 @@ export function PeriodPage({ kind, slug }: { kind: PeriodKind; slug: string }) {
         {step(all[at + 1], "After", "period-step is-next")}
       </div>
       <p className="lede period-lede">{kind === "season" ? "Season" : "Calendar year"}, club and country{isRunning(period) ? ". Still being played" : ""}.</p>
-      <table className="period-duel">
-        <caption className="sr-only">Ronaldo and Messi in {period.label}</caption>
-        <thead><tr><th scope="col" className="name-ronaldo">Ronaldo</th><td /><th scope="col" className="name-messi">Messi</th></tr></thead>
-        <tbody>{ROWS.map((row) => <DuelRow key={row.label} row={row} period={period} />)}</tbody>
-      </table>
+      <DuelTable
+        caption={`Ronaldo and Messi in ${period.label}`}
+        lines={ROWS.map(({ value, ...row }) => ({
+          ...row,
+          ronaldo: period.sides.ronaldo.matches ? value(period.sides.ronaldo) : null,
+          messi: period.sides.messi.matches ? value(period.sides.messi) : null,
+        }))}
+      />
       <div className="period-sides">
         {PERIOD_PLAYERS.map((player) => <SideDetail key={player} player={player} side={period.sides[player]} label={period.label} />)}
       </div>
