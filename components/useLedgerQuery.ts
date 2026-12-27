@@ -38,7 +38,7 @@ export function useLedgerQuery() {
   }, [publish]);
 
   const clear = useCallback(() => {
-    publish({ ...emptyLedgerQuery(), scope: queryRef.current.scope });
+    publish({ ...emptyLedgerQuery(), scope: queryRef.current.scope, sort: queryRef.current.sort });
   }, [publish]);
 
   return { query, update, clear };

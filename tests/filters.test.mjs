@@ -8,6 +8,8 @@ import {
   minuteValue,
   parseLedgerQuery,
   serializeLedgerQuery,
+  shotZone,
+  sortLedgerRows,
 } from "../lib/ledger-query.mjs";
 
 const country = "Portugal";
@@ -112,4 +114,38 @@ test("filters combine and the search ignores the assister", () => {
   assert.equal(filterLedgerRows(rows, { ...base, assistedBy: "Angel Di Maria" }, { country }).length, 1);
   assert.equal(filterLedgerRows(rows, { ...base, opponent: "Spain", venue: "away", type: "penalty", team: "Portugal" }, { country, basis: "np" }).length, 0);
   assert.equal(filterLedgerRows(rows, { ...base, opponent: "Spain", venue: "away", type: "penalty", team: "Portugal" }, { country }).length, 1);
+});
+
+test("distance, side and sort survive the address", () => {
+  const query = parseLedgerQuery("?distance=20-30.5&zone=center&sort=longest");
+  assert.deepEqual([query.distanceFrom, query.distanceTo, query.zone, query.sort], [20, 30.5, "centre", "longest"]);
+  assert.deepEqual(parseLedgerQuery(serializeLedgerQuery(query)), query);
+  assert.equal(parseLedgerQuery("?zone=up&sort=random").zone, "");
+  assert.equal(parseLedgerQuery("?zone=up&sort=random").sort, "");
+  // Sorting changes the order, not what is listed.
+  assert.equal(ledgerQueryActive({ ...emptyLedgerQuery(), sort: "longest" }), false);
+  assert.equal(ledgerQueryActive({ ...emptyLedgerQuery(), zone: "left" }), true);
+});
+
+test("goals filter by distance and side, and sort by distance", () => {
+  const rows = [
+    row({ id: "a", distance_m: 8.2, shot_x: 111, shot_y: 40 }),
+    row({ id: "b", distance_m: 25, shot_x: 95, shot_y: 29.9 }),
+    row({ id: "c", distance_m: 11, shot_x: 108, shot_y: 40, type_simple: "penalty" }),
+    row({ id: "d", distance_m: null, shot_x: null, shot_y: null }),
+    row({ id: "e", distance_m: 25, shot_x: 95, shot_y: 50.1 }),
+  ];
+  const base = emptyLedgerQuery();
+  const ids = (partial) => filterLedgerRows(rows, { ...base, ...partial }).map((item) => item.id).join("");
+  assert.equal(ids({ distanceFrom: 11 }), "bce");
+  assert.equal(ids({ distanceTo: 11 }), "ac");
+  assert.equal(ids({ distanceFrom: 9, distanceTo: 24.9 }), "c");
+  assert.equal(ids({ zone: "left" }), "b");
+  assert.equal(ids({ zone: "centre" }), "a");
+  assert.equal(ids({ zone: "right" }), "e");
+  assert.equal(shotZone(rows[2]), "", "a penalty has no side");
+  const order = (sort) => sortLedgerRows(rows, sort).map((item) => item.id).join("");
+  assert.equal(order("longest"), "becad");
+  assert.equal(order("shortest"), "acbed");
+  assert.equal(order(""), "abcde");
 });
