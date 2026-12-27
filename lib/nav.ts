@@ -64,8 +64,9 @@ export const NAV_GROUPS: NavGroup[] = [
   },
   {
     id: "about",
-    label: "About",
+    label: "More",
     links: [
+      { href: "/quiz", label: "Quizzes", hint: "Name them all, against the clock" },
       { href: "/claims", label: "Claims vs facts", hint: "Common claims, checked" },
       { href: "/sources", label: "Methodology", hint: "Definitions and sources" },
       { href: "/cards", label: "Share cards", hint: "Images to post" },
@@ -91,6 +92,7 @@ export function groupFor(pathname: string): string | null {
   if (section === "goal" || section === "goals" || section === "goals-by" || section === "hat-tricks") return "goals";
   if (section === "match" || section === "matches" || section === "opponents" || section === "season" || section === "year") return "matches";
   if (section === "profile") return "compare";
+  if (section === "quiz") return "about";
   return null;
 }
 
@@ -126,6 +128,7 @@ const RELATED: Record<string, string[]> = {
   "/records": ["/honours", "/milestones", "/multi-goal-games"],
   "/milestones": ["/road-to-1000", "/records", "/race"],
   "/claims": ["/sources", "/big-games", "/compare"],
+  "/quiz": ["/goals-by", "/bingo", "/opponents"],
   "/sources": ["/claims", "/goals/ronaldo", "/goals/messi"],
   "/cards": ["/compare", "/road-to-1000", "/records"],
   "/profile/ronaldo": ["/compare", "/milestones", "/profile/messi"],

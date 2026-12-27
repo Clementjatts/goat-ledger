@@ -5,6 +5,7 @@ import { loadGoalPages, PLAYERS } from "@/lib/goal-pages";
 import { bucketPath, BUCKET_KINDS, loadBuckets } from "@/lib/goal-details";
 import { loadMatchPages } from "@/lib/match-pages";
 import { loadPeriods, periodPath } from "@/lib/periods";
+import { loadQuizzes } from "@/lib/quizzes";
 import { SITE_URL } from "@/lib/site";
 import summary from "@/data/generated/summary.json";
 
@@ -36,6 +37,7 @@ const PATHS = [
   "/penalties/",
   "/discipline/",
   "/bingo/",
+  "/quiz/",
   "/milestones/",
   "/honours/",
   "/anatomy/",
@@ -54,6 +56,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ...BUCKET_KINDS.map((kind) => `/goals-by/${kind}/`),
     ...BUCKET_KINDS.flatMap((kind) => loadBuckets()[kind].filter((bucket) => bucket.total > 1).map((bucket) => `${bucketPath(bucket)}/`)),
     ...PLAYERS.flatMap((player) => loadMatchPages()[player].map((page) => `/match/${page.slug}/`)),
+    ...loadQuizzes().map((quiz) => `/quiz/${quiz.slug}/`),
     ...LEGENDS.map((legend) => `/profile/${legend.id}/`),
     ...PLAYERS.flatMap((player) => loadGoalPages()[player].map((page) => `/goal/${page.slug}/`)),
   ];
