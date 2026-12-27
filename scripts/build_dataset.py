@@ -1901,7 +1901,7 @@ def main() -> None:
         write_csv(
             OUT / f"goals-{key}.csv",
             built[key]["goals"],
-            ["id", "number", "player", "date", "season", "calendar_year", "team", "opponent", "venue", "competition", "competition_id", "category", "scope", "disputed", "round", "minute", "type", "type_simple", "at_score", "final_score", "assisted_by", "assist_status", "assist_source", "assisted_by_alt", "assist_disagreement", "distance_m", "distance_source", "match_id", "late", "equaliser", "winning_goal", "ucl_knockout", "ucl_final", "final_match", "tournament_knockout", "top_opposition", "opponent_rank", "watch_url", "watch_label", "watch_kind", "watch_chip", "watch_tier"],
+            ["id", "number", "player", "date", "season", "calendar_year", "team", "opponent", "venue", "competition", "competition_id", "category", "scope", "disputed", "round", "minute", "type", "type_simple", "at_score", "final_score", "assisted_by", "assist_status", "assist_source", "assisted_by_alt", "assist_disagreement", "distance_m", "distance_source", "shot_x", "shot_y", "match_id", "late", "equaliser", "winning_goal", "ucl_knockout", "ucl_final", "final_match", "tournament_knockout", "top_opposition", "opponent_rank", "watch_url", "watch_label", "watch_kind", "watch_chip", "watch_tier"],
         )
         write_csv(
             OUT / f"assists-{key}.csv",
@@ -1940,14 +1940,16 @@ def rewrite_stamped_csv(path: Path, rows_by_id: dict) -> None:
         if name not in fields:
             fields.append(name)
     has_distance = any("distance_m" in row for row in rows_by_id.values())
-    if has_distance and "distance_m" not in fields:
+    if has_distance:
         at = fields.index("match_id")
-        fields[at:at] = ["distance_m", "distance_source"]
+        fields[at:at] = [name for name in ("distance_m", "distance_source", "shot_x", "shot_y") if name not in fields]
     for record in records:
         row = rows_by_id[record["id"]]
         if has_distance:
             record["distance_m"] = "" if row["distance_m"] is None else str(row["distance_m"])
             record["distance_source"] = row["distance_source"] or ""
+            record["shot_x"] = "" if row["shot_x"] is None else str(row["shot_x"])
+            record["shot_y"] = "" if row["shot_y"] is None else str(row["shot_y"])
         watch = row["watch"]
         record["watch_kind"] = watch.get("kind") or ""
         record["watch_url"] = watch.get("url") or ""

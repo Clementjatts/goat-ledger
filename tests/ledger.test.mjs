@@ -129,9 +129,14 @@ test("top-level goals carry a sourced shot distance", () => {
     for (const row of measured) {
       assert.ok(row.distance_m > 0 && row.distance_m < 70, `${row.id}: ${row.distance_m}`);
       assert.ok(["statsbomb", "penalty", "messivsronaldo"].includes(row.distance_source), row.id);
-      if (row.type_simple === "penalty") assert.equal(row.distance_m, 11, row.id);
+      if (row.type_simple === "penalty") {
+        assert.deepEqual([row.distance_m, row.shot_x, row.shot_y], [11, 108, 40], row.id);
+      } else {
+        const fromPosition = Math.hypot(120 - row.shot_x, 40 - row.shot_y) * 0.9144;
+        assert.ok(Math.abs(fromPosition - row.distance_m) <= 0.16, `${row.id}: ${row.distance_m} m, position says ${fromPosition}`);
+      }
     }
-    assert.ok(goalLogs[player].every((row) => row.scope === "top_level" || row.distance_m === null));
+    assert.ok(goalLogs[player].every((row) => row.scope === "top_level" || (row.distance_m === null && row.shot_x === null)));
   }
   // Two well-known goals, to catch a join that slips by one.
   const find = (player, date) => goalLogs[player].filter((row) => row.date === date).map((row) => row.distance_m);

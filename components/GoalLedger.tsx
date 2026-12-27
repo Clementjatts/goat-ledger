@@ -7,7 +7,7 @@ import { TeamChip } from "@/components/TeamChip";
 import { FinishDonut } from "@/components/Dashboards";
 import { LedgerFilters } from "@/components/LedgerFilters";
 import { useLedgerQuery } from "@/components/useLedgerQuery";
-import { filterLedgerRows, serializeLedgerQuery } from "@/lib/ledger-query.mjs";
+import { filterLedgerRows, serializeLedgerQuery, sortLedgerRows, type LedgerSort } from "@/lib/ledger-query.mjs";
 import Link from "next/link";
 import { path, RETRIEVED_ON } from "@/lib/site";
 import { CountUp } from "@/components/CountUp";
@@ -17,6 +17,7 @@ import { useStatView } from "@/components/StatView";
 import { careerNumber, coverageLine, rateLabel } from "@/lib/stats";
 import { LedgerScope } from "@/components/LedgerScope";
 import { DistanceCredit } from "@/components/DistanceCredit";
+import { ShotMap } from "@/components/ShotMap";
 import { ViewControls } from "@/components/ViewControls";
 import { VideoCoverage } from "@/components/VideoCoverage";
 import { WatchMark, type Watch } from "@/components/WatchMark";
@@ -31,6 +32,8 @@ type Goal = {
   type: string | null;
   type_simple: string;
   distance_m: number | null;
+  shot_x: number | null;
+  shot_y: number | null;
   at_score: string | null;
   assisted_by: string | null;
   assist_status?: string;
@@ -55,6 +58,14 @@ const TYPE_LABEL: Record<string, string> = {
   other: "Other",
   not_reported: "—",
 };
+
+// The Distance header steps through these: longest first, shortest first, back to date order.
+const NEXT_SORT: Record<LedgerSort, LedgerSort> = { "": "longest", longest: "shortest", shortest: "" };
+const SORT_LABEL: Record<LedgerSort, string> = { "": "Date order", longest: "Longest first", shortest: "Shortest first" };
+
+function SortArrow({ sort }: { sort: LedgerSort }) {
+  return <span className={sort ? "sort-arrow is-on" : "sort-arrow"} aria-hidden="true">{sort === "longest" ? "↓" : sort === "shortest" ? "↑" : "↕"}</span>;
+}
 
 export function GoalLedger({ player }: { player: PlayerId }) {
   const [rows, setRows] = useState<Goal[] | null>(null);
@@ -83,7 +94,7 @@ export function GoalLedger({ player }: { player: PlayerId }) {
   const country = PLAYER_META[player].country;
   const scope = query.scope;
   const filtered = useMemo(
-    () => filterLedgerRows(rows ?? [], query, { country, basis, kind: "goal" }),
+    () => sortLedgerRows(filterLedgerRows(rows ?? [], query, { country, basis, kind: "goal" }), query.sort),
     [rows, query, country, basis],
   );
 
@@ -171,10 +182,12 @@ export function GoalLedger({ player }: { player: PlayerId }) {
         peopleLabel="Assisted by"
         peopleKey="assistedBy"
         showMinute
+        showDistance
         showType
         result={pluralise(filtered.length, "goal")}
         tone={player}
       />
+      <ShotMap player={player} rows={rows} query={query} basis={basis} careerNo={scopeNo} onChange={update} />
       <p className="stat-note">
         {scope === "top_level"
           ? "No. counts top-level goals in order, 1 through the full top-level total, and opens that goal’s own page. Filters keep that number."
@@ -188,7 +201,10 @@ export function GoalLedger({ player }: { player: PlayerId }) {
       <LedgerPager noun="Goals" page={paging.page} pageCount={pageCount} total={filtered.length} onPage={paging.go} pagerRef={paging.pagerRef} />
       <div className="ledger-layout">
         <div className="table-wrap has-stack">
-          <PageRail rows={filtered} page={paging.page} pageCount={pageCount} onPage={paging.go} />
+          {query.sort ? null : <PageRail rows={filtered} page={paging.page} pageCount={pageCount} onPage={paging.go} />}
+          <button type="button" className="stack-sort" aria-pressed={Boolean(query.sort)} onClick={() => update({ sort: NEXT_SORT[query.sort] })}>
+            Sort: {SORT_LABEL[query.sort]} <SortArrow sort={query.sort} />
+          </button>
           <LedgerStage page={paging.page} rows={slice} rowKey={(row) => String(row.number)}>
             {(view) => (
               <>
@@ -196,7 +212,13 @@ export function GoalLedger({ player }: { player: PlayerId }) {
                   <GoalCols />
                   <thead>
                     <tr>
-                      <th>No.</th><th>Date</th><th>Team</th><th>Competition</th><th>Opponent</th><th>Min</th><th>Type</th><th>Distance</th><th>Score</th><th>Assisted by</th><th>Watch</th>
+                      <th>No.</th><th>Date</th><th>Team</th><th>Competition</th><th>Opponent</th><th>Min</th><th>Type</th>
+                      <th aria-sort={query.sort === "longest" ? "descending" : query.sort === "shortest" ? "ascending" : "none"}>
+                        <button type="button" className="th-sort" title={`Sorted by ${SORT_LABEL[query.sort].toLowerCase()}. Next: ${SORT_LABEL[NEXT_SORT[query.sort]].toLowerCase()}`} onClick={() => update({ sort: NEXT_SORT[query.sort] })}>
+                          Distance <SortArrow sort={query.sort} />
+                        </button>
+                      </th>
+                      <th>Score</th><th>Assisted by</th><th>Watch</th>
                     </tr>
                   </thead>
                   <tbody className={view.phase === "idle" ? undefined : `ledger-motion is-${view.phase}`} data-dir={view.dir}>

@@ -113,8 +113,9 @@ export default function Page() {
       <section className="video-method" id="distance">
         <h2 className="ledger-title" style={{ fontSize: "2rem" }}>How far out each goal was</h2>
         <div className="prose">
-          <p>Each top-level goal shows the distance from where the shot was struck to the centre of the goal line, in metres. Most distances come from the shot maps on <a href="https://www.messivsronaldo.app/">messivsronaldo.app</a>. Where <a href="https://github.com/statsbomb/open-data">StatsBomb Open Data</a> covers the match, its shot location is used instead. Every penalty is set at 11 m.</p>
-          <p>The two sources were compared on every non-penalty goal they share. They agree to within 0.1 m on most, and the largest gap is 2.1 m. Goals are joined on date, minute and order within the match. Youth and reserve goals have no distance.</p>
+          <p>Each top-level goal shows the distance from where the shot was struck to the centre of the goal line, in metres. Most distances come from the shot maps on <a href="https://www.messivsronaldo.app/">messivsronaldo.app</a>. Where <a href="https://github.com/statsbomb/open-data">StatsBomb Open Data</a> covers the match, its shot location is used instead. Every penalty is set at 11 m, on the penalty spot.</p>
+          <p>The shot map on each goals page uses the positions behind those distances, from the same two sources. Left, centre and right are seen facing the goal. Centre is the width of the six-yard box, and penalties are counted apart.</p>
+          <p>The two sources were compared on every non-penalty goal they share. They agree to within 0.1 m on most, and the largest gap is 2.1 m. Goals are joined on date, minute and order within the match. Youth and reserve goals have no distance or position.</p>
         </div>
       </section>
       <article className="dash-card">

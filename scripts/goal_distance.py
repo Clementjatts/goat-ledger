@@ -1,7 +1,9 @@
-"""Shot distance for each top-level goal.
+"""Shot position and distance for each top-level goal.
 
 data/generated/goal-distances.json holds one committed record per goal, joined on player,
-match_id and the goal's place in that match. Three sources, in this order:
+match_id and the goal's place in that match. x and y are yards on StatsBomb's
+120 by 80 pitch: the goal line is x=120, its centre is y=40, and y=0 is the left
+touchline as the scorer faces the goal. Three sources, in this order:
 
   statsbomb       StatsBomb Open Data, shot location to the centre of the goal
   penalty         the penalty spot, 11 m
@@ -26,6 +28,7 @@ DISTANCES_PATH = ROOT / "data" / "generated" / "goal-distances.json"
 SHOT_MAP_URL = "https://www.messivsronaldo.app/page-data/ronaldo-shot-map/page-data.json"
 SOURCES = {"statsbomb", "penalty", "messivsronaldo"}
 PENALTY_M = 11.0
+PENALTY_SPOT = (108.0, 40.0)
 YARD_M = 0.9144
 # (days apart, minutes apart), closest first. Transfermarkt stores UTC dates and
 # sometimes times a goal a minute or more away from other sources.
@@ -80,25 +83,29 @@ def load_records() -> list[dict]:
     for record in records:
         if record["source"] not in SOURCES or not 0 < record["distance_m"] < 70:
             raise SystemExit(f"bad goal distance record: {record}")
+        if not (60 <= record["x"] <= 120 and 0 <= record["y"] <= 80):
+            raise SystemExit(f"bad goal position record: {record}")
     return records
 
 
 def write_records(records: list[dict]) -> None:
     records.sort(key=lambda r: (r["player"] != "ronaldo", r["date"], r["match_id"], r["goal_in_match"]))
     lines = ",\n".join("  " + json.dumps(record, ensure_ascii=False) for record in records)
-    note = "Shot distance per top-level goal in metres. See scripts/goal_distance.py."
+    note = "Shot distance (metres) and position (yards, 120 by 80 pitch) per top-level goal. See scripts/goal_distance.py."
     DISTANCES_PATH.write_text(f'{{"note": {json.dumps(note)}, "goals": [\n{lines}\n]}}\n', encoding="utf-8")
 
 
-def record_for(player: str, key: tuple[str, int], row: dict, metres: float, source: str) -> dict:
+def record_for(player: str, key: tuple[str, int], row: dict, spot: tuple[float, float], source: str) -> dict:
+    x, y = spot
+    metres = PENALTY_M if source == "penalty" else shot_metres(x, y)
     return {
         "player": player, "match_id": key[0], "goal_in_match": key[1],
-        "date": row["date"], "minute": row["minute"], "distance_m": metres, "source": source,
+        "date": row["date"], "minute": row["minute"], "distance_m": metres, "x": x, "y": y, "source": source,
     }
 
 
 def attach_distances(goals_by_player: dict[str, list[dict]], fetch_json=None) -> None:
-    """Set distance_m and distance_source on every goal row.
+    """Set distance_m, distance_source, shot_x and shot_y on every goal row.
 
     With fetch_json, goals that have no record yet are looked up and saved.
     """
@@ -113,7 +120,7 @@ def attach_distances(goals_by_player: dict[str, list[dict]], fetch_json=None) ->
     added = []
     if missing and fetch_json:
         for player, items in missing.items():
-            added += [record_for(player, key, row, PENALTY_M, "penalty") for key, row in items if row["type_simple"] == "penalty"]
+            added += [record_for(player, key, row, PENALTY_SPOT, "penalty") for key, row in items if row["type_simple"] == "penalty"]
         if any(row["type_simple"] != "penalty" for items in missing.values() for _, row in items):
             try:
                 page = fetch_json(SHOT_MAP_URL, "messivsronaldo-shot-map.json")["result"]["pageContext"]
@@ -126,7 +133,7 @@ def attach_distances(goals_by_player: dict[str, list[dict]], fetch_json=None) ->
                     for index, (key, row) in enumerate(career):
                         if key in wanted and index in shots:
                             shot = shots[index]
-                            added.append(record_for(player, key, row, shot_metres(shot["x"], shot["y"]), "messivsronaldo"))
+                            added.append(record_for(player, key, row, (shot["x"], shot["y"]), "messivsronaldo"))
             except Exception as error:  # a distance is never worth failing the refresh
                 print("goal distances not refreshed:", error)
         if added:
@@ -139,10 +146,14 @@ def attach_distances(goals_by_player: dict[str, list[dict]], fetch_json=None) ->
         for row in goals:
             row["distance_m"] = None
             row["distance_source"] = None
+            row["shot_x"] = None
+            row["shot_y"] = None
         for key, row in keyed(goals):
             record = known.get((player, *key))
             if record:
                 row["distance_m"] = record["distance_m"]
                 row["distance_source"] = record["source"]
+                row["shot_x"] = record["x"]
+                row["shot_y"] = record["y"]
             else:
                 print("goal without a distance:", player, row["date"], row["minute"])

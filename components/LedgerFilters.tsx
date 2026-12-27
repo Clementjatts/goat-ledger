@@ -21,6 +21,7 @@ export function LedgerFilters({
   peopleLabel,
   peopleKey,
   showMinute,
+  showDistance,
   showType,
   result,
   tone,
@@ -37,6 +38,7 @@ export function LedgerFilters({
   peopleLabel?: string;
   peopleKey?: "assistedBy" | "scorer";
   showMinute?: boolean;
+  showDistance?: boolean;
   showType?: boolean;
   result: string;
   tone: "ronaldo" | "messi";
@@ -116,13 +118,31 @@ export function LedgerFilters({
         />
       ) : null}
       {showMinute ? (
-        <MinuteMenu
+        <RangeMenu
+          label="Minute"
+          max={130}
+          note="Stoppage is added on, so 90'+5 is minute 95."
           from={query.minuteFrom}
           to={query.minuteTo}
           open={open === "minute"}
           onOpen={() => setOpen("minute")}
           onClose={() => setOpen(null)}
           onChange={(minuteFrom, minuteTo) => onChange({ minuteFrom, minuteTo })}
+        />
+      ) : null}
+      {showDistance ? (
+        <RangeMenu
+          label="Distance"
+          unit=" m"
+          max={100}
+          step={0.1}
+          note="Metres from the shot to the centre of the goal."
+          from={query.distanceFrom}
+          to={query.distanceTo}
+          open={open === "distance"}
+          onOpen={() => setOpen("distance")}
+          onClose={() => setOpen(null)}
+          onChange={(distanceFrom, distanceTo) => onChange({ distanceFrom, distanceTo })}
         />
       ) : null}
       {people && peopleKey && peopleLabel ? (
@@ -295,7 +315,12 @@ function FilterMenu({
   );
 }
 
-function MinuteMenu({
+function RangeMenu({
+  label,
+  unit = "",
+  max,
+  step = 1,
+  note,
   from,
   to,
   open,
@@ -303,6 +328,11 @@ function MinuteMenu({
   onClose,
   onChange,
 }: {
+  label: string;
+  unit?: string;
+  max: number;
+  step?: number;
+  note: string;
   from: number | null;
   to: number | null;
   open: boolean;
@@ -313,7 +343,9 @@ function MinuteMenu({
   const buttonRef = useRef<HTMLButtonElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const set = Boolean(from != null || to != null);
-  const display = !set ? "Minute" : from != null && to != null ? `${from}–${to}` : from != null ? `${from}+` : `1–${to}`;
+  const floor = unit ? 0 : 1;
+  const display = from != null && to != null ? `${from}–${to}` : from != null ? `${from}+` : `${floor}–${to}`;
+  const read = (value: string) => readBound(value, max, step);
   return (
     <>
       <button
@@ -325,37 +357,39 @@ function MinuteMenu({
         aria-pressed={set}
         onClick={() => (open ? onClose() : onOpen())}
       >
-        <span>Minute</span>
-        {set ? <span className="filter-btn-value">{display === "Minute" ? "" : display}</span> : null}
+        <span>{label}</span>
+        {set ? <span className="filter-btn-value">{display}{unit}</span> : null}
       </button>
       {open ? (
-        <Popover anchor={buttonRef} popRef={popRef} label="Minute range" onClose={onClose}>
-          <div className="minute-range" role="dialog" aria-label="Minute range">
+        <Popover anchor={buttonRef} popRef={popRef} label={`${label} range`} onClose={onClose}>
+          <div className="minute-range" role="dialog" aria-label={`${label} range`}>
             <label>
               <span>From</span>
               <input
                 type="number"
-                inputMode="numeric"
-                min={1}
-                max={130}
+                inputMode={step < 1 ? "decimal" : "numeric"}
+                min={floor}
+                max={max}
+                step={step}
                 value={from ?? ""}
                 autoFocus
-                onChange={(event) => onChange(readMinute(event.target.value), to)}
+                onChange={(event) => onChange(read(event.target.value), to)}
               />
             </label>
             <label>
               <span>To</span>
               <input
                 type="number"
-                inputMode="numeric"
-                min={1}
-                max={130}
+                inputMode={step < 1 ? "decimal" : "numeric"}
+                min={floor}
+                max={max}
+                step={step}
                 value={to ?? ""}
-                onChange={(event) => onChange(from, readMinute(event.target.value))}
+                onChange={(event) => onChange(from, read(event.target.value))}
               />
             </label>
-            <p className="filter-empty">Stoppage is added on, so 90'+5 is minute 95.</p>
-            <button type="button" className="filter-clear" onClick={() => onChange(null, null)}>Any minute</button>
+            <p className="filter-empty">{note}</p>
+            <button type="button" className="filter-clear" onClick={() => onChange(null, null)}>Any {label.toLowerCase()}</button>
           </div>
         </Popover>
       ) : null}
@@ -363,11 +397,12 @@ function MinuteMenu({
   );
 }
 
-function readMinute(value: string): number | null {
+function readBound(value: string, max: number, step: number): number | null {
   if (value.trim() === "") return null;
   const number = Number(value);
   if (!Number.isFinite(number)) return null;
-  return Math.max(0, Math.min(130, Math.round(number)));
+  const rounded = step < 1 ? Math.round(number * 10) / 10 : Math.round(number);
+  return Math.max(0, Math.min(max, rounded));
 }
 
 function Popover({
