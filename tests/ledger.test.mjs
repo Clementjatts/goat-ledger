@@ -117,6 +117,28 @@ test("video coverage matches the committed links and stays partial", () => {
   assert.match(summary.definition.watch, /No verified video/);
 });
 
+test("top-level goals carry a sourced shot distance", () => {
+  const { goals: records } = JSON.parse(readFileSync("data/generated/goal-distances.json", "utf8"));
+  const keys = records.map((row) => [row.player, row.match_id, row.goal_in_match].join("|"));
+  assert.equal(new Set(keys).size, keys.length, "a goal has two distance records");
+  for (const player of ["ronaldo", "messi"]) {
+    const senior = goalLogs[player].filter((row) => row.scope === "top_level");
+    const measured = senior.filter((row) => row.distance_m !== null);
+    // A goal from the last day or two can arrive before the source lists it.
+    assert.ok(measured.length / senior.length >= 0.98, `${player}: ${measured.length} of ${senior.length}`);
+    for (const row of measured) {
+      assert.ok(row.distance_m > 0 && row.distance_m < 70, `${row.id}: ${row.distance_m}`);
+      assert.ok(["statsbomb", "penalty", "messivsronaldo"].includes(row.distance_source), row.id);
+      if (row.type_simple === "penalty") assert.equal(row.distance_m, 11, row.id);
+    }
+    assert.ok(goalLogs[player].every((row) => row.scope === "top_level" || row.distance_m === null));
+  }
+  // Two well-known goals, to catch a join that slips by one.
+  const find = (player, date) => goalLogs[player].filter((row) => row.date === date).map((row) => row.distance_m);
+  assert.ok(find("ronaldo", "2009-05-05").includes(36.1), "Arsenal free kick, 2009");
+  assert.ok(find("messi", "2011-02-20").includes(6.2), "Athletic Bilbao, 2011");
+});
+
 test("a count of one uses the singular", { skip: !existsSync("out") && "needs the static export: run npm run build first" }, () => {
   const pattern = /\b1 (goals|assists|matches|meetings|apps|appearances|hat-tricks|trophies|wins|draws|penalties)\b/;
   const hits = [];

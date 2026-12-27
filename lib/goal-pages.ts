@@ -48,6 +48,7 @@ export type GoalPage = {
   minute: string | null;
   type: string | null;
   typeSimple: string;
+  distance: number | null;
   state: GoalState;
   stateLabel: string;
   finalScore: string | null;
@@ -145,6 +146,7 @@ export function buildGoalPages(player: PlayerKey, rows: GoalRow[], videos: Map<s
       minute: goal.minute,
       type: goal.type && goal.type !== "Not reported" ? goal.type : null,
       typeSimple: goal.type_simple ?? "not_reported",
+      distance: goal.distance_m ?? null,
       state,
       stateLabel: GAME_STATE_LABEL[state.state as GameState],
       finalScore: goal.final_score,

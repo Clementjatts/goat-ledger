@@ -72,3 +72,8 @@ export function teamShort(name: string | null | undefined): string {
   if (!name) return "—";
   return name.replace(/\s+FC$/, "").replace(/\s+CF$/, "");
 }
+
+/** Shot distance, "16.1 m". A goal without one prints a dash. */
+export function metres(value: number | null | undefined): string {
+  return value == null ? "—" : `${value.toFixed(1)} m`;
+}

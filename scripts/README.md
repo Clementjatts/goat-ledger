@@ -17,6 +17,8 @@ A scheduled Claude cloud session runs `scripts/refresh.sh` every morning. Transf
 
 A goal or assist in a match that is not in `data/video-links.json` yet gets a "No verified video" record there, so new goals publish without waiting for a video. Adding a verified video is still a manual edit of that file.
 
+Shot distances sit in `data/generated/goal-distances.json`, one record per top-level goal, and `scripts/goal_distance.py` copies them onto the goal logs. A goal with no record yet is looked up on messivsronaldo.app during the refresh, and penalties are set at 11 m. If the site is down or has not listed the goal, the goal shows no distance and the next refresh tries again.
+
 `retrieved_on` is the day the scrapers ran. Set `GOAT_RETRIEVED_ON=YYYY-MM-DD` to pin it.
 
 The site build does not call Transfermarkt. `npm run build` copies the goal and assist logs and the search index, the only files the browser fetches, into `public/data` (everything else is bundled at build time) and exports a static site to `out/`.
