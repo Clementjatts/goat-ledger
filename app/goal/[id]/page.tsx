@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DetailCredit } from "@/components/DetailCredit";
 import { DistanceCredit } from "@/components/DistanceCredit";
 import { TeamChip } from "@/components/TeamChip";
 import { PLAYER_META } from "@/lib/data";
 import { int, longDate, metres, pluralise, prettyDate } from "@/lib/format";
 import { findGoalPage, isMilestone, loadGoalPages, PLAYERS, scoreLine, type GoalPage } from "@/lib/goal-pages";
 import { GAME_STATE_HINT, ordinal } from "@/lib/goal-stats";
+import { bucketPath, bucketsForGoal, type BucketKind } from "@/lib/goal-details";
 import { goalImagePath, GOAL_CARD_HEIGHT, GOAL_CARD_WIDTH } from "@/lib/goal-card-svg";
 import { getOpponentCatalog } from "@/lib/opponent-catalog";
 import { normaliseOpponent, opponentSlug } from "@/lib/opponents.mjs";
@@ -46,6 +48,14 @@ function opponentHref(name: string | null): string | null {
   if (!name) return null;
   const slug = opponentSlug(normaliseOpponent(name));
   return getOpponentCatalog().opponents.some((row) => row.slug === slug) ? path(`/opponents/${slug}`) : null;
+}
+
+/** The goalkeeper, ground, manager or shirt, linked when it has a page. */
+function Detail({ slug, kind }: { slug: string; kind: BucketKind }) {
+  const bucket = bucketsForGoal(slug)?.[kind];
+  if (!bucket) return <>Not recorded</>;
+  const name = kind === "shirt" ? `No. ${bucket.name}` : bucket.name;
+  return bucket.total > 1 ? <Link href={path(bucketPath(bucket))}>{name}</Link> : <>{name}</>;
 }
 
 /** "500th" with a smaller suffix. */
@@ -144,7 +154,12 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
               <dt className="label">Opponent</dt>
               <dd>{oppHref ? <Link href={oppHref} className="goal-link"><TeamChip name={page.opponent} tone={page.player} /></Link> : <TeamChip name={page.opponent} tone={page.player} />}</dd>
             </div>
-            <div><dt className="label">Venue</dt><dd>{page.venue === "H" ? "Home" : page.venue === "A" ? "Away" : "Not recorded"}</dd></div>
+            <div><dt className="label">Listed as</dt><dd>{page.venue === "H" ? "Home side" : page.venue === "A" ? "Away side" : "Not recorded"}</dd></div>
+            <div><dt className="label">Stadium</dt><dd><Detail slug={page.slug} kind="stadium" /></dd></div>
+            <div><dt className="label">City</dt><dd><Detail slug={page.slug} kind="city" /></dd></div>
+            <div><dt className="label">Goalkeeper</dt><dd><Detail slug={page.slug} kind="goalkeeper" /></dd></div>
+            <div><dt className="label">Manager</dt><dd><Detail slug={page.slug} kind="manager" /></dd></div>
+            <div><dt className="label">Shirt</dt><dd><Detail slug={page.slug} kind="shirt" /></dd></div>
             <div><dt className="label">Minute</dt><dd>{page.minute ?? "Not recorded"}</dd></div>
             <div><dt className="label">Finish</dt><dd>{page.type ?? "Not reported by the source"}</dd></div>
             <div><dt className="label">Distance</dt><dd>{page.distance == null ? "Not recorded" : metres(page.distance)}</dd></div>
@@ -206,6 +221,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       </nav>
 
       <DistanceCredit />
+      <DetailCredit />
       <p className="stat-note">
         Goal numbers count {meta.possessive} top-level goals in date order, the same as No. in the goal ledger. The score before the goal is the recorded score after it, less his goal. Video links come only from the verified list; there is no search link.
         {page.disputed ? " † Arab Club Champions Cup, included in the top-level total and flagged because some databases leave it out." : ""}

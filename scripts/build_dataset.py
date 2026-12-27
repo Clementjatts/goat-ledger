@@ -64,6 +64,7 @@ from pathlib import Path
 
 from bs4 import BeautifulSoup
 
+from goal_details import update_details
 from goal_distance import attach_distances
 from match_events import attach as attach_match_events
 from match_events import coverage as match_coverage
@@ -1760,6 +1761,7 @@ def main() -> None:
     events = fetch_events(match_ids, fetch)
     attach_match_events(built, {key: PLAYERS[key]["id"] for key in PLAYERS}, events)
     attach_distances({key: built[key]["goals"] for key in PLAYERS}, fetch_json)
+    update_details({key: built[key]["goals"] for key in PLAYERS}, fetch_json)
     partners = match_coverage(built)
     unclassified = [
         (key, row["competition_id"], row["competition"])

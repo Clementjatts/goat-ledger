@@ -11,6 +11,7 @@ export const NAV_GROUPS: NavGroup[] = [
       { href: "/goals/ronaldo", label: "Ronaldo goals", hint: "Every goal, with the shot map" },
       { href: "/goals/messi", label: "Messi goals", hint: "Every goal, with the shot map" },
       { href: "/anatomy", label: "Anatomy", hint: "Foot, type and minute" },
+      { href: "/goals-by", label: "Goals by", hint: "Goalkeeper, stadium, manager, shirt" },
       { href: "/multi-goal-games", label: "Multi-goal games", hint: "Braces, hat-tricks and more" },
       { href: "/big-games", label: "Big games", hint: "Finals, knockouts, late goals" },
       { href: "/road-to-1000", label: "Road to 1,000", hint: "Goals to go and likely dates" },
@@ -75,7 +76,7 @@ export function groupFor(pathname: string): string | null {
   const exact = NAV_GROUPS.find((group) => group.links.some((link) => link.href === page));
   if (exact) return exact.id;
   const section = page.split("/")[1];
-  if (section === "goal" || section === "goals" || section === "hat-tricks") return "goals";
+  if (section === "goal" || section === "goals" || section === "goals-by" || section === "hat-tricks") return "goals";
   if (section === "opponents" || section === "profile" || section === "season" || section === "year") return "compare";
   return null;
 }
@@ -86,7 +87,8 @@ const RELATED: Record<string, string[]> = {
   "/goals/messi": ["/anatomy", "/big-games", "/multi-goal-games"],
   "/assists/ronaldo": ["/charts", "/compare", "/goals/ronaldo"],
   "/assists/messi": ["/charts", "/compare", "/goals/messi"],
-  "/anatomy": ["/goals/ronaldo", "/goals/messi", "/big-games"],
+  "/anatomy": ["/goals-by", "/goals/ronaldo", "/goals/messi"],
+  "/goals-by": ["/anatomy", "/opponents", "/seasons"],
   "/multi-goal-games": ["/records", "/big-games", "/opponents"],
   "/big-games": ["/head-to-head", "/trophies", "/claims"],
   "/road-to-1000": ["/race", "/milestones", "/goals/ronaldo"],

@@ -118,6 +118,12 @@ export default function Page() {
           <p>The two sources were compared on every non-penalty goal they share. They agree to within 0.1 m on most, and the largest gap is 2.1 m. Goals are joined on date, minute and order within the match. Youth and reserve goals have no distance or position.</p>
         </div>
       </section>
+      <section className="video-method" id="goal-details">
+        <h2 className="ledger-title" style={{ fontSize: "2rem" }}>Goalkeepers, grounds and managers</h2>
+        <div className="prose">
+          <p>The goalkeeper, stadium, city, country, manager and shirt number for each top-level goal come from <a href="https://www.messivsronaldo.app/">messivsronaldo.app</a>. Each goal there is joined to ours on date and minute. The manager is the one in charge of the scorer’s team. A new goal can wait a day or two for its details.</p>
+        </div>
+      </section>
       <article className="dash-card">
         <h3>Youth friendlies moved out</h3>
         <div className="table-wrap">

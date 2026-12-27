@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { GoalLinks } from "@/components/GoalLinks";
 import { MethodNote } from "@/components/MethodNote";
 import { PLAYER_META, summary } from "@/lib/data";
-import { int, num, pluralise, prettyDate, teamShort } from "@/lib/format";
+import { int, num, pluralise, teamShort } from "@/lib/format";
 import type { PlayerKey } from "@/lib/goal-stats";
 import { loadPeriods, PERIOD_PLAYERS, periodPath, SEASON_RULE, seasonStart, type Period, type PeriodKind, type PeriodSide } from "@/lib/periods";
 import { OG_DEFAULTS, path, SITE_URL } from "@/lib/site";
@@ -108,20 +109,7 @@ function SideDetail({ player, side, label }: { player: PlayerKey; side: PeriodSi
           {side.goalList.length ? (
             <details className="period-goals">
               <summary>{side.goalList.length === 1 ? "The goal" : `All ${int(side.goalList.length)} goals`}</summary>
-              <ol>
-                {side.goalList.map((goal) => (
-                  <li key={goal.slug}>
-                    <Link href={path(`/goal/${goal.slug}`)}>
-                      <span className="period-goal-n">{int(goal.career)}</span>
-                      <span className="period-goal-main">
-                        <b>{goal.opponent ?? "Opponent not recorded"}</b>
-                        <small>{prettyDate(goal.date)} · {goal.competition}</small>
-                      </span>
-                      <span className="period-goal-min">{goal.minute ?? "—"}{goal.penalty ? <small>pen</small> : null}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ol>
+              <GoalLinks goals={side.goalList} />
             </details>
           ) : null}
         </>
