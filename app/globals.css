@@ -3417,3 +3417,15 @@ html { scroll-padding-top: 88px; }
 }
 @media (max-width: 620px) { .bingo-months { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 360px) { .bingo-days { gap: 1px; } }
+
+/* Penalties and cards */
+.stat-head { margin: 40px 0 0; text-align: center; }
+.match-list { margin: 0; padding: 0; list-style: none; }
+.match-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 52px; padding: 7px 0; border-top: 1px solid var(--line-1); }
+.match-list-side { text-align: right; }
+.match-list-side small { display: block; margin-top: 2px; color: var(--text-2); font-size: 12px; }
+.match-tag { display: inline-block; padding: 2px 9px; border: 1px solid var(--line-2); border-radius: 999px; color: var(--text-2); font-size: 12px; white-space: nowrap; }
+.match-tag.is-good { border-color: #3fb27f; color: #6fd6a5; }
+.match-tag.is-bad { border-color: #d9705f; color: #f09a8c; }
+.match-tag.is-yellow { border-color: #e8c547; color: #f3d970; }
+.match-tag.is-red { border-color: #e0463c; background: #b3261e; color: #fff; }

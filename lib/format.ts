@@ -37,6 +37,7 @@ const PLURALS: Record<string, string> = {
   minute: "minutes",
   penalty: "penalties",
   loss: "losses",
+  time: "times",
   city: "cities",
   country: "countries",
   unrecorded: "unrecorded",

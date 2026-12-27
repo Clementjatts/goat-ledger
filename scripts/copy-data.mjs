@@ -28,6 +28,8 @@ const hits = [
   ["Season by season", "Every season and calendar year", "/seasons/"],
   ["Goals by", "Goalkeeper, stadium, city, country, manager and shirt number", "/goals-by/"],
   ["Points won", "League and group points his goals were worth", "/points-won/"],
+  ["Penalties", "Conversion, misses and shoot-outs", "/penalties/"],
+  ["Yellow and red cards", "Bookings and sendings-off", "/discipline/"],
   ["Goal bingo", "Every minute and every calendar date", "/bingo/"],
   ["Race", "How the totals grew", "/race/"],
   ["Same-age race", "Goals by age in years and days", "/race/#same-age"],
