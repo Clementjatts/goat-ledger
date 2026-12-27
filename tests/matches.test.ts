@@ -44,6 +44,15 @@ test("shoot-out kicks are taken off the score", () => {
   assert.deepEqual([bayern.goals_for, bayern.goals_against, bayern.kicks_for, bayern.kicks_against], [2, 1, 1, 3]);
 });
 
+test("records entered by hand name their source", () => {
+  const byHand = [
+    details.shootouts.find((row) => row.date === "2008-05-21"),
+    details.shootouts.find((row) => row.date === "2012-04-25"),
+    details.misses.find((row) => row.outcome === "passed"),
+  ];
+  for (const row of byHand) assert.match(row?.source ?? "", /^https:\/\//);
+});
+
 test("penalty details belong to a match that has them", () => {
   for (const player of PLAYERS) {
     const byId = new Map(logs[player].map((row) => [row.match_id, row]));

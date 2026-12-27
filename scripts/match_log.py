@@ -7,6 +7,9 @@ one committed record each: how a missed penalty was missed, and what he did in a
 shoot-out. A new miss or shoot-out is looked up there on every refresh until it
 is listed. If the site is down the row simply has no detail.
 
+A record with a "source" address was entered by hand from that page, because the
+two sources disagree or the site does not list it. The refresh leaves it alone.
+
 Run on its own, this rebuilds the match logs from the feed and the committed
 goal logs, without the slow match-report step.
 """

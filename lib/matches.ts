@@ -31,8 +31,8 @@ export type MatchLog = {
   second_yellow: string | null;
   red: string | null;
 };
-export type PenaltyMiss = { player: PlayerKey; match_id: string; n: number; date: string; minute: string | null; outcome: "saved" | "off-target" | "woodwork" | "passed" };
-export type Shootout = { player: PlayerKey; match_id: string; date: string; score_for: number; score_against: number; kicks_for: number; kicks_against: number; kick: "scored" | "missed" | "scheduled" | "subbed"; taker: number | null };
+export type PenaltyMiss = { player: PlayerKey; match_id: string; n: number; date: string; minute: string | null; outcome: "saved" | "off-target" | "woodwork" | "passed"; source?: string };
+export type Shootout = { player: PlayerKey; match_id: string; date: string; score_for: number; score_against: number; kicks_for: number; kicks_against: number; kick: "scored" | "missed" | "scheduled" | "subbed"; taker: number | null; source?: string };
 
 const read = <T,>(name: string) => JSON.parse(readFileSync(join(process.cwd(), "data/generated", name), "utf8")) as T;
 let logs: Record<PlayerKey, MatchLog[]> | null = null;
