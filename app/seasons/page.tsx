@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MethodNote } from "@/components/MethodNote";
 import { isRunning } from "@/components/PeriodPage";
-import { int } from "@/lib/format";
+import { int, pluralise } from "@/lib/format";
 import { loadPeriods, periodPath, SEASON_RULE, type Period } from "@/lib/periods";
 import { OG_DEFAULTS, path, SITE_URL } from "@/lib/site";
 
@@ -30,7 +30,7 @@ function List({ id, title, periods }: { id: string; title: string; periods: Peri
           );
           return (
             <li key={period.slug}>
-              <Link href={path(periodPath(period))} aria-label={`${period.label}: Ronaldo ${ronaldo.goals} goals, Messi ${messi.goals} goals`}>
+              <Link href={path(periodPath(period))} aria-label={`${period.label}: Ronaldo ${pluralise(ronaldo.goals, "goal")}, Messi ${pluralise(messi.goals, "goal")}`}>
                 {cell("ronaldo", ronaldo.goals, messi.goals, ronaldo.matches)}
                 <span className="period-label">{period.label}{isRunning(period) ? <small>so far</small> : null}</span>
                 {cell("messi", messi.goals, ronaldo.goals, messi.matches)}
