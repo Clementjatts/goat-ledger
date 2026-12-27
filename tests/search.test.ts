@@ -26,9 +26,9 @@ test("legends and both players are found by name", () => {
 
 test("a season is found however it is written", () => {
   for (const text of ["2011/12", "2011-12", "2011-2012", "11/12"]) {
-    const labels = find(text, 4).map((hit) => hit.label).sort();
-    assert.deepEqual(labels, ["Messi assists in 2011/12", "Messi goals in 2011/12", "Ronaldo assists in 2011/12", "Ronaldo goals in 2011/12"], text);
+    assert.equal(find(text)[0].href, "/season/2011-12/", text);
   }
+  assert.equal(find("2012")[0].href, "/year/2012/");
 });
 
 test("nicknames reach the ledger's own names", () => {
@@ -58,5 +58,7 @@ test("every menu and related link has a page", () => {
   assert.equal(relatedLinks("/").length, 0);
   assert.equal(groupFor("/goal/messi-500/"), "goals");
   assert.equal(groupFor("/opponents/sevilla-fc/"), "compare");
+  assert.equal(groupFor("/season/2011-12/"), "compare");
+  assert.equal(relatedLinks("/year/2012/").length, 3);
   assert.equal(groupFor("/"), null);
 });

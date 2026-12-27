@@ -29,6 +29,7 @@ export const NAV_GROUPS: NavGroup[] = [
     label: "Compare",
     links: [
       { href: "/compare", label: "Comparison", hint: "Filter both careers the same way" },
+      { href: "/seasons", label: "Season by season", hint: "Every season and calendar year" },
       { href: "/race", label: "Race", hint: "How the totals grew" },
       { href: "/head-to-head", label: "Head to head", hint: "Every match they both played" },
       { href: "/opponents", label: "Opponents", hint: "The record against each side" },
@@ -75,7 +76,7 @@ export function groupFor(pathname: string): string | null {
   if (exact) return exact.id;
   const section = page.split("/")[1];
   if (section === "goal" || section === "goals" || section === "hat-tricks") return "goals";
-  if (section === "opponents" || section === "profile") return "compare";
+  if (section === "opponents" || section === "profile" || section === "season" || section === "year") return "compare";
   return null;
 }
 
@@ -89,11 +90,14 @@ const RELATED: Record<string, string[]> = {
   "/multi-goal-games": ["/records", "/big-games", "/opponents"],
   "/big-games": ["/head-to-head", "/trophies", "/claims"],
   "/road-to-1000": ["/race", "/milestones", "/goals/ronaldo"],
-  "/compare": ["/race", "/head-to-head", "/legends"],
+  "/compare": ["/seasons", "/head-to-head", "/legends"],
+  "/seasons": ["/charts", "/race", "/compare"],
+  "/season": ["/seasons", "/charts", "/race"],
+  "/year": ["/seasons", "/charts", "/race"],
   "/race": ["/compare", "/road-to-1000", "/milestones"],
   "/head-to-head": ["/compare", "/big-games", "/opponents"],
   "/opponents": ["/head-to-head", "/big-games", "/multi-goal-games"],
-  "/charts": ["/anatomy", "/compare", "/race"],
+  "/charts": ["/seasons", "/anatomy", "/race"],
   "/legends": ["/compare", "/records", "/trophies"],
   "/trophies": ["/honours", "/records", "/big-games"],
   "/honours": ["/trophies", "/records", "/legends"],

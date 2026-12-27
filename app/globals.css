@@ -3289,3 +3289,62 @@ html { scroll-padding-top: 88px; }
   .footer-nav { grid-template-columns: 1fr 1fr; }
   .footer-nav .text-link { padding: 10px 0; }
 }
+
+/* Season and calendar-year pages. Ronaldo's bars grow left, Messi's right. */
+.period-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; margin-top: 12px; }
+.period-head h1 { margin: 0; font-size: clamp(3rem, 14vw, 6rem); line-height: 1; }
+.period-step { justify-self: start; display: inline-flex; flex-direction: column; justify-content: center; min-height: 44px; color: var(--text-1); }
+.period-step.is-next { justify-self: end; text-align: right; }
+.period-step small { color: var(--text-3); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; }
+.period-step:hover b { color: var(--gold-500); }
+.period-lede { max-width: none; margin: 6px 0 24px; text-align: center; }
+.period-duel { width: 100%; max-width: 860px; margin: 0 auto; border-collapse: collapse; table-layout: fixed; }
+.period-duel th, .period-duel td { padding: 10px 0; border-bottom: 1px solid var(--line-1); }
+.period-duel thead th { font-family: var(--font-display), "Barlow Condensed", sans-serif; font-size: 1.5rem; text-align: right; }
+.period-duel thead th:last-child { text-align: left; }
+.period-duel tbody th { width: 30%; padding: 10px 8px; color: var(--text-2); font-size: 13px; font-weight: 500; text-align: center; }
+.period-duel-side b { display: block; color: var(--text-2); font-family: var(--font-display), "Barlow Condensed", sans-serif; font-size: 1.7rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.period-duel-side i { display: flex; height: 5px; margin-top: 4px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+.period-duel-side i span { display: block; border-radius: 999px; opacity: 0.45; }
+.period-duel-side.is-lead i span { opacity: 1; }
+.period-duel .is-ronaldo, .period-duel-side.is-ronaldo { text-align: right; }
+.period-duel-side.is-ronaldo i { justify-content: flex-end; }
+.period-duel .is-messi, .period-duel-side.is-messi { text-align: left; }
+.period-duel-side.is-ronaldo i span { background: var(--gold-500); }
+.period-duel-side.is-messi i span { background: var(--cyan-500); }
+.period-duel-side.is-ronaldo.is-lead b { color: var(--gold-500); }
+.period-duel-side.is-messi.is-lead b { color: var(--cyan-500); }
+.period-sides, .period-lists { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 16px; margin-top: 32px; }
+.period-side h2 { margin: 0; font-size: 1.8rem; }
+.period-teams { margin: 2px 0 12px; color: var(--text-2); font-size: 14px; }
+.period-comps { width: 100%; border-collapse: collapse; font-size: 14px; }
+.period-comps th, .period-comps td { padding: 9px 4px; border-bottom: 1px solid var(--line-1); font-weight: 400; text-align: right; font-variant-numeric: tabular-nums; }
+.period-comps th:first-child { padding-left: 0; text-align: left; }
+.period-comps thead th { color: var(--text-3); font-size: 12px; }
+.period-comps abbr { text-decoration: none; }
+.period-goals { margin-top: 12px; }
+.period-goals summary { min-height: 44px; padding: 11px 0; color: var(--text-1); cursor: pointer; }
+.period-goals ol { margin: 0; padding: 0; list-style: none; }
+.period-goals a { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 52px; padding: 7px 0; border-top: 1px solid var(--line-1); }
+.period-goals a:hover b { color: var(--gold-500); }
+.period-goal-n { color: var(--text-3); font-size: 13px; font-variant-numeric: tabular-nums; }
+.period-goal-main b { display: block; color: var(--text-1); font-weight: 500; font-size: 15px; }
+.period-goal-main small { display: block; color: var(--text-3); font-size: 12px; }
+.period-goal-min { color: var(--text-2); font-size: 14px; text-align: right; }
+.period-goal-min small { display: block; color: var(--text-3); font-size: 11px; }
+.period-jump { display: none; gap: 8px; }
+.period-jump a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border: 1px solid var(--line-2); border-radius: 999px; background: #10171f; font-size: 14px; }
+.period-list-head { margin: 0 0 10px; font-size: 2rem; }
+.period-key { display: flex; justify-content: space-between; margin-bottom: 4px; font-size: 12px; }
+.period-list { margin: 0; padding: 0; list-style: none; }
+.period-list a { display: grid; grid-template-columns: minmax(0, 1fr) 84px minmax(0, 1fr); align-items: center; gap: 10px; min-height: 56px; padding: 6px 0; border-top: 1px solid var(--line-1); }
+.period-list a:hover .period-label { color: var(--gold-500); }
+.period-label { color: var(--text-1); font-size: 15px; font-weight: 600; text-align: center; }
+.period-label small { display: block; color: var(--text-3); font-size: 11px; font-weight: 400; }
+@media (max-width: 800px) {
+  .period-sides, .period-lists { grid-template-columns: minmax(0, 1fr); }
+  .period-lists { gap: 40px; }
+  .period-jump { display: flex; }
+  .period-duel tbody th { font-size: 12px; }
+}
+.period-page .section-head h1 { margin: 0; font-size: clamp(2.4rem, 9vw, 4rem); line-height: 1; text-transform: uppercase; }

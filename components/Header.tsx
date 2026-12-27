@@ -21,6 +21,8 @@ export function Header() {
   const navRef = useRef<HTMLElement>(null);
   const { basis, rate, setBasis, setRate } = useStatView();
   const current = groupFor(pathname);
+  // Season and year pages always show totals, so the switch would do nothing there.
+  const showsView = !/^\/(seasons?|year)(\/|$)/.test(pathname);
 
   useEffect(() => {
     setMenu(false);
@@ -161,7 +163,7 @@ export function Header() {
       <span className="data-pill"><i aria-hidden="true" /><span>Data · {RETRIEVED_ON}</span></span>
       <SearchDialog open={search} onClose={() => setSearch(false)} />
     </header>
-      <div className="frame view-toggle" role="group" aria-label="How goals are shown">
+      {showsView ? <div className="frame view-toggle" role="group" aria-label="How goals are shown">
         <span className="label">Show</span>
         {BASIS.map(([id, label]) => (
           <button key={id} type="button" aria-pressed={basis === id} onClick={() => setBasis(id)}>{label}</button>
@@ -170,7 +172,7 @@ export function Header() {
         {RATES.map(([id, label]) => (
           <button key={id} type="button" aria-pressed={rate === id} onClick={() => setRate(id)}>{label}</button>
         ))}
-      </div>
+      </div> : null}
     </>
   );
 }
