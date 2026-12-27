@@ -1,4 +1,6 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { LEGENDS } from "../lib/legends.ts";
+import { serializeLedgerQuery } from "../lib/ledger-query.mjs";
 import { buildOpponentCatalog } from "../lib/opponents.mjs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,38 +38,88 @@ const hits = [
   ["Claims vs facts", "Verdicts", "/claims/"],
   ["Share cards", "Cards with a source line", "/cards/"],
   ["Methodology", "Sources", "/sources/"],
-].map(([label, hint, href]) => ({ label, hint, href }));
+  ["Legends", "All-time greats, side by side", "/legends/"],
+].map(([label, hint, href]) => ({ label, hint, href, rank: 0 }));
+
+hits.push(
+  { label: "Cristiano Ronaldo", hint: "Profile", href: "/profile/ronaldo/", rank: 1 },
+  { label: "Lionel Messi", hint: "Profile", href: "/profile/messi/", keys: "leo", rank: 1 },
+  ...LEGENDS.map((legend) => ({
+    label: legend.name,
+    hint: `Legend profile · ${legend.country} · ${legend.era}`,
+    href: `/profile/${legend.id}/`,
+    keys: `${legend.short} ${legend.fullName}`,
+    rank: 1,
+  })),
+);
+
+const NAME = { ronaldo: "Ronaldo", messi: "Messi" };
+const CLASICO = new Set(["FC Barcelona", "Real Madrid"]);
+// Words worth matching that the visible label and hint leave out.
+const extraWords = (row) => [
+  row.season,
+  row.team,
+  /^\d*$/.test(row.round ?? "") ? "" : row.round,
+  row.type_simple === "penalty" ? "penalty" : "",
+  row.type_simple === "free_kick" ? "free kick" : "",
+  row.type_simple === "header" ? "header" : "",
+  CLASICO.has(row.team) && CLASICO.has(row.opponent) ? "clasico" : "",
+].filter(Boolean).join(" ");
+const plural = (count, noun) => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
 for (const player of ["ronaldo", "messi"]) {
   const goals = read(`goals-${player}.json`);
   // Goal rows are already in date order, so the top-level position is the
   // career number used by /goal/<player>-<n>/.
   let career = 0;
+  const seasons = new Map();
+  const season = (row) => {
+    if (!seasons.has(row.season)) seasons.set(row.season, { goals: 0, assists: 0 });
+    return seasons.get(row.season);
+  };
   goals.forEach((row) => {
     if (row.scope !== "top_level") return;
     career += 1;
+    season(row).goals += 1;
     hits.push({
-      label: `${player === "ronaldo" ? "Ronaldo" : "Messi"} goal ${career} vs ${row.opponent}`,
+      label: `${NAME[player]} goal ${career} vs ${row.opponent}`,
       hint: `${row.date} · ${row.minute} · ${row.competition}`,
       href: `/goal/${player}-${career}/`,
+      keys: extraWords(row),
+      rank: 3,
     });
   });
   const assists = read(`assists-${player}.json`);
   assists.forEach((row) => {
     if (row.scope !== "top_level") return;
+    season(row).assists += 1;
     hits.push({
-      label: `${player === "ronaldo" ? "Ronaldo" : "Messi"} assist vs ${row.opponent}`,
+      label: `${NAME[player]} assist vs ${row.opponent}`,
       hint: `${row.date} · ${row.scorer || "scorer not named"} · ${row.competition}`,
-      href: `/assists/${player}/`,
+      // The log has no page per assist, so open it filtered down to this one.
+      href: `/assists/${player}/${serializeLedgerQuery({
+        season: row.season, team: row.team, opponent: row.opponent, competition: row.competition, scorer: row.scorer_status === "named" ? row.scorer : "",
+      })}`,
+      keys: extraWords(row),
+      rank: 3,
     });
   });
+  for (const [label, total] of [...seasons].sort((a, b) => b[0].localeCompare(a[0]))) {
+    const query = serializeLedgerQuery({ season: label });
+    if (total.goals) {
+      hits.push({ label: `${NAME[player]} goals in ${label}`, hint: `Season · ${plural(total.goals, "goal")}`, href: `/goals/${player}/${query}`, rank: 2 });
+    }
+    if (total.assists) {
+      hits.push({ label: `${NAME[player]} assists in ${label}`, hint: `Season · ${plural(total.assists, "assist")}`, href: `/assists/${player}/${query}`, rank: 2 });
+    }
+  }
 }
 
 const records = read("records.json");
 for (const [player, pack] of Object.entries(records.players || {})) {
   for (const item of pack.items || []) {
     if (!item.text) continue;
-    hits.push({ label: String(item.text).slice(0, 160), hint: `Record · ${player} · ${item.section || ""}`, href: "/records/" });
+    hits.push({ label: String(item.text).slice(0, 160), hint: `Record · ${player} · ${item.section || ""}`, href: "/records/", rank: 3 });
   }
 }
 
@@ -77,12 +129,13 @@ const catalog = buildOpponentCatalog({
   ronaldoAssists: read("assists-ronaldo.json"),
   messiAssists: read("assists-messi.json"),
 });
-hits.push({ label: "Opponents", hint: "Goals, assists and the record against each side", href: "/opponents/" });
+hits.push({ label: "Opponents", hint: "Goals, assists and the record against each side", href: "/opponents/", rank: 0 });
 for (const row of catalog.opponents) {
   hits.push({
     label: row.name,
     hint: `Opponent · Ronaldo ${row.ronaldo.goals} · Messi ${row.messi.goals}`,
     href: `/opponents/${row.slug}/`,
+    rank: 1,
   });
 }
 

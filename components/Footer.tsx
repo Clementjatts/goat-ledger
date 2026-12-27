@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { NAV_GROUPS } from "@/lib/nav";
 import { path, RETRIEVED_ON } from "@/lib/site";
 
 export function Footer() {
@@ -6,34 +7,17 @@ export function Footer() {
     <footer className="frame site-footer">
       <span>The GOAT Ledger</span>
       <span>Retrieved {RETRIEVED_ON}</span>
-      <nav aria-label="More">
-        <Link className="text-link" href={path("/compare")}>Comparison</Link>
-        {" · "}
-        <Link className="text-link" href={path("/legends")}>Legends</Link>
-        {" · "}
-        <Link className="text-link" href={path("/race")}>Race</Link>
-        {" · "}
-        <Link className="text-link" href={path("/milestones")}>Milestones</Link>
-        {" · "}
-        <Link className="text-link" href={path("/anatomy")}>Anatomy</Link>
-        {" · "}
-        <Link className="text-link" href={path("/honours")}>Honours</Link>
-        {" · "}
-        <Link className="text-link" href={path("/road-to-1000")}>Road to 1,000</Link>
-        {" · "}
-        <Link className="text-link" href={path("/head-to-head")}>Head to head</Link>
-        {" · "}
-        <Link className="text-link" href={path("/opponents")}>Opponents</Link>
-        {" · "}
-        <Link className="text-link" href={path("/trophies")}>Trophies</Link>
-        {" · "}
-        <Link className="text-link" href={path("/big-games")}>Big games</Link>
-        {" · "}
-        <Link className="text-link" href={path("/charts")}>Charts</Link>
-        {" · "}
-        <Link className="text-link" href={path("/multi-goal-games")}>Multi-goal games</Link>
-        {" · "}
-        <Link className="text-link" href={path("/cards")}>Share cards</Link>
+      <nav className="footer-nav" aria-label="All pages">
+        {NAV_GROUPS.map((group) => (
+          <div key={group.id}>
+            <p className="footer-head">{group.label}</p>
+            <ul>
+              {group.links.map((link) => (
+                <li key={link.href}><Link className="text-link" href={path(link.href)}>{link.label}</Link></li>
+              ))}
+            </ul>
+          </div>
+        ))}
       </nav>
       <p className="photo-credit">Player illustrations, including the legend portraits, are AI-generated artwork. The GOAT Ledger is not affiliated with the players.</p>
     </footer>

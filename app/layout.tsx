@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import localFont from "next/font/local";
 import { Header } from "@/components/Header";
+import { RelatedLinks } from "@/components/RelatedLinks";
 import { Footer } from "@/components/Footer";
 import { StatViewProvider } from "@/components/StatView";
 import { OG_DEFAULTS, RETRIEVED_ON, SITE_NAME, SITE_URL } from "@/lib/site";
@@ -75,7 +76,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             })}
           </svg>
           <Header />
-          <main>{children}</main>
+          <main>
+            {children}
+            <RelatedLinks />
+          </main>
           <Footer />
         </StatViewProvider>
       </body>
