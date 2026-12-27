@@ -818,6 +818,8 @@ def write(built: dict, feeds: dict, clubs: dict, competitions: dict) -> None:
         rows = top_matches(feeds[key], clubs, competitions)
         attach_ledger_goals(rows, built[key]["goals"])
         matches[key] = rows
+    from match_log import write as write_match_log
+    write_match_log(feeds, matches)
     extra = {
         "anatomy.json": anatomy(built),
         "compare-index.json": compare_index(matches),
