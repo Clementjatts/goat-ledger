@@ -357,7 +357,7 @@ WATCH_DEFINITION = (
     "or, for the Premier League archive, when the fixture title carries the season, or when an official upload "
     "appears on the day of the match or one of the two days after. A Footballia full match is linked when Footballia's goal list "
     "for that match names the scorer and the minute; watching it needs a free Footballia account. A few links rest on a title that "
-    "identifies the fixture or the goal without printing the date, or open a career compilation at the time messivsronaldo.app lists for the goal. Anything else is shown as \"No verified video\". "
+    "identifies the fixture or the goal without printing the date, or open a career compilation at the time messivsronaldo.app lists for that goal or assist. Anything else is shown as \"No verified video\". "
     "That is partial coverage. The same rule applies to both players. An assist is labelled \"Match highlights\" "
     "unless the clip names the scorer. Fan uploads can be removed by their owners. Links are re-checked every week "
     "and removed after two failed checks in a row."
