@@ -2,6 +2,7 @@ import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { LEGENDS } from "../lib/legends.ts";
 import { serializeLedgerQuery } from "../lib/ledger-query.mjs";
 import { buildOpponentCatalog } from "../lib/opponents.mjs";
+import { loadPeriods, periodPath } from "../lib/periods.ts";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -23,6 +24,7 @@ const hits = [
   ["Assists, Cristiano Ronaldo", "Assist log", "/assists/ronaldo/"],
   ["Assists, Lionel Messi", "Assist log", "/assists/messi/"],
   ["Compare", "Same cut, both players", "/compare/"],
+  ["Season by season", "Every season and calendar year", "/seasons/"],
   ["Race", "How the totals grew", "/race/"],
   ["Same-age race", "Goals by age in years and days", "/race/#same-age"],
   ["Milestones", "Goals, trophies, Ballons d'Or and debuts", "/milestones/"],
@@ -65,22 +67,15 @@ const extraWords = (row) => [
   row.type_simple === "header" ? "header" : "",
   CLASICO.has(row.team) && CLASICO.has(row.opponent) ? "clasico" : "",
 ].filter(Boolean).join(" ");
-const plural = (count, noun) => `${count} ${noun}${count === 1 ? "" : "s"}`;
 
 for (const player of ["ronaldo", "messi"]) {
   const goals = read(`goals-${player}.json`);
   // Goal rows are already in date order, so the top-level position is the
   // career number used by /goal/<player>-<n>/.
   let career = 0;
-  const seasons = new Map();
-  const season = (row) => {
-    if (!seasons.has(row.season)) seasons.set(row.season, { goals: 0, assists: 0 });
-    return seasons.get(row.season);
-  };
   goals.forEach((row) => {
     if (row.scope !== "top_level") return;
     career += 1;
-    season(row).goals += 1;
     hits.push({
       label: `${NAME[player]} goal ${career} vs ${row.opponent}`,
       hint: `${row.date} · ${row.minute} · ${row.competition}`,
@@ -92,7 +87,6 @@ for (const player of ["ronaldo", "messi"]) {
   const assists = read(`assists-${player}.json`);
   assists.forEach((row) => {
     if (row.scope !== "top_level") return;
-    season(row).assists += 1;
     hits.push({
       label: `${NAME[player]} assist vs ${row.opponent}`,
       hint: `${row.date} · ${row.scorer || "scorer not named"} · ${row.competition}`,
@@ -104,15 +98,17 @@ for (const player of ["ronaldo", "messi"]) {
       rank: 3,
     });
   });
-  for (const [label, total] of [...seasons].sort((a, b) => b[0].localeCompare(a[0]))) {
-    const query = serializeLedgerQuery({ season: label });
-    if (total.goals) {
-      hits.push({ label: `${NAME[player]} goals in ${label}`, hint: `Season · ${plural(total.goals, "goal")}`, href: `/goals/${player}/${query}`, rank: 2 });
-    }
-    if (total.assists) {
-      hits.push({ label: `${NAME[player]} assists in ${label}`, hint: `Season · ${plural(total.assists, "assist")}`, href: `/assists/${player}/${query}`, rank: 2 });
-    }
-  }
+}
+
+const tally = (side) => (side.matches ? `${side.goals} G, ${side.assists} A` : "not yet playing");
+for (const period of Object.values(loadPeriods()).flat().reverse()) {
+  hits.push({
+    label: period.kind === "season" ? `${period.label} season` : `${period.label} calendar year`,
+    hint: `Ronaldo ${tally(period.sides.ronaldo)} · Messi ${tally(period.sides.messi)}`,
+    href: `${periodPath(period)}/`,
+    keys: "goals assists",
+    rank: 1,
+  });
 }
 
 const records = read("records.json");
