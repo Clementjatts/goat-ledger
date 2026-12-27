@@ -2,8 +2,8 @@
   "name": "the-goat-ledger",
   "private": true,
   "scripts": {
-    "predev": "node scripts/copy-data.mjs && node --experimental-strip-types scripts/generate-share-cards.ts && node scripts/copy-data.mjs",
-    "prebuild": "node scripts/copy-data.mjs && node --experimental-strip-types scripts/generate-share-cards.ts && node scripts/copy-data.mjs",
+    "predev": "node --experimental-strip-types scripts/copy-data.mjs && node --experimental-strip-types scripts/generate-share-cards.ts && node --experimental-strip-types scripts/copy-data.mjs",
+    "prebuild": "node --experimental-strip-types scripts/copy-data.mjs && node --experimental-strip-types scripts/generate-share-cards.ts && node --experimental-strip-types scripts/copy-data.mjs",
     "dev": "next dev",
     "build": "next build",
     "test": "node --experimental-strip-types --test tests/*.test.mjs tests/*.test.ts",
