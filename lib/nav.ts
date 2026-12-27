@@ -29,15 +29,23 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    id: "matches",
+    label: "Matches",
+    links: [
+      { href: "/matches/ronaldo", label: "Ronaldo matches", hint: "Every senior game he played" },
+      { href: "/matches/messi", label: "Messi matches", hint: "Every senior game he played" },
+      { href: "/seasons", label: "Season by season", hint: "Every season and calendar year" },
+      { href: "/head-to-head", label: "Head to head", hint: "Every match they both played" },
+      { href: "/opponents", label: "Opponents", hint: "The record against each side" },
+      { href: "/discipline", label: "Cards", hint: "Yellows, reds and sendings-off" },
+    ],
+  },
+  {
     id: "compare",
     label: "Compare",
     links: [
       { href: "/compare", label: "Comparison", hint: "Filter both careers the same way" },
-      { href: "/seasons", label: "Season by season", hint: "Every season and calendar year" },
       { href: "/race", label: "Race", hint: "How the totals grew" },
-      { href: "/head-to-head", label: "Head to head", hint: "Every match they both played" },
-      { href: "/opponents", label: "Opponents", hint: "The record against each side" },
-      { href: "/discipline", label: "Cards", hint: "Yellows, reds and sendings-off" },
       { href: "/charts", label: "Charts", hint: "By year, team and competition" },
       { href: "/legends", label: "Legends", hint: "Pelé, Maradona, Cruyff and more" },
       { href: "/profile/ronaldo", label: "Ronaldo profile", hint: "Clubs, firsts and lasts" },
@@ -81,7 +89,8 @@ export function groupFor(pathname: string): string | null {
   if (exact) return exact.id;
   const section = page.split("/")[1];
   if (section === "goal" || section === "goals" || section === "goals-by" || section === "hat-tricks") return "goals";
-  if (section === "opponents" || section === "profile" || section === "season" || section === "year") return "compare";
+  if (section === "match" || section === "matches" || section === "opponents" || section === "season" || section === "year") return "matches";
+  if (section === "profile") return "compare";
   return null;
 }
 
@@ -100,6 +109,9 @@ const RELATED: Record<string, string[]> = {
   "/multi-goal-games": ["/records", "/big-games", "/opponents"],
   "/big-games": ["/points-won", "/head-to-head", "/trophies"],
   "/road-to-1000": ["/race", "/milestones", "/goals/ronaldo"],
+  "/matches/ronaldo": ["/seasons", "/opponents", "/goals/ronaldo"],
+  "/matches/messi": ["/seasons", "/opponents", "/goals/messi"],
+  "/match": ["/head-to-head", "/seasons", "/opponents"],
   "/compare": ["/seasons", "/head-to-head", "/legends"],
   "/seasons": ["/charts", "/race", "/compare"],
   "/season": ["/seasons", "/charts", "/race"],

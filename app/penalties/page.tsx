@@ -126,8 +126,8 @@ export default function Page() {
               <details className="period-goals"><summary>By season</summary>
                 <StatLines caption={`${name} penalties by season`} head={["Season", "Taken", "Scored"]} rows={side.seasons.map((row) => [row.name, row.taken, row.scored])} />
               </details>
-              <details className="period-goals"><summary>All {side.missItems.length} misses</summary><MatchList items={side.missItems} /></details>
-              <details className="period-goals"><summary>All {side.shootoutItems.length} shoot-outs</summary><MatchList items={side.shootoutItems} /></details>
+              <details className="period-goals"><summary>All {side.missItems.length} misses</summary><MatchList player={player} items={side.missItems} /></details>
+              <details className="period-goals"><summary>All {side.shootoutItems.length} shoot-outs</summary><MatchList player={player} items={side.shootoutItems} /></details>
             </section>
           );
         })}

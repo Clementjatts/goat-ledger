@@ -26,7 +26,7 @@ export default function Page() {
   const { summary, meetings, wikipedia, definition } = headToHead;
   return (
     <div className="frame page">
-      <p className="kicker">Compare</p>
+      <p className="kicker">Matches</p>
       <div className="section-head">
         <h2>Head to head.</h2>
         <ShareControl cardId="head-to-head" pathname="/head-to-head" />

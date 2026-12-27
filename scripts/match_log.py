@@ -1,8 +1,10 @@
 """One row per senior appearance, with penalties and cards.
 
 data/generated/matches-<player>.json comes from Transfermarkt's performance
-feed, the same one behind the appearance and minute totals. Two things the feed
-lacks come from messivsronaldo.app and sit in data/generated/penalty-details.json,
+feed, the same one behind the appearance and minute totals. The ground, manager,
+shirt number and round of each match come from messivsronaldo.app and sit in
+data/generated/match-details.json, one committed record per match. Two more things
+the feed lacks come from messivsronaldo.app and sit in data/generated/penalty-details.json,
 one committed record each: how a missed penalty was missed, and what he did in a
 shoot-out. A new miss or shoot-out is looked up there on every refresh until it
 is listed. If the site is down the row simply has no detail.
@@ -30,7 +32,13 @@ from build_dataset import (
 )
 
 DETAILS_PATH = OUT / "penalty-details.json"
+GROUNDS_PATH = OUT / "match-details.json"
 SITE = "https://www.messivsronaldo.app/page-data/detailed-stats"
+HISTORIES = "https://www.messivsronaldo.app/page-data/match-histories"
+STAGES = {
+    "Group": "Group stage", "R96": "Round of 96", "R64": "Round of 64", "R32": "Round of 32", "R16": "Round of 16",
+    "QF": "Quarter-final", "SF": "Semi-final", "F": "Final", "3rd Place Play-off": "Third-place match", "Play-off": "Play-off",
+}
 OUTCOMES = {"saved", "off-target", "woodwork", "passed"}
 KICKS = {"scored", "missed", "scheduled", "subbed"}
 VENUES = {"home": "H", "away": "A", "neutral": "N"}
@@ -202,9 +210,59 @@ def finish_shootouts(logs: dict[str, list[dict]], details: dict) -> None:
                 row["goals_against"] = entry["score_against"]
 
 
+def update_grounds(logs: dict[str, list[dict]], get=fetch_json) -> None:
+    """Save the ground, manager, shirt and round of every match that has no record yet."""
+    records = json.loads(GROUNDS_PATH.read_text(encoding="utf-8"))["matches"] if GROUNDS_PATH.exists() else []
+    known = {(row["player"], row["match_id"]) for row in records}
+    added = []
+    for player, rows in logs.items():
+        missing = [row for row in rows if (player, row["match_id"]) not in known]
+        if not missing:
+            continue
+        try:
+            page = get(f"{HISTORIES}/{player}-match-history/page-data.json", f"messivsronaldo-{player}-matches.json")
+            listed = page["result"]["pageContext"]["matches"]
+            dated = {}
+            for entry in listed:
+                day, month = entry["date"].split("-")
+                dated[date(int(entry["year"]), int(month), int(day))] = entry
+            # Exact dates first, over the whole career, so each entry is used once.
+            pairs = {}
+            for days in (0, 1):
+                for row in rows:
+                    if row["match_id"] in pairs:
+                        continue
+                    played = date.fromisoformat(row["date"])
+                    near = [when for when in dated if abs((when - played).days) == days]
+                    if near:
+                        pairs[row["match_id"]] = dated.pop(near[0])
+            for row in missing:
+                entry = pairs.get(row["match_id"])
+                if not entry:
+                    continue
+                if int(entry["goals"]) != row["goals"]:
+                    print("match details do not fit:", player, row["date"], row["opponent"], entry["opponent"])
+                    continue
+                added.append({
+                    "player": player, "match_id": row["match_id"], "date": row["date"],
+                    **{field: entry.get(field) or None for field in ("stadium", "city", "country", "manager", "shirt")},
+                    "stage": STAGES.get(entry.get("round") or ""),
+                })
+        except Exception as error:  # a detail is never worth failing the refresh
+            print("match details not refreshed:", player, error)
+    if added:
+        records += added
+        records.sort(key=lambda r: (r["player"] != "ronaldo", r["date"], r["match_id"]))
+        lines = ",\n".join("  " + json.dumps(row, ensure_ascii=False) for row in records)
+        note = "Ground, manager, shirt number and round per senior match, from messivsronaldo.app. See scripts/match_log.py."
+        GROUNDS_PATH.write_text(f'{{"note": {json.dumps(note)}, "matches": [\n{lines}\n]}}\n', encoding="utf-8")
+        print("new match details:", len(added))
+
+
 def write(feeds: dict, matches: dict[str, list[dict]]) -> None:
     logs = {player: match_rows(feeds[player], rows) for player, rows in matches.items()}
     finish_shootouts(logs, update_details(logs))
+    update_grounds(logs)
     for player, rows in logs.items():
         body = ",\n".join(json.dumps(row, ensure_ascii=False, separators=(",", ":")) for row in rows)
         (OUT / f"matches-{player}.json").write_text(f"[\n{body}\n]\n", encoding="utf-8")

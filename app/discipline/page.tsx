@@ -55,7 +55,7 @@ export default function Page() {
   const rows = (list: Side["seasons"]) => list.map((row) => [row.name, row.matches, row.yellow, row.red]);
   return (
     <div className="frame page period-page">
-      <p className="kicker">Compare</p>
+      <p className="kicker">Matches</p>
       <div className="section-head"><h1>Yellow and red cards.</h1></div>
       <p className="lede">Bookings and sendings-off in every senior match. Fewer is better here, so the longer bar has fewer cards.</p>
       <DuelTable
@@ -78,14 +78,14 @@ export default function Page() {
             <section key={player} className={`dash-card ${player} period-side`} aria-label={name}>
               <h2 className={`name-${player}`}>{name}</h2>
               <p className="period-teams">Sent off {pluralise(side.offs.length, "time")} in {pluralise(side.matches, "match")}</p>
-              <MatchList items={side.offs} />
+              <MatchList player={player} items={side.offs} />
               <details className="period-goals"><summary>By competition</summary>
                 <StatLines caption={`${name} cards by competition`} head={["Competition", "Matches", "Yellow", "Sent off"]} rows={rows(side.competitions)} />
               </details>
               <details className="period-goals"><summary>By season</summary>
                 <StatLines caption={`${name} cards by season`} head={["Season", "Matches", "Yellow", "Sent off"]} rows={rows(side.seasons)} />
               </details>
-              <details className="period-goals"><summary>All {int(side.yellows.length)} yellow cards</summary><MatchList items={side.yellows} /></details>
+              <details className="period-goals"><summary>All {int(side.yellows.length)} yellow cards</summary><MatchList player={player} items={side.yellows} /></details>
             </section>
           );
         })}

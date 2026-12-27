@@ -57,8 +57,8 @@ test("every menu and related link has a page", () => {
   assert.equal(relatedLinks("/opponents/sevilla-fc/").length, 3);
   assert.equal(relatedLinks("/").length, 0);
   assert.equal(groupFor("/goal/messi-500/"), "goals");
-  assert.equal(groupFor("/opponents/sevilla-fc/"), "compare");
-  assert.equal(groupFor("/season/2011-12/"), "compare");
+  assert.equal(groupFor("/opponents/sevilla-fc/"), "matches");
+  assert.equal(groupFor("/season/2011-12/"), "matches");
   assert.equal(relatedLinks("/year/2012/").length, 3);
   assert.equal(groupFor("/"), null);
 });
