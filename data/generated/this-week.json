@@ -1,13 +1,13 @@
 {
-  "snapshot": "2026-12-27",
-  "stamp": "Data as of 27 December 2026",
-  "windowStart": "2026-12-21",
-  "windowEnd": "2026-12-27",
+  "snapshot": "2026-12-30",
+  "stamp": "Data as of 30 December 2026",
+  "windowStart": "2026-12-24",
+  "windowEnd": "2026-12-30",
   "players": {
     "ronaldo": {
       "player": "ronaldo",
-      "inLastSevenDays": true,
-      "fallback": null,
+      "inLastSevenDays": false,
+      "fallback": "No match in the last 7 days.",
       "matches": [
         {
           "date": "2026-12-23",
@@ -23,14 +23,14 @@
         }
       ],
       "delta": {
-        "goals": 1,
+        "goals": 0,
         "assists": 0,
-        "appearances": 1
+        "appearances": 0
       },
       "deltaLabels": {
-        "goals": "+1 goal",
+        "goals": "0 goals",
         "assists": "0 assists",
-        "appearances": "+1 appearance"
+        "appearances": "0 appearances"
       },
       "milestone": "8 to 1,000"
     },
