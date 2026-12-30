@@ -1,5 +1,5 @@
 {
-  "retrieved_on": "2026-12-27",
+  "retrieved_on": "2026-12-30",
   "note": "Record lines are taken from the Records sections of the English Wikipedia career-achievements articles. Media listicles and nominations are omitted. The same filter is used for both players. Each line's footnotes live on the Wikipedia page.",
   "players": {
     "messi": {
@@ -1505,517 +1505,452 @@
     },
     "ronaldo": {
       "source_url": "https://en.wikipedia.org/wiki/List_of_career_achievements_by_Cristiano_Ronaldo#Records",
-      "updated": "1 November 2026",
+      "updated": "23 December 2026",
       "items": [
         {
-          "section": "World records",
+          "section": "Titles and awards",
           "date": null,
-          "text": "Most FIFA World Cups scored in: 6"
+          "text": "First player to finish as top scorer in most first tier national leagues: 4 (2008–2024)"
         },
         {
-          "section": "World records",
+          "section": "Performances",
           "date": null,
-          "text": "Most goals scored in all official senior competitions: 985"
+          "text": "Most FIFA World Cups scored in: 6 (2006–2026)"
         },
         {
-          "section": "World records",
+          "section": "Performances",
           "date": null,
-          "text": "Most goals scored after turning 30: 494"
+          "text": "Most senior career goals for club and country: 992 (23 December 2026, according to The Sporting News) (since 7 October 2002)"
         },
         {
-          "section": "World records",
+          "section": "Performances",
           "date": null,
-          "text": "Most men's international caps: 234 caps"
+          "text": "All-time leading goalscorer after turning 30 (record established in 2024) (since 2015)"
         },
         {
-          "section": "World records",
+          "section": "Performances",
           "date": null,
-          "text": "Most men's international goals scored: 146"
+          "text": "Most men's international caps: 234 (2003–2026)"
         },
         {
-          "section": "World records",
+          "section": "Performances",
           "date": null,
-          "text": "Most goals scored in the FIFA World Cup qualification: 41"
+          "text": "Most men's international goals scored: 146 (2004–2026)"
         },
         {
-          "section": "World records",
+          "section": "Performances",
           "date": null,
-          "text": "Most goals scored in the FIFA Club World Cup: 7"
+          "text": "Most goals scored in the FIFA World Cup qualification: 41 (2004–2026)"
         },
         {
-          "section": "World records",
+          "section": "Performances",
           "date": null,
-          "text": "First male player to score ten international hat-tricks"
+          "text": "Most goals scored in the FIFA Club World Cup: 7 (2008–2017)"
         },
         {
-          "section": "World records",
+          "section": "Performances",
           "date": null,
-          "text": "Most international (club or country) goals scored in a calendar year: 32"
+          "text": "First male player to score ten international hat-tricks (6 September 2013 – 12 October 2021)"
         },
         {
-          "section": "World records",
+          "section": "Performances",
           "date": null,
-          "text": "Only player to win the league title, domestic cup, domestic supercup, Champions League, Club World Cup, league player of the year, Golden Shoe and Ballon d'Or at two clubs (Manchester United and Real Madrid)"
+          "text": "Most international (club or country) goals scored in a calendar year: 32 (2017)"
         },
         {
-          "section": "World records",
+          "section": "Performances",
           "date": null,
-          "text": "Only player to score more than 50 goals in seven consecutive calendar years"
+          "text": "Only player to score more than 50 goals in seven consecutive calendar years (2011–2017)"
         },
         {
-          "section": "World records",
+          "section": "Performances",
           "date": null,
-          "text": "First player to score in consecutive FIFA Club World Cup Finals"
+          "text": "First player to score in consecutive FIFA Club World Cup Finals (2016–2017)"
         },
         {
-          "section": "World records",
+          "section": "Performances",
           "date": null,
-          "text": "First player to score in ten, eleven, and twelve consecutive international tournaments"
+          "text": "Most different national teams scored against: 49 (2004–2026)"
         },
         {
-          "section": "World records",
+          "section": "Performances",
           "date": null,
-          "text": "Most different national teams scored against: 49"
+          "text": "Most penalty kick goals (excluding shoot-outs): more than 150 (record documented by the IFFHS in 2023) (since 2005)"
         },
         {
-          "section": "World records",
+          "section": "Performances",
           "date": null,
-          "text": "First player to finish as top scorer in most first tier national leagues: 4"
+          "text": "First player to win 800 senior matches (2024) (since 2002)"
         },
         {
-          "section": "World records",
+          "section": "Performances",
           "date": null,
-          "text": "Most penalty kick goals (excluding shoot-outs): 184"
+          "text": "First player to remain unbeaten in 1,000 senior matches (2024) (since 2002)"
         },
         {
-          "section": "World records",
+          "section": "Performances",
           "date": null,
-          "text": "Most headed goals: 160"
+          "text": "First player to score 100 goals for four different clubs: Real Madrid (450), Manchester United (145), Al-Nassr (145), Juventus (101)"
         },
         {
-          "section": "World records",
-          "date": null,
-          "text": "Most matches won by a player: 858"
-        },
-        {
-          "section": "World records",
-          "date": null,
-          "text": "Most matches unbeaten by a player: 1100"
-        },
-        {
-          "section": "World records",
-          "date": null,
-          "text": "First player to score 100 goals for four different clubs: Real Madrid (450), Manchester United (145), Al-Nassr (138), Juventus (101)"
-        },
-        {
-          "section": "World records",
-          "date": null,
-          "text": "First billionaire footballer"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most appearances in all UEFA club competitions: 197"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "First player to reach 100 career wins in the UEFA Champions League"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most career wins by an individual in the UEFA Champions League/European Cup: 115"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "First player to reach 100 career goals in European club competitions"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "First player to reach 100 career goals in the UEFA Champions League"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "First player to reach 100 career goals for a single club in the UEFA Champions League"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most goals scored in European club competitions: 145"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most appearances in the UEFA Champions League: 183"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most goals scored in the UEFA Champions League: 140"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most goals scored in a UEFA Champions League/European Cup season: 17"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most goals scored in group stage of a UEFA Champions League season: 11"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most goals scored in UEFA Champions League knockout phase: 67"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most UEFA Champions League goals scored in a calendar year: 19"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most goals scored from penalty kicks in UEFA Champions League history: 19"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most goals scored from direct free kicks in UEFA Champions League history: 12"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "First and only player to score 15 or more UEFA Champions League goals in three seasons"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "First player to score a hat-trick in consecutive Champions League knockout matches"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "First player to score in all six group stage matches in the UEFA Champions League in a season"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "First and only player in the history of UEFA Champions League to score three hat-tricks in a single season"
-        },
-        {
-          "section": "European records",
+          "section": "Titles and awards",
           "date": null,
           "text": "First and only player to finish UEFA Champions League top scorer in six consecutive seasons (from 2012–13 to 2017–18) and in seven seasons overall"
         },
         {
-          "section": "European records",
-          "date": null,
-          "text": "Most goals scored in the UEFA Champions League quarter-finals: 25"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most goals scored in the UEFA Champions League semi-finals: 13"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "First and only player to score in three UEFA Champions League era Finals: in 2008, 2014, and 2017"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "First and only player to score ten goals against a single opponent (Juventus) in the UEFA Champions League"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most consecutive UEFA Champions League matches scored in: 11"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most UEFA Champions League hat-tricks scored by 30+ player: 6"
-        },
-        {
-          "section": "European records",
+          "section": "Titles and awards",
           "date": null,
           "text": "First player to have won the European Golden Shoe in different leagues: English Premier League (2007–08) and Spanish La Liga (2010–11, 2013–14, 2014–15)"
         },
         {
-          "section": "European records",
+          "section": "Titles and awards",
           "date": null,
-          "text": "First player to finish as top scorer in the Premier League, La Liga and Serie A"
+          "text": "First player to finish as top scorer in the Premier League, La Liga and Serie A (2008–2021)"
         },
         {
-          "section": "European records",
-          "date": null,
-          "text": "Most appearances at UEFA European Championship finals tournaments: 30"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most appearances in UEFA European Championship competition (including qualifying): 68"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most goals scored in the UEFA European Championship, including qualifiers: 55"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most career goals at UEFA European Championship finals tournaments: 14"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most career goals in UEFA European Championship qualifiers: 41"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most assists at UEFA European Championship finals tournaments: 7"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "First player to have played at six UEFA European Championship finals tournaments"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "First and only player to have scored three or above (goals) at more than one UEFA European Championship finals tournaments: in 2012, 2016, and 2020"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most headed goals at UEFA European Championship finals tournaments: 5"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "First player to appear in three UEFA European Championship semi-finals: in 2004, 2012, and 2016"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most successful kicks penalty shoot-outs at UEFA European Championship finals tournaments: 4"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most Man of the Match awards at the UEFA European Championship: 6"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most goals scored in UEFA European Championship and European FIFA World Cup qualifiers: 64"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "First player to ever score ten goals in four, five, six and seven consecutive UEFA Champions League seasons: from 2011–12 to 2017–18"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "First player to score for two winning teams in the UEFA Champions League/European Cup: Manchester United (2007–08) and Real Madrid (2013–14)"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most UEFA Team of the Year appearances: 15"
-        },
-        {
-          "section": "European records",
-          "date": null,
-          "text": "Most consecutive appearances in the UEFA Team of the Year: 14"
-        },
-        {
-          "section": "European records",
+          "section": "Titles and awards",
           "date": null,
           "text": "First player to appear in more than one position in the UEFA Team of the Year"
         },
         {
-          "section": "European records",
+          "section": "Titles and awards",
+          "date": null,
+          "text": "Most UEFA Club Footballer of the Year, Best Player in Europe and Men’s Player of the Year awards combined: 4 (2008, 2014, 2016, 2017)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most appearances in all UEFA club competitions: 197"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "First player to reach 100 career wins in the UEFA Champions League"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most career wins by an individual in the UEFA Champions League/European Cup: 115"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "First player to reach 100 career goals in European club competitions (12 April 2017)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "First player to reach 100 career goals in the UEFA Champions League (18 April 2017)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "First player to reach 100 career goals for a single club in the UEFA Champions League (14 February 2018)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most goals scored in European club competitions: 145 (9 August 2005 – 27 October 2022)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most appearances in the UEFA Champions League: 183 (1 October 2003 – 15 March 2022)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most goals scored in the UEFA Champions League: 140 (10 April 2007 – 23 November 2021)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most goals scored in a UEFA Champions League/European Cup season: 17 (2013–14)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most goals scored in group stage of a UEFA Champions League season: 11 (2015–16)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most goals scored in UEFA Champions League knockout phase: 67 (10 April 2007 – 7 August 2020)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most goals scored from penalty kicks in UEFA Champions League history: 19"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "First and only player to score 15 or more UEFA Champions League goals in three seasons"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "First player to score a hat-trick in consecutive Champions League knockout matches (2016–17)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "First player to score in all six group stage matches in the UEFA Champions League in a season (2017–18)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "First and only player in the history of UEFA Champions League to score three hat-tricks in a single season (2015–16)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most goals scored in the UEFA Champions League quarter-finals: 25"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most goals scored in the UEFA Champions League semi-finals: 13"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "First and only player to score in three UEFA Champions League era Finals: in 2008, 2014, and 2017"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "First and only player to score ten goals against a single opponent (Juventus) in the UEFA Champions League"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most consecutive UEFA Champions League matches scored in: 11"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most UEFA Champions League hat-tricks scored by 30+ player: 6"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most appearances at UEFA European Championship finals tournaments: 30 (2004–2024)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most appearances in UEFA European Championship competition (including qualifying): 74 (2004–2024)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most goals scored in the UEFA European Championship, including qualifiers: 55 (2004–2021)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most career goals at UEFA European Championship finals tournaments: 14 (2004–2021)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most career goals in UEFA European Championship qualifiers: 41 (2006–2023)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most assists at UEFA European Championship finals tournaments: 7 (2004–2024)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "First player to have played at six UEFA European Championship finals tournaments (2004–2024)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most headed goals at UEFA European Championship finals tournaments: 5"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "First player to appear in three UEFA European Championship semi-finals: in 2004, 2012, and 2016"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most goals scored in UEFA European Championship and European FIFA World Cup qualifiers: 82 (2006–2025)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "First player to score for two winning teams in the UEFA Champions League/European Cup: Manchester United (2007–08) and Real Madrid (2013–14)"
+        },
+        {
+          "section": "Performances",
           "date": null,
           "text": "Fastest player to score 350 goals for one club: 335 matches"
         },
         {
-          "section": "European records",
+          "section": "Performances",
           "date": null,
-          "text": "Most UEFA Best Player in Europe Award and UEFA Club Footballer of the Year awards: 4"
+          "text": "Most assists in the UEFA Champions League: 42"
         },
         {
-          "section": "English records",
+          "section": "Performances",
           "date": null,
-          "text": "First player aged 21 or under to score at least twice in three consecutive Premier League appearances"
+          "text": "Record number of appearances as captain of Portugal (153 documented by March 2022) (since 6 February 2007)"
         },
         {
-          "section": "Spanish records",
+          "section": "Performances",
+          "date": null,
+          "text": "Recorded assists for the Portugal national team: 45 (according to The Sporting News)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Most matches played in World Cup finals: 27 (2006–2026)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "Youngest player to reach 100 caps: 27 years, 8 months and 11 days (16 October 2012)"
+        },
+        {
+          "section": "Performances",
+          "date": null,
+          "text": "First player aged 21 or under to score at least twice in three consecutive Premier League appearances (December 2006)"
+        },
+        {
+          "section": "Performances",
           "date": null,
           "text": "Most goals scored from penalty kicks in La Liga history: 61"
         },
         {
-          "section": "Spanish records",
+          "section": "Performances",
           "date": null,
           "text": "Fastest La Liga player to score 150 league goals: 140 matches"
         },
         {
-          "section": "Spanish records",
+          "section": "Performances",
           "date": null,
           "text": "Fastest La Liga player to score 200 league goals: 178 matches"
         },
         {
-          "section": "Spanish records",
+          "section": "Performances",
           "date": null,
           "text": "Fastest La Liga player to score 300 league goals: 286 matches"
         },
         {
-          "section": "Spanish records",
-          "date": null,
-          "text": "Most goals scored in Madrid Derby matches: 22"
-        },
-        {
-          "section": "Spanish records",
+          "section": "Performances",
           "date": null,
           "text": "First player to score in six consecutive Clásicos"
         },
         {
-          "section": "Spanish records",
+          "section": "Performances",
           "date": null,
-          "text": "Fastest footballer to reach 15 league goals in one La Liga season: 8 rounds"
+          "text": "Fastest footballer to reach 15 league goals in one La Liga season: 8 rounds (2014–15)"
         },
         {
-          "section": "Spanish records",
+          "section": "Performances",
           "date": null,
-          "text": "Fastest footballer to reach 20 league goals in one La Liga season: 12 rounds"
+          "text": "Fastest footballer to reach 20 league goals in one La Liga season: 12 rounds (2014–15)"
         },
         {
-          "section": "Spanish records",
+          "section": "Performances",
           "date": null,
           "text": "Only player to reach 30 goals in six consecutive La Liga seasons"
         },
         {
-          "section": "Spanish records",
+          "section": "Performances",
           "date": null,
-          "text": "Most teams scored against in a La Liga season: 19"
+          "text": "Most teams scored against in a La Liga season: 19 (2012–13)"
         },
         {
-          "section": "Spanish records",
+          "section": "Performances",
           "date": null,
-          "text": "Most La Liga hat-tricks in a season: 8 hat-tricks"
+          "text": "Most consecutive away matches with at least one goal scored in a single Serie A season: 9 (2018–19)"
         },
         {
-          "section": "Italian records",
+          "section": "Performances",
           "date": null,
-          "text": "Most consecutive away matches with at least one goal scored in a single Serie A season: 9"
+          "text": "First player to score in seven consecutive away matches in a debut Serie A season (2018–19)"
         },
         {
-          "section": "Italian records",
+          "section": "Performances",
           "date": null,
-          "text": "First player to score in seven consecutive away matches in a debut Serie A season"
+          "text": "Most consecutive Serie A matches scored in: 11 (2019–20)"
         },
         {
-          "section": "Italian records",
+          "section": "Performances",
           "date": null,
-          "text": "Most consecutive Serie A matches scored in: 11"
+          "text": "Most goals scored in a single Saudi Pro League season: 35 (2023–24)"
         },
         {
-          "section": "Saudian records",
+          "section": "Performances",
           "date": null,
-          "text": "Most goals scored in a single Saudi Pro League season: 35"
+          "text": "Real Madrid all-time top goalscorer: 451 according to the club (450 under other statistical conventions)."
         },
         {
-          "section": "Portuguese records",
+          "section": "Performances",
           "date": null,
-          "text": "Most international caps as captain: 153 caps"
+          "text": "Top goal scorer in UEFA Champions League: 105 goals (15 September 2009 – 11 April 2018)"
         },
         {
-          "section": "Portuguese records",
+          "section": "Performances",
           "date": null,
-          "text": "Most recorded assists for the Portugal national team: 36"
+          "text": "Fastest player to reach 50 league goals (29 August 2009 – 6 February 2011)"
         },
         {
-          "section": "Portuguese records",
+          "section": "Performances",
           "date": null,
-          "text": "Most goals scored in a calendar year for the Portugal national team: 14"
+          "text": "Fastest player to reach 100 league goals (29 August 2009 – 24 March 2012)"
         },
         {
-          "section": "Portuguese records",
+          "section": "Performances",
           "date": null,
-          "text": "Most matches played in World Cup finals: 22"
+          "text": "Fastest player to reach 200 official goals (29 August 2009 – 8 May 2013)"
         },
         {
-          "section": "Portuguese records",
+          "section": "Performances",
           "date": null,
-          "text": "Youngest player to reach 100 caps: 27 years, 8 months and 11 days"
+          "text": "Most goals scored in El Clásico matches: 18 (16 April 2011 – 6 May 2018)"
         },
         {
-          "section": "Real Madrid",
-          "date": null,
-          "text": "Real Madrid all-time top goalscorer: 450 goals"
-        },
-        {
-          "section": "Real Madrid",
-          "date": null,
-          "text": "Top goalscorer in UEFA Champions League: 105 goals"
-        },
-        {
-          "section": "Real Madrid",
-          "date": null,
-          "text": "Fastest player to reach 50 league goals"
-        },
-        {
-          "section": "Real Madrid",
-          "date": null,
-          "text": "Fastest player to reach 100 league goals"
-        },
-        {
-          "section": "Real Madrid",
-          "date": null,
-          "text": "Fastest player to reach 200 official goals"
-        },
-        {
-          "section": "Real Madrid",
-          "date": null,
-          "text": "Most goals scored in El Clásico matches: 18"
-        },
-        {
-          "section": "Real Madrid",
+          "section": "Performances",
           "date": null,
           "text": "Most consecutive matches with goals: 12"
         },
         {
-          "section": "Real Madrid",
+          "section": "Performances",
           "date": null,
-          "text": "First player to score in eight consecutive matchdays"
+          "text": "First player to score in eight consecutive matchdays (2014–15)"
         },
         {
-          "section": "Real Madrid",
+          "section": "Performances",
           "date": null,
-          "text": "Most hat-tricks in La Liga: 34"
+          "text": "Most hat-tricks in La Liga: 34 (5 May 2010 – 18 March 2018)"
         },
         {
-          "section": "Real Madrid",
+          "section": "Performances",
           "date": null,
           "text": "Most goals scored from penalty kicks in UEFA Champions League: 14"
         },
         {
-          "section": "Juventus",
+          "section": "Performances",
           "date": null,
-          "text": "Fastest player to reach 10 official goals in all competitions: 16 appearances"
+          "text": "Fastest player to reach 10 official goals in all competitions: 16 appearances (2018–19)"
         },
         {
-          "section": "Juventus",
+          "section": "Performances",
           "date": null,
-          "text": "Most goals scored in a season (in all competitions): 37"
+          "text": "Most goals scored in a season (in all competitions): 37 (2019–20)"
+        },
+        {
+          "section": "Other records",
+          "date": null,
+          "text": "First billionaire footballer"
         }
       ]
     }
