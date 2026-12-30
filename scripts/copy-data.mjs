@@ -5,6 +5,7 @@ import { buildOpponentCatalog } from "../lib/opponents.mjs";
 import { bucketPath, BUCKET_KINDS, BUCKET_NAME, bucketTitle, loadBuckets } from "../lib/goal-details.ts";
 import { loadMatchPages, scoreText } from "../lib/match-pages.ts";
 import { loadPeriods, periodPath } from "../lib/periods.ts";
+import { loadQuizzes } from "../lib/quizzes.ts";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -34,6 +35,7 @@ const hits = [
   ["Matches, Cristiano Ronaldo", "Every senior game", "/matches/ronaldo/"],
   ["Matches, Lionel Messi", "Every senior game", "/matches/messi/"],
   ["Goal bingo", "Every minute and every calendar date", "/bingo/"],
+  ["Quizzes", "Name them all, against the clock", "/quiz/"],
   ["Race", "How the totals grew", "/race/"],
   ["Same-age race", "Goals by age in years and days", "/race/#same-age"],
   ["Milestones", "Goals, trophies, Ballons d'Or and debuts", "/milestones/"],
@@ -119,6 +121,10 @@ for (const player of ["ronaldo", "messi"]) {
       rank: 3,
     });
   }
+}
+
+for (const quiz of loadQuizzes()) {
+  hits.push({ label: `Quiz, ${quiz.title}`, hint: `Name the ${quiz.answers.length} ${quiz.ask}`, href: `/quiz/${quiz.slug}/`, keys: "game trivia", rank: 2 });
 }
 
 const tally = (side) => (side.matches ? `${side.goals} G, ${side.assists} A` : "not yet playing");
