@@ -68,7 +68,7 @@ export default async function Page({ params }: Props) {
       </nav>
       <BucketExplorer noun={kind === "shirt" ? "number" : kind} rows={rows} />
       <DetailCredit />
-      <MethodNote>{`Covers ${int(covered)} of ${int(senior)} senior goals. A new goal can wait a day or two for its details. Two goalkeepers with exactly the same name in the source would be counted together.`}</MethodNote>
+      <MethodNote>{`Covers ${int(covered)} of ${int(senior)} senior goals. A new goal can wait a day or two for its details. Where the source spells a goalkeeper two ways or names the wrong one, we use Transfermarkt’s line-up. Not every match has been checked against it.`}</MethodNote>
     </div>
   );
 }

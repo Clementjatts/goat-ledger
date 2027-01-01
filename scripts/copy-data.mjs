@@ -138,6 +138,8 @@ for (const period of Object.values(loadPeriods()).flat().reverse()) {
   });
 }
 
+// Names readers may search for that the page does not show.
+const KNOWN_AS = { "Yassine Bounou": "bono", "Carlos Kameni": "idriss", Fabricio: "fabri" };
 for (const kind of BUCKET_KINDS) {
   hits.push({ label: `Goals by ${BUCKET_NAME[kind].toLowerCase()}`, hint: "Ronaldo and Messi", href: `/goals-by/${kind}/`, rank: 0 });
   for (const bucket of loadBuckets()[kind]) {
@@ -146,6 +148,7 @@ for (const kind of BUCKET_KINDS) {
       label: bucketTitle(bucket),
       hint: `${BUCKET_NAME[kind]} · Ronaldo ${bucket.goals.ronaldo.length} · Messi ${bucket.goals.messi.length}`,
       href: `${bucketPath(bucket)}/`,
+      keys: KNOWN_AS[bucket.name] ?? "",
       rank: 2,
     });
   }

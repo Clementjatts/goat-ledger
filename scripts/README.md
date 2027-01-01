@@ -17,7 +17,7 @@ A scheduled Claude cloud session runs `scripts/refresh.sh` every morning. Transf
 
 A goal or assist in a match that is not in `data/video-links.json` yet gets a "No verified video" record there, so new goals publish without waiting for a video. Adding a verified video is still a manual edit of that file.
 
-Goalkeeper, ground, manager and shirt number sit in `data/generated/goal-details.json`, kept by `scripts/goal_details.py` from the same file as the shot positions. A goal without details is looked up on every refresh.
+Goalkeeper, ground, manager and shirt number sit in `data/generated/goal-details.json`, kept by `scripts/goal_details.py` from the same file as the shot positions. A goal without details is looked up on every refresh. That script also holds the goalkeeper names and match errors we correct in the source.
 
 `match-details.json` holds the ground, manager, shirt and round of each match, from messivsronaldo.app. `matches-*.json` holds one row per senior appearance with penalties and cards, written by `scripts/match_log.py`. Run that script on its own to rebuild it without the match reports. How a penalty was missed and what he did in a shoot-out sit in `data/generated/penalty-details.json`.
 
