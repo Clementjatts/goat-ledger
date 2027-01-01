@@ -44,3 +44,15 @@ test("known facts hold", () => {
   assert.equal(find("stadium", "St James' Park").city, "Newcastle upon Tyne");
   assert.equal(bucketsForGoal("messi-1")?.shirt?.name, "30");
 });
+
+test("a goalkeeper the source spells two ways is one goalkeeper", () => {
+  for (const [name, ronaldo, messi] of [["Rubén Martínez", 12, 11], ["Toño", 1, 12], ["Carlos Kameni", 1, 5], ["Pepe Reina", 1, 1]] as const) {
+    const row = find("goalkeeper", name);
+    assert.ok(row.goals.ronaldo.length >= ronaldo && row.goals.messi.length >= messi, name);
+  }
+  // Different people with the same first names.
+  assert.ok(find("goalkeeper", "Julio Cesar").goals.messi.length === 0);
+  assert.ok(find("goalkeeper", "Roberto Fernández").name !== find("goalkeeper", "Roberto Jiménez").name);
+  const names = new Set(buckets.goalkeeper.map((row) => row.name));
+  for (const manager of ["Martin O'Neill", "Gary Megson"]) assert.ok(!names.has(manager), manager);
+});
