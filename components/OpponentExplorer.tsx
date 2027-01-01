@@ -4,8 +4,11 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { OpponentName, SideLine } from "@/components/OpponentMirror";
+import { LEDGER_PAGE_SIZE, useLedgerPage } from "@/components/LedgerPager";
+import { Pager } from "@/components/Pager";
 import { MethodNote } from "@/components/MethodNote";
 import { pluralise } from "@/lib/format";
+import { pagesFor } from "@/lib/paging";
 import { path } from "@/lib/site";
 import { filterOpponents, OPPONENT_COVERAGE, OPPONENT_NORMALISATION, sortOpponents, type OpponentCoverage, type OpponentRow } from "@/lib/opponents.mjs";
 import { replaceQuery } from "@/lib/url-state";
@@ -48,6 +51,8 @@ export function OpponentExplorer({
     () => sortOpponents(filterOpponents(opponents, { q, shared }), sort, dir),
     [opponents, q, shared, sort, dir],
   );
+
+  const paging = useLedgerPage(`${q}|${shared}|${sort}|${dir}`, pagesFor(shown.length), true);
 
   function chooseSort(nextSort: string, fallback: "asc" | "desc") {
     const nextDir = sort === nextSort ? (dir === "asc" ? "desc" : "asc") : fallback;
@@ -102,13 +107,13 @@ export function OpponentExplorer({
           </button>
         ))}
       </div>
-      <div className="opp-legend" aria-hidden="true">
+      <div className="opp-legend" aria-hidden="true" ref={paging.pagerRef}>
         <span className="is-ronaldo">Ronaldo</span>
         <span>Team</span>
         <span className="is-messi">Messi</span>
       </div>
       <ol className="opp-list">
-        {shown.map((row) => (
+        {shown.slice(paging.start, paging.start + LEDGER_PAGE_SIZE).map((row) => (
           <li key={row.slug}>
             <Link href={path(`/opponents/${row.slug}`)} className={row.shared ? "opp-row is-shared" : "opp-row"}>
               <SideLine side={row.ronaldo} />
@@ -120,6 +125,7 @@ export function OpponentExplorer({
           </li>
         ))}
       </ol>
+      <Pager label="Opponent pages" page={paging.page} pageCount={paging.pageCount} onPage={paging.go} />
       {shown.length === 0 ? <p className="loading">No opponents match that search.</p> : null}
       <MethodNote>{`${OPPONENT_NORMALISATION} ${OPPONENT_COVERAGE}`}</MethodNote>
     </div>

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PagedList } from "@/components/PagedList";
 import { prettyDate } from "@/lib/format";
 import { matchPath } from "@/lib/match-pages";
 import type { MatchLog } from "@/lib/matches";
@@ -10,11 +11,10 @@ export function matchScore(match: MatchLog): string {
   return match.goals_for == null || match.goals_against == null ? "" : `${match.goals_for}–${match.goals_against}`;
 }
 
-/** Matches with a tag on each, newest first. */
+/** Matches with a tag on each, newest first, 20 at a time. */
 export function MatchList({ player, items }: { player: "ronaldo" | "messi"; items: MatchItem[] }) {
   return (
-    <ol className="match-list">
-      {[...items].reverse().map(({ match, key, tag, tone, side, note }) => (
+    <PagedList className="match-list" label="Match pages" items={[...items].reverse().map(({ match, key, tag, tone, side, note }) => (
         <li key={key}><Link href={path(matchPath(player, match))} prefetch={false}>
           <span className="period-goal-main">
             <b>{match.opponent ?? "Opponent not recorded"}</b>
@@ -23,7 +23,6 @@ export function MatchList({ player, items }: { player: "ronaldo" | "messi"; item
           </span>
           <span className="match-list-side"><span className={`match-tag${tone ? ` is-${tone}` : ""}`}>{tag}</span>{side ? <small>{side}</small> : null}</span>
         </Link></li>
-      ))}
-    </ol>
+      ))} />
   );
 }

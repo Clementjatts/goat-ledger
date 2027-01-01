@@ -66,7 +66,7 @@ export default async function Page({ params }: Props) {
           <Link key={other} href={path(`/goals-by/${other}`)} aria-current={other === kind ? "page" : undefined}>{BUCKET_NAME[other]}</Link>
         ))}
       </nav>
-      <BucketExplorer noun={kind === "shirt" ? "number" : kind} rows={rows} />
+      <BucketExplorer noun={kind === "shirt" ? "number" : kind} rows={rows} paged={kind !== "goalkeeper"} />
       <DetailCredit />
       <MethodNote>{`Covers ${int(covered)} of ${int(senior)} senior goals. A new goal can wait a day or two for its details. Where the source spells a goalkeeper two ways or names the wrong one, we use Transfermarkt’s line-up. Not every match has been checked against it.`}</MethodNote>
     </div>

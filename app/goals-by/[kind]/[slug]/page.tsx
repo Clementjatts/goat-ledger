@@ -79,8 +79,8 @@ export default async function Page({ params }: Props) {
                   <p className="bucket-score"><b>{int(goals.length)}</b>{noun(goals.length, "goal")}{penalties ? `, including ${pluralise(penalties, "penalty")}` : ""}</p>
                   <p className="period-teams">{goals.length > 1 ? `${prettyDate(first.date)} to ${prettyDate(last.date)}` : prettyDate(first.date)}</p>
                   {goals.length > 30 ? (
-                    <details className="period-goals"><summary>All {int(goals.length)} goals</summary><GoalLinks goals={goals} /></details>
-                  ) : <GoalLinks goals={goals} />}
+                    <details className="period-goals"><summary>All {int(goals.length)} goals</summary><GoalLinks goals={goals} paged={bucket.kind !== "goalkeeper"} /></details>
+                  ) : <GoalLinks goals={goals} paged={bucket.kind !== "goalkeeper"} />}
                 </>
               ) : <p className="stat-note">No goals.</p>}
             </section>
