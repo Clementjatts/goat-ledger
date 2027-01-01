@@ -51,7 +51,7 @@ test("goal milestones are the first goal and every 100th top-level goal", () => 
 
 test("every team honour is on the timeline, with a final date only when the log has one", () => {
   const trophies = model.events.filter((event) => event.kind === "trophy");
-  // Floors, as of 24 December 2026: a new trophy must not fail the daily refresh.
+  // Floors, as of 24 December 2026: a new trophy must not fail the weekly refresh.
   assert.ok(trophies.filter((event) => event.player === "ronaldo").length >= 36);
   assert.ok(trophies.filter((event) => event.player === "messi" && !event.youth).length >= 45);
   assert.equal(trophies.filter((event) => event.player === "messi" && event.youth).length, 2);
