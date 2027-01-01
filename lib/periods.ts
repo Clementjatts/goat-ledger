@@ -32,7 +32,7 @@ export type Period = { kind: PeriodKind; label: string; slug: string; sides: Rec
 export const PERIOD_PLAYERS: PlayerKey[] = ["ronaldo", "messi"];
 
 export const SEASON_RULE =
-  "A season here runs from 1 July to 30 June. Two exceptions keep matches with the season they belong to: a World Cup, Euro, Copa América or Club World Cup that runs into July stays with the season just ended, and club matches played in July and August 2020 stay in 2019/20, which finished late. MLS plays from February to December, so one MLS campaign covers two of these seasons. The season filter on the goal and assist logs uses Transfermarkt’s own season labels, so its counts can differ.";
+  "A season here runs from 1 July to 30 June. Two exceptions keep matches with the season they belong to: a World Cup, Euro, Copa América or Club World Cup that runs into July stays with the season just ended, and club matches played in July and August 2020 stay in 2019/20, which finished late. MLS plays from February to December, so one MLS campaign covers two of these seasons. The goal and assist logs use the same seasons. The season filter on the Compare page uses Transfermarkt’s own labels, so its counts can differ.";
 
 /** Start year of the season a match belongs to. See SEASON_RULE. */
 export function seasonStart(match: { date: string; category: string; competition: string }): number {

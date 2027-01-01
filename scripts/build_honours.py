@@ -255,12 +255,25 @@ def parse_record_table(wikitext: str) -> tuple[list[dict], str | None]:
     return records, updated
 
 
+# Headings that say nothing on their own. Most repeat under every group.
+RECORD_LEAVES = {"records", "performances", "titles and awards"}
+
+
+def record_path(path: dict[int, str], level: int, title: str) -> dict[int, str]:
+    """The headings a record line sits under, such as National records, Spain."""
+    kept = {depth: name for depth, name in path.items() if depth < level}
+    if title and title.lower() not in RECORD_LEAVES:
+        kept[level] = "European records" if title == "Europe records" else title
+    return kept
+
+
 def parse_records(wikitext: str) -> tuple[list[dict], str | None]:
     if "{|" in wikitext:
         table_rows, updated = parse_record_table(wikitext)
         if table_rows:
             return table_rows, updated
     section = "Records"
+    path: dict[int, str] = {}
     records = []
     updated = None
     found = re.search(r"\{\{Updated\|([^}]+)\}\}", wikitext)
@@ -270,7 +283,8 @@ def parse_records(wikitext: str) -> tuple[list[dict], str | None]:
         line = raw.strip()
         heading = re.match(r"^(=+)\s*(.*?)\s*\1$", line)
         if heading:
-            section = clean_inline(heading.group(2)) or section
+            path = record_path(path, len(heading.group(1)), clean_inline(heading.group(2)))
+            section = ": ".join(path.values()) or section
             continue
         if not line.startswith("*") or line.startswith("**"):
             continue

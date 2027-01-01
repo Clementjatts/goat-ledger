@@ -8,7 +8,7 @@ import { PROFILES } from "@/lib/profiles";
 // logs and honours list so the figures move with every data refresh. Server
 // only: it reads the full goal logs from disk.
 
-type Goal = { season: string; team: string; scope: string; competition: string };
+type Goal = { season: string; date: string; team: string; scope: string; competition: string };
 type HonourItem = { competition: string; detail: string | null };
 
 const CONTINENTAL = /Champions League|Europa League|UEFA Cup|CONCACAF Champions|AFC Champions/;
@@ -49,7 +49,11 @@ function ledgerLegend(player: PlayerId): Legend {
   const items = honourItems(player);
 
   const bySeason = new Map<string, number>();
-  for (const goal of clubGoals) bySeason.set(goal.season, (bySeason.get(goal.season) ?? 0) + 1);
+  for (const goal of clubGoals) {
+    // MLS plays one campaign a calendar year, so a July to June season would cut it in half.
+    const season = goal.team.startsWith("Inter Miami") ? goal.date.slice(0, 4) : goal.season;
+    bySeason.set(season, (bySeason.get(season) ?? 0) + 1);
+  }
   const seasons = [...bySeason.entries()].sort(([a], [b]) => a.localeCompare(b));
   const best = seasons.reduce((top, entry) => (entry[1] > top[1] ? entry : top), seasons[0]);
   let three = { goals: 0, from: "", to: "" };
