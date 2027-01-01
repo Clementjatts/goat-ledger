@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { Pager } from "@/components/Pager";
+import { PAGE_SIZE } from "@/lib/paging";
 import { replaceQuery } from "@/lib/url-state";
 
-export const LEDGER_PAGE_SIZE = 50;
+export const LEDGER_PAGE_SIZE = PAGE_SIZE;
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
 
@@ -26,7 +28,7 @@ export function useLedgerPage(resetKey: string, pageCount: number, loaded: boole
     }
     setPage(1);
     writePage(1, queryKey);
-    settlePager(pagerRef.current);
+    scrollBelowHeader(pagerRef.current);
   }, [resetKey, queryKey]);
 
   useEffect(() => {
@@ -40,7 +42,7 @@ export function useLedgerPage(resetKey: string, pageCount: number, loaded: boole
     if (clamped === page) return;
     setPage(clamped);
     writePage(clamped, queryKey);
-    settlePager(pagerRef.current);
+    scrollBelowHeader(pagerRef.current);
   }
 
   useEffect(() => {
@@ -91,17 +93,18 @@ export function LedgerPager({
   pagerRef?: RefObject<HTMLDivElement | null>;
   compact?: boolean;
 }) {
+  if (compact) return <Pager label={`${noun} pages`} page={page} pageCount={pageCount} onPage={onPage} />;
   const start = total === 0 ? 0 : (page - 1) * LEDGER_PAGE_SIZE + 1;
   const end = total === 0 ? 0 : Math.min(page * LEDGER_PAGE_SIZE, total);
   const count = total === 0 ? `${noun} 0 of 0` : `${noun} ${start} – ${end} of ${formatInt(total)}`;
   const spoken = total === 0 ? `${noun} 0 of 0` : `${noun} ${start} to ${end} of ${formatInt(total)}`;
   return (
     <div
-      className={compact ? "ledger-pager is-compact" : "ledger-pager"}
-      ref={compact ? undefined : pagerRef}
-      data-ledger-pager={compact ? "bottom" : "top"}
+      className="ledger-pager"
+      ref={pagerRef}
+      data-ledger-pager="top"
     >
-      {compact ? null : <p className="ledger-pager-count">{count}</p>}
+      <p className="ledger-pager-count">{count}</p>
       <div className="ledger-pager-controls">
         <p className="ledger-pager-numeral">
           <span className="page-now">{String(page).padStart(2, "0")}</span>
@@ -114,7 +117,7 @@ export function LedgerPager({
           <span aria-hidden="true">→</span>
         </button>
       </div>
-      {compact ? null : <p className="ledger-live" aria-live="polite">{spoken}</p>}
+      <p className="ledger-live" aria-live="polite">{spoken}</p>
     </div>
   );
 }
@@ -318,16 +321,17 @@ function writePage(page: number, queryKey = "page") {
   replaceQuery({ [queryKey]: page <= 1 ? null : String(page) });
 }
 
-function settlePager(pager: HTMLDivElement | null) {
+/** Bring the top of a list back into view after a page turn. `down` also scrolls to one further down the page. */
+export function scrollBelowHeader(pager: HTMLElement | null, down = false) {
   if (!pager) return;
   const header = document.querySelector(".site-header");
   let offset = 12;
   if (header) {
     const position = getComputedStyle(header).position;
-    if (position === "sticky" || position === "fixed") offset = header.getBoundingClientRect().height + 10;
+    if (position === "sticky" || position === "fixed") offset = header.getBoundingClientRect().bottom + 10;
   }
   const top = pager.getBoundingClientRect().top;
-  if (top >= offset) return;
+  if (top >= offset && !(down && top > window.innerHeight / 2)) return;
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   window.scrollTo({ top: window.scrollY + top - offset, behavior: reduced ? "auto" : "smooth" });
 }

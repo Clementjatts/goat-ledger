@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DuelTable } from "@/components/DuelTable";
 import { MethodNote } from "@/components/MethodNote";
+import { PagedList } from "@/components/PagedList";
 import { PLAYER_META, PLAYER_ORDER } from "@/lib/data";
 import { int, num, prettyDate } from "@/lib/format";
 import { loadGoalRows } from "@/lib/goal-rows";
@@ -31,8 +32,7 @@ function Lines({ caption, first, lines }: { caption: string; first: string; line
 
 function Matches({ matches }: { matches: PointsMatch[] }) {
   return (
-    <ol className="goal-links">
-      {[...matches].reverse().map((match) => (
+    <PagedList className="goal-links" label="Game pages" items={[...matches].reverse().map((match) => (
         <li key={match.slug}>
           <Link href={path(`/goal/${match.slug}`)} prefetch={false}>
             <span className="points-won-n">+{match.won}</span>
@@ -43,8 +43,7 @@ function Matches({ matches }: { matches: PointsMatch[] }) {
             <span className="period-goal-min">{match.own}–{match.opp}<small>{result(match.own - match.goals, match.opp)} without</small></span>
           </Link>
         </li>
-      ))}
-    </ol>
+      ))} />
   );
 }
 

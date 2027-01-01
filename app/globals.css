@@ -871,7 +871,6 @@ body:has(.hero-stage) .pitch-bloom { display: none; }
   max-width: 100%;
   margin: 2px 0 0;
 }
-.ledger-pager.is-compact { margin: 18px 0 0; }
 .ledger-pager-count {
   margin: 0;
   color: var(--champagne);
@@ -1040,7 +1039,7 @@ body:has(.hero-stage) .pitch-bloom { display: none; }
   .ledger-motion.is-in li { animation-name: ledger-fade-in !important; }
 }
 @media (max-width: 720px) {
-  .ledger-pager:not(.is-compact) { flex-wrap: wrap; row-gap: 8px; }
+  .ledger-pager { flex-wrap: wrap; row-gap: 8px; }
   .ledger-pager-count { flex: 1 0 100%; text-align: right; }
   .ledger-pager-controls { margin-left: auto; }
   .page-now { font-size: 2.15rem; }
@@ -3449,14 +3448,46 @@ html { scroll-padding-top: 88px; }
 .match-more { margin: 20px 0; }
 .match-more a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid var(--line-2); border-radius: 999px; background: #10171f; color: var(--text-1); font-size: 15px; }
 .match-more a:hover { border-color: var(--gold-500); }
-.match-filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; }
+.match-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .match-filters label { min-width: 0; }
 .match-filters input, .match-filters select { width: 100%; min-height: 48px; margin-top: 6px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 10px; background: #10171f; color: var(--text-1); font-size: 16px; }
 .match-list a:hover .period-goal-main b { color: var(--gold-500); }
 .match-list-side > b { display: block; font-family: var(--font-display), "Barlow Condensed", sans-serif; font-size: 1.4rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.match-browser { --tone: 246 174 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 32px; }
+.match-browser.tone-messi { --tone: 0 216 246; }
+.match-browser > section { min-width: 0; }
+.career-map-head, .match-season { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.career-map-head h2, .match-season h2 { margin: 0; font-size: 1.8rem; line-height: 1.1; }
+.career-map-head button, .match-season button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px; background: #10171f; color: var(--text-1); font-size: 14px; }
+.career-map-head [aria-pressed="true"] { border-color: rgb(var(--tone)); color: rgb(var(--tone)); }
+.match-season > div { display: flex; gap: 8px; }
+.match-season button:disabled, .pager button:disabled { opacity: 0.35; cursor: default; }
+.career-map > p { margin: 6px 0; }
+.career-key { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; color: var(--text-2); font-size: 12px; }
+.career-key i { width: 6px; height: 14px; border-radius: 1px; }
+.career-key i:not(:first-child) { margin-left: 8px; }
+.career-map ol { margin: 8px 0 0; padding: 0; list-style: none; }
+.career-map li button { display: grid; grid-template-columns: 52px minmax(0, 1fr) 28px; align-items: center; gap: 8px; width: 100%; height: 30px; padding: 0 6px; border: 0; border-radius: 6px; background: none; color: var(--text-2); font-size: 13px; font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; }
+.career-map li button:hover { background: rgb(var(--tone) / 0.08); }
+.career-map li [aria-pressed="true"] { background: rgb(var(--tone) / 0.16); color: var(--text-1); box-shadow: inset 2px 0 0 rgb(var(--tone)); }
+.career-map li b { text-align: right; }
+.career-strip { display: grid; gap: 1px; height: 18px; }
+.career-strip i, .career-key i { border-radius: 1px; background: #33444f; }
+.career-strip .off { background: #18222b; }
+.career-strip .g1, .career-key .g1 { background: rgb(var(--tone) / 0.5); }
+.career-strip .g2, .career-key .g2 { background: rgb(var(--tone)); }
+.career-strip .g3, .career-key .g3 { background: #fff; }
+
+/* Page numbers under every paged list */
+.pager { display: flex; justify-content: center; gap: 4px; margin: 18px 0 0; }
+.pager button, .pager-gap { display: inline-flex; flex: 0 1 44px; align-items: center; justify-content: center; gap: 8px; min-width: 0; min-height: 44px; padding: 0; color: var(--text-1); font-size: 15px; font-variant-numeric: tabular-nums; }
+.pager button { border: 1px solid var(--line-2); border-radius: 10px; background: #10171f; }
+.pager button:hover:not(:disabled) { border-color: var(--gold-500); }
+.pager [aria-current="page"] { border-color: var(--gold-500); color: var(--gold-500); font-weight: 600; }
+.pager .pager-step { flex-basis: auto; padding: 0 14px; }
+.period-side .pager-word { display: none; }
 @media (max-width: 720px) {
-  .match-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .match-filters label:first-child { grid-column: 1 / -1; }
+  .match-browser { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* Quizzes */
@@ -3498,4 +3529,10 @@ html { scroll-padding-top: 88px; }
   .records-pick { display: block; margin: 20px 0 16px; }
   .records-pick select { width: 100%; min-height: 48px; margin-top: 6px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 10px; background: #10171f; color: var(--text-1); font-size: 16px; }
   .records-layout .cat-rail { display: none; }
+}
+
+@media (max-width: 720px) {
+  .pager { gap: 3px; }
+  .pager .pager-step { flex: 0 1 44px; padding: 0; }
+  .pager-word { display: none; }
 }
