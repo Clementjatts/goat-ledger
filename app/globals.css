@@ -3491,3 +3491,11 @@ html { scroll-padding-top: 88px; }
 .quiz-next { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: 20px 0 0; }
 .quiz-next a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 720px) { .quiz-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; } .quiz-list li { padding: 7px 10px; } }
+
+/* Records: a list of groups beside the records on wide screens, a menu on narrow ones */
+.records-pick { display: none; }
+@media (max-width: 900px) {
+  .records-pick { display: block; margin: 20px 0 16px; }
+  .records-pick select { width: 100%; min-height: 48px; margin-top: 6px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 10px; background: #10171f; color: var(--text-1); font-size: 16px; }
+  .records-layout .cat-rail { display: none; }
+}

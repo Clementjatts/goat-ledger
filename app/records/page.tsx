@@ -17,6 +17,12 @@ export default function Page() {
     const needle = query.trim().toLowerCase();
     return pack.items.filter((item) => !needle || `${item.section} ${item.text}`.toLowerCase().includes(needle));
   }, [pack.items, query]);
+  const sections = useMemo(() => [...new Set(pack.items.map((item) => item.section))], [pack.items]);
+  // The players' groups differ, so a group the new player lacks falls back to all.
+  const pick = (id: PlayerId) => {
+    setPlayer(id);
+    if (!records.players[id].items.some((item) => item.section === section)) setSection("all");
+  };
   const visible = useMemo(
     () => items.filter((item) => section === "all" || item.section === section),
     [items, section],
@@ -33,7 +39,7 @@ export default function Page() {
           <ShareControl cardId="appearances" pathname="/records" />
         <div className="toggles">
           {PLAYER_ORDER.map((id) => (
-            <button key={id} type="button" aria-pressed={player === id} onClick={() => setPlayer(id)}>{PLAYER_META[id].short}</button>
+            <button key={id} type="button" aria-pressed={player === id} onClick={() => pick(id)}>{PLAYER_META[id].short}</button>
           ))}
         </div>
         </div>
@@ -47,10 +53,17 @@ export default function Page() {
           </article>
         ))}
       </div>
+      <label className="records-pick">
+        <span className="label">Group</span>
+        <select value={section} onChange={(event) => setSection(event.target.value)}>
+          <option value="all">All records</option>
+          {sections.map((name) => <option key={name} value={name}>{name}</option>)}
+        </select>
+      </label>
       <div className="records-layout">
         <nav className="cat-rail" aria-label="Record sections">
           <button type="button" aria-pressed={section === "all"} onClick={() => setSection("all")}>All</button>
-          {[...new Set(pack.items.map((item) => item.section))].map((name) => (
+          {sections.map((name) => (
             <button key={name} type="button" aria-pressed={section === name} onClick={() => setSection(name)}>{name}</button>
           ))}
         </nav>

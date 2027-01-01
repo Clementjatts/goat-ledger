@@ -40,3 +40,29 @@ test("summer tournaments and the late 2019/20 season stay together", () => {
   assert.equal(start("2025-07-05", "domestic_league", "Major League Soccer"), 2025);
   assert.equal(seasonLabel(2009), "2009/10");
 });
+
+test("the goal and assist logs use the same seasons as the season pages", () => {
+  for (const player of PERIOD_PLAYERS) {
+    for (const log of ["goals", "assists"]) {
+      const rows = JSON.parse(readFileSync(`data/generated/${log}-${player}.json`, "utf8")) as { date: string; category: string; competition: string; season: string; season_id: number; scope: string }[];
+      for (const row of rows) {
+        assert.equal(row.season_id, seasonStart(row), `${log} ${player} ${row.date}`);
+        assert.equal(row.season, seasonLabel(row.season_id));
+      }
+      const senior = rows.filter((row) => row.scope === "top_level");
+      for (const period of periods.season) {
+        const count = senior.filter((row) => row.season === period.label).length;
+        assert.equal(count, period.sides[player][log as "goals" | "assists"], `${log} ${player} ${period.label}`);
+      }
+    }
+  }
+});
+
+test("record lines carry the group they belong to", () => {
+  const { players } = JSON.parse(readFileSync("data/generated/records.json", "utf8"));
+  for (const player of PERIOD_PLAYERS) {
+    const names = new Set<string>(players[player].items.map((item: { section: string }) => item.section));
+    assert.ok(names.has("World records") && names.has("European records") && names.size >= 5, [...names].join(", "));
+    for (const name of names) assert.doesNotMatch(name, /performances|titles and awards/i);
+  }
+});

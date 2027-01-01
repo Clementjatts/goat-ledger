@@ -335,6 +335,24 @@ def season_label(season_id: int | None) -> str | None:
     return f"{season_id}/{(season_id + 1) % 100:02d}"
 
 
+def season_start(iso: str, category: str, competition: str | None) -> int:
+    """Start year of the season a match belongs to, by its date.
+
+    Transfermarkt files the 2022 World Cup under 2021/22 and an MLS year under
+    the season before it. The ledger goes by date instead, 1 July to 30 June.
+    Keep this the same as seasonStart in lib/periods.ts, where SEASON_RULE
+    explains it. tests/periods.test.ts checks that the two agree.
+    """
+    year, month = int(iso[:4]), int(iso[5:7])
+    if month < 7:
+        return year - 1
+    if month == 7 and (category == "international_tournament" or competition == "FIFA Club World Cup"):
+        return year - 1
+    if year == 2020 and month <= 8 and not category.startswith("international"):
+        return year - 1
+    return year
+
+
 def age_years(dob: str, on: str) -> float:
     born = date.fromisoformat(dob)
     day = date.fromisoformat(on)
@@ -912,8 +930,8 @@ def build_player(key: str, competitions: dict, clubs: dict) -> dict:
             "player": key,
             "source_order": raw["source_order"],
             "date": iso,
-            "season_id": info["seasonId"] if info else None,
-            "season": season_label(info["seasonId"]) if info else None,
+            "season_id": season_start(iso, category, competition) if iso else None,
+            "season": season_label(season_start(iso, category, competition)) if iso else None,
             "calendar_year": int(iso[:4]) if iso else None,
             "age_years": round(age_years(player["dob"], iso), 3) if iso else None,
             "team": team,
@@ -1008,8 +1026,8 @@ def build_player(key: str, competitions: dict, clubs: dict) -> dict:
         base = {
             "player": key,
             "date": iso,
-            "season_id": info["seasonId"],
-            "season": season_label(info["seasonId"]),
+            "season_id": season_start(iso, category, competition),
+            "season": season_label(season_start(iso, category, competition)),
             "calendar_year": int(iso[:4]),
             "age_years": round(age_years(player["dob"], iso), 3),
             "team": team,
