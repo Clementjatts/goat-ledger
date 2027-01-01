@@ -1,5 +1,5 @@
 {
-  "note": "Match dates that Transfermarkt's performance feed gets wrong. The build swaps in the corrected date for each match_id right after the feed is fetched, so every goal, assist, appearance and video record uses it and the daily refresh cannot undo it. If Transfermarkt's date stops matching \"was\" and \"date\", the build stops and asks for a check.",
+  "note": "Match dates that Transfermarkt's performance feed gets wrong. The build swaps in the corrected date for each match_id right after the feed is fetched, so every goal, assist, appearance and video record uses it and the weekly refresh cannot undo it. If Transfermarkt's date stops matching \"was\" and \"date\", the build stops and asks for a check.",
   "corrections": [
     {
       "match_id": "2381457",

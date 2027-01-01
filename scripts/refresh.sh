@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Daily data refresh. Run from the repository root.
+# Weekly data refresh. Run from the repository root.
 # Exit 0: new data, and typecheck, build and tests pass (ready to commit).
 # Exit 3: nothing new since the last commit.
 # Any other exit: something failed; commit nothing.
